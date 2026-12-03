@@ -1,0 +1,204 @@
+/* ============================================================
+   DESIGN B: MUSEET
+   Samma känsla som Museet på Ritsidan: mörka salar, guld, serif-rubriker,
+   röda fanor, en tavla i guldram och en ficklampa som följer musen.
+   Varje projekt är ett verk med en liten museiskylt.
+   Allt här gäller bara när <html data-design="museet">.
+   ============================================================ */
+
+[data-design="museet"] {
+  --bakgrund: #0e0c0a;
+  --yta: rgba(255, 240, 210, .035);
+  --yta-fast: #1a1612;
+  --text: #f3ead8;
+  --dov: #b3a891;
+  --accent: #d9b25f;                   /* guld */
+  --pa-accent: #1a1206;
+  --kant: rgba(217, 178, 95, .25);
+  --klar: #d9b25f;
+  --pagar: #c56b5b;                    /* dov röd */
+  --rod: #8e1f2a;                      /* sammet */
+  --rundning: 2px;
+  --rubriktext: "Cormorant Garamond", Georgia, serif;
+  --brodtext: "Inter", "Segoe UI", sans-serif;
+  --etiketttext: "JetBrains Mono", Consolas, monospace;
+}
+
+/* Väggen: mörk med en varm ljusfläck uppifrån och ett fint mönster */
+[data-design="museet"] .d-vagg {
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(255, 214, 140, .10), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 90px),
+    linear-gradient(#14110e, #0b0a08);
+}
+
+[data-design="museet"] .topprad { border-bottom: 1px solid rgba(217,178,95,.12); background: rgba(14,12,10,.82); backdrop-filter: blur(8px); max-width: none; }
+[data-design="museet"] .logga { font-family: var(--rubriktext); font-size: 1.3rem; font-weight: 600; }
+[data-design="museet"] .logga em { color: var(--accent); font-size: .95rem; }
+[data-design="museet"] .meny a { font-size: .88rem; }
+
+/* Starten */
+[data-design="museet"] .hero { padding-left: 70px; padding-right: 70px; }
+[data-design="museet"] h1 { font-weight: 500; font-size: clamp(3.6rem, 12vw, 8.5rem); }
+[data-design="museet"] h1 .punkt { color: var(--accent); }
+[data-design="museet"] .roll { font-style: italic; font-weight: 500; color: #e8dcc2; }
+[data-design="museet"] .etikett { font-size: .7rem; }
+
+/* Röda fanor på sidorna, som på Ritsidans Manhwa-sal */
+[data-design="museet"] .fana {
+  display: block; position: absolute; top: 0; z-index: 1;
+  width: 56px; padding: 26px 0 50px;
+  background: linear-gradient(90deg, #6f1520, var(--rod) 40%, #6f1520);
+  color: #f6dede; text-align: center;
+  writing-mode: vertical-rl;                       /* lodrät text */
+  font-family: var(--rubriktext); font-size: 1.35rem; letter-spacing: .22em;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 26px), 0 100%);   /* klippt spets nertill */
+  box-shadow: 0 10px 30px rgba(0,0,0,.5);
+}
+[data-design="museet"] .fana-v { left: 0; }
+[data-design="museet"] .fana-h { right: 0; font-family: var(--etiketttext); font-size: .7rem; letter-spacing: .3em; padding-bottom: 60px; }
+
+/* Ficklampan: en mjuk ljuscirkel. js/portfolj.js flyttar den med --mx och --my */
+[data-design="museet"] .ficklampa {
+  display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(circle 280px at var(--mx, 70%) var(--my, 40%), rgba(255, 222, 160, .13), transparent 70%);
+}
+
+/* Tavlan i guldram */
+[data-design="museet"] .tavla { display: block; margin: 0; width: 100%; max-width: 460px; position: relative; }
+/* Spotlight-kägla ovanför tavlan */
+[data-design="museet"] .tavla::before {
+  content: ""; position: absolute; left: 50%; top: -140px; width: 100%; height: 160%;
+  transform: translateX(-50%);
+  background: linear-gradient(rgba(255,230,170,.10), transparent 80%);
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+.ram {
+  position: relative;
+  padding: 18px;
+  background: linear-gradient(135deg, #f6dd95, #a87c2c 30%, #f2d488 50%, #8a6420 75%, #e6c56f);
+  box-shadow: 0 30px 70px rgba(0,0,0,.7), inset 0 0 0 2px rgba(0,0,0,.25);
+}
+.ram::after { content: ""; position: absolute; inset: 14px; border: 3px solid rgba(60,40,10,.45); pointer-events: none; }
+.konstverk { display: block; width: 100%; height: auto; }
+.skylt {
+  display: block; margin: 26px auto 0; max-width: 320px;
+  padding: 12px 16px; border-left: 2px solid var(--accent);
+  background: rgba(255,240,210,.04);
+  font-size: .8rem; color: var(--dov);
+}
+.skylt span { display: block; }
+.skylt-titel { font-family: var(--rubriktext); font-size: 1.15rem; color: var(--text); font-style: italic; }
+
+/* Repet med mässingsstolpar mellan starten och salarna */
+[data-design="museet"] .rep { display: block; position: relative; height: 60px; margin: 0 40px; }
+[data-design="museet"] .rep::before,
+[data-design="museet"] .rep::after {
+  content: ""; position: absolute; bottom: 0; width: 12px; height: 54px; border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(90deg, #8a6420, #f6dd95, #a87c2c);
+}
+[data-design="museet"] .rep::before { left: 0; } [data-design="museet"] .rep::after { right: 0; }
+[data-design="museet"] .rep span {
+  position: absolute; left: 10px; right: 10px; top: 8px; height: 26px;
+  border-bottom: 5px solid var(--rod); border-radius: 0 0 50% 50%;
+  filter: drop-shadow(0 4px 4px rgba(0,0,0,.5));
+}
+
+/* Siffrorna som små mässingsskyltar */
+[data-design="museet"] .siffror li { border-top: 1px solid var(--kant); }
+[data-design="museet"] .siffror b { font-weight: 500; font-size: 2.4rem; }
+
+/* Sektionerna = salar */
+[data-design="museet"] .sektion-huvud { text-align: center; }
+[data-design="museet"] .sektion-huvud .under { margin-left: auto; margin-right: auto; }
+[data-design="museet"] .sektion-nr::before, [data-design="museet"] .sektion-nr::after { content: " —— "; opacity: .5; }
+[data-design="museet"] h2 { font-weight: 500; font-size: clamp(2.4rem, 6vw, 3.8rem); }
+
+/* Vad jag kan: romerska siffror i guldcirklar */
+[data-design="museet"] .kan-rutnat { gap: 0; border-top: 1px solid var(--kant); }
+[data-design="museet"] .kan-kort { border-bottom: 1px solid var(--kant); padding: 26px 22px 26px 80px; }
+[data-design="museet"] .kan-ikon {
+  position: absolute; left: 18px; top: 26px;
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--accent);
+  display: grid; place-items: center;
+  font-size: 0;                                   /* dölj "01" ... */
+}
+/* ... och visa romerska siffror i stället */
+[data-design="museet"] .kan-kort:nth-child(1) .kan-ikon::before { content: "I"; }
+[data-design="museet"] .kan-kort:nth-child(2) .kan-ikon::before { content: "II"; }
+[data-design="museet"] .kan-kort:nth-child(3) .kan-ikon::before { content: "III"; }
+[data-design="museet"] .kan-kort:nth-child(4) .kan-ikon::before { content: "IV"; }
+[data-design="museet"] .kan-kort:nth-child(5) .kan-ikon::before { content: "V"; }
+[data-design="museet"] .kan-kort:nth-child(6) .kan-ikon::before { content: "VI"; }
+[data-design="museet"] .kan-ikon::before { font-family: var(--rubriktext); font-size: 1rem; color: var(--accent); }
+[data-design="museet"] .kan-kort h3 { font-weight: 600; font-size: 1.6rem; }
+[data-design="museet"] .bevis { font-style: italic; }
+
+/* Prova själv: två "montrar" med ljus uppifrån */
+[data-design="museet"] .prova-kort {
+  background: linear-gradient(rgba(255,226,160,.08), rgba(255,226,160,0) 60%), var(--yta);
+  border: 1px solid var(--kant);
+  text-align: center;
+}
+[data-design="museet"] .prova-kort h3 { font-size: 2rem; font-weight: 500; }
+[data-design="museet"] .prova-kort:hover { box-shadow: 0 0 40px rgba(217,178,95,.15); }
+
+/* Huvudutställningen: varje projekt som ett verk i guldram */
+[data-design="museet"] .utvalda { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 28px; }
+/* Fem verk: rutnät med 6 kolumner. De två första tar 3 var (två stora verk),
+   de tre sista tar 2 var (tre mindre). Så blir det 2 + 3 utan tomrum. */
+@media (min-width: 1060px) {
+  [data-design="museet"] .utvalda { grid-template-columns: repeat(6, 1fr); }
+  [data-design="museet"] .utvald { grid-column: span 2; }
+  [data-design="museet"] .utvald:nth-child(-n+2) { grid-column: span 3; }
+}
+[data-design="museet"] .utvald {
+  grid-template-columns: 1fr;
+  align-content: start;                 /* innehållet börjar uppe, även om ramen är hög */
+  padding: 0; background: #15110d;
+  border: 10px solid transparent;
+  border-image: linear-gradient(135deg, #f6dd95, #a87c2c 30%, #f2d488 50%, #8a6420 75%, #e6c56f) 1;
+  box-shadow: 0 24px 50px rgba(0,0,0,.6);
+  transition: transform .3s, box-shadow .3s;
+}
+[data-design="museet"] .utvald:hover { transform: translateY(-4px); box-shadow: 0 30px 70px rgba(0,0,0,.7), 0 0 50px rgba(217,178,95,.12); }
+[data-design="museet"] .utvald > div { padding: 0 26px 26px; }
+/* Numret blir själva "målningen": stort nummer på en mörk duk */
+[data-design="museet"] .utvald .nummer {
+  height: 140px; display: grid; place-items: center;
+  font-size: 5rem; font-weight: 500; font-style: italic;
+  background: radial-gradient(circle at 50% 30%, rgba(217,178,95,.22), transparent 65%), #0d0b09;
+  border-bottom: 1px solid var(--kant); margin-bottom: 20px;
+}
+[data-design="museet"] .utvald h3 { font-weight: 600; font-size: 1.9rem; }
+[data-design="museet"] .visar { font-style: italic; border-left: 2px solid var(--accent); padding-left: 12px; }
+
+/* Samlingen: korten som museiskyltar */
+[data-design="museet"] .kort { background: var(--yta); border: 1px solid rgba(217,178,95,.14); transition: border-color .25s, background .25s; }
+[data-design="museet"] .kort:hover { border-color: var(--accent); background: rgba(255,240,210,.06); }
+[data-design="museet"] .kort h3 { font-size: 1.45rem; font-weight: 600; font-style: italic; }
+[data-design="museet"] .kort .taggar::before { content: "Material: "; color: var(--text); }
+[data-design="museet"] .status { border-radius: 0; border-width: 0 0 0 2px !important; padding: 0 0 0 8px; font-family: var(--etiketttext); font-weight: 400; text-transform: uppercase; letter-spacing: .1em; font-size: .68rem; }
+[data-design="museet"] .filter { justify-content: center; }
+[data-design="museet"] .filter button { border-radius: 0; font-size: .82rem; }
+
+[data-design="museet"] .aplus-kort, [data-design="museet"] .verktyg li { background: var(--yta); border: 1px solid var(--kant); }
+[data-design="museet"] .verktyg b { color: var(--accent); font-weight: 500; }
+
+/* Tidslinjen i mitten av salen */
+[data-design="museet"] .tidslinje { margin: 0 auto; }
+[data-design="museet"] .tidslinje::before { background: linear-gradient(var(--accent), transparent); }
+[data-design="museet"] .tidslinje li::before { background: var(--accent); border-color: var(--bakgrund); box-shadow: 0 0 0 1px var(--accent); }
+[data-design="museet"] .tidslinje time { font-family: var(--rubriktext); font-style: italic; font-size: 1.15rem; }
+
+[data-design="museet"] .om { margin: 0 auto; text-align: center; }
+[data-design="museet"] .om .knappar { justify-content: center; }
+[data-design="museet"] .fot { border-top: 1px solid var(--kant); font-family: var(--etiketttext); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; }
+
+@media (max-width: 860px) {
+  [data-design="museet"] .hero { padding-left: 0; padding-right: 0; }
+  [data-design="museet"] .fana { display: none; }
+  [data-design="museet"] .tavla::before { display: none; }
+}
