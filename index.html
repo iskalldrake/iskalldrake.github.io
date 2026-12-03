@@ -4,323 +4,261 @@
   <!-- head = information OM sidan, syns inte på själva sidan -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hannes – Driftcentralen</title>
+  <meta name="description" content="Hannes portfölj: blivande IT-supporttekniker. Spela mina simulatorer för helpdesk, Active Directory, nätverk och terminal direkt i webbläsaren.">
   <!-- Liten ikon i fliken, ritad direkt här som SVG (ingen bildfil behövs) -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23071018%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 text-anchor=%22middle%22 fill=%22%233fe6ff%22 font-family=%22monospace%22 font-weight=%22bold%22%3EH%3C/text%3E%3C/svg%3E">
-  <title>Hannes – IT-support, projekt och lärande</title>
-  <meta name="description" content="Hannes portfölj: blivande IT-supporttekniker. Felsökning, nätverk, Windows, Ubuntu, Active Directory och egna projekt i Python och JavaScript.">
 
-  <!-- Det här lilla skriptet körs FÖRST, innan sidan ritas.
-       Det läser vilken design du valt förra gången och sätter den direkt,
-       så att sidan inte blinkar i fel design en sekund. -->
-  <script>
-    (function () {
-      var giltiga = ["drift", "museet"];
-      var val = "drift";                                    // standarddesign (A)
-      try {
-        var sparat = localStorage.getItem("portfolj-design");
-        if (giltiga.indexOf(sparat) > -1) val = sparat;
-      } catch (e) { /* localStorage kan vara avstängt, då kör vi standard */ }
-      var fraga = new URLSearchParams(location.search).get("design");
-      if (giltiga.indexOf(fraga) > -1) val = fraga;          // ?design=museet i adressen vinner
-      document.documentElement.setAttribute("data-design", val);
-      document.documentElement.classList.add("js");          // "js" = JavaScript fungerar
-    })();
-  </script>
+  <!-- Körs FÖRST: säger till CSS att JavaScript fungerar (klassen "js"). -->
+  <script>document.documentElement.classList.add("js");</script>
 
-  <!-- Typsnitt från Google Fonts (gratis). Varje design använder några av dem. -->
+  <!-- Typsnitt från Google Fonts (gratis) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
 
-  <!-- grund.css = layout som båda designerna delar. De två andra = en design var. -->
-  <!-- ?v=3 på slutet: byt siffran när du ändrar CSS, så hämtar webbläsaren den nya filen i stället för en gammal sparad kopia -->
-  <link rel="stylesheet" href="css/grund.css?v=3">
-  <link rel="stylesheet" href="css/design-drift.css?v=3">
-  <link rel="stylesheet" href="css/design-museet.css?v=3">
+  <!-- ?v=4: byt siffran när du ändrar CSS, så hämtar webbläsaren den nya filen -->
+  <link rel="stylesheet" href="css/stil.css?v=4">
 </head>
 <body>
 
-  <!-- ===== DEKOR: bakgrundsbilder som bara syns i en viss design =====
-       aria-hidden="true" = skärmläsare hoppar över dem, de är bara pynt. -->
-  <div class="dekor" aria-hidden="true">
-    <div class="bara-drift d-rutnat"></div>
-    <div class="bara-drift d-skanlinje"></div>
-    <div class="bara-museet d-vagg"></div>
+  <!-- ===== UPPSTARTEN: en låtsas-BIOS som visas en gång per flik. Klick eller tangent hoppar över. ===== -->
+  <div class="uppstart" id="uppstart" aria-hidden="true" hidden>
+    <pre id="uppstart-text"></pre>
+    <p class="uppstart-hoppa">Klicka eller tryck på valfri tangent för att hoppa över</p>
   </div>
 
-  <!-- ===== TOPPRADEN: namn, meny och designknappen ===== -->
+  <!-- ===== BAKGRUND: prickrutnät, svep och en glöd som följer musen ===== -->
+  <div class="dekor" aria-hidden="true">
+    <div class="d-rutnat"></div>
+    <div class="d-glod" id="glod"></div>
+    <div class="d-svep"></div>
+  </div>
+  <!-- Matrix-regnet (påskägg) ritas här. Skriv "matrix" i terminalen. -->
+  <canvas class="matrix" id="matrix" aria-hidden="true" hidden></canvas>
+
+  <!-- ===== TOPPRADEN ===== -->
   <header class="topprad">
-    <a class="logga" href="#start">
-      <span class="bara-drift">hannes@supporten:~$</span>
-      <span class="bara-museet">Hannes <em>· utställningen</em></span>
-    </a>
+    <a class="logga" href="#start">hannes@supporten:~$<span class="logga-markor"></span></a>
     <nav class="meny" aria-label="Innehåll">
-      <a href="#kan">Kan</a>
-      <a href="#utvalda">IT-support</a>
-      <a href="#projekt">Alla projekt</a>
+      <a href="#natet">Kan</a>
+      <a href="#spelhallen">Spelhallen</a>
+      <a href="#projekt">Projekt</a>
       <a href="#aplus">A+</a>
-      <a href="#tidslinje">Tidslinje</a>
+      <a href="#logg">Logg</a>
       <a href="#kontakt">Kontakt</a>
     </nav>
-    <!-- ✦ öppnar designväljaren, samma idé som på Ritsidan -->
-    <button class="design-knapp" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="designval" title="Byt design">✦</button>
+    <p class="status-topp"><span class="lampa"></span><span id="klocka">--:--:--</span></p>
   </header>
-
-  <!-- Designväljaren. Den är dold tills man klickar på ✦ -->
-  <div class="designval" id="designval" role="dialog" aria-label="Välj design" hidden>
-    <p class="designval-rubrik">Välj design</p>
-    <button type="button" data-val="drift"><span class="prov prov-drift"></span><strong>A · Driftcentralen</strong><small>Mörk kontrollpanel, terminal och status-lampor</small></button>
-    <button type="button" data-val="museet"><span class="prov prov-museet"></span><strong>B · Museet</strong><small>Mörk utställning, guldramar och ficklampa</small></button>
-  </div>
 
   <main>
 
-    <!-- ===== START (hero): det första man ser ===== -->
+    <!-- ===== START ===== -->
     <section class="hero" id="start">
-      <!-- Röda fanor på sidorna, bara i Museet -->
-      <div class="bara-museet fana fana-v" aria-hidden="true">IT-SUPPORT</div>
-      <div class="bara-museet fana fana-h" aria-hidden="true">FELSÖK · LÄR · BYGG</div>
-      <!-- Ficklampan i Museet: en ljuskägla som följer musen -->
-      <div class="bara-museet ficklampa" aria-hidden="true"></div>
-
       <div class="hero-text">
-        <p class="etikett">
-          <span class="bara-drift">// NOD HANNES-01 · ALLA SYSTEM UPPE</span>
-          <span class="bara-museet">Utställning · hösten 2026</span>
-        </p>
-        <h1>Hannes<span class="punkt">.</span></h1>
+        <p class="etikett">// NOD HANNES-01 · ALLA SYSTEM UPPE</p>
+        <h1 class="glitch" data-text="HANNES">HANNES<span class="punkt">.</span></h1>
         <p class="roll">Blivande IT-supporttekniker</p>
         <p class="ingress">Jag felsöker, bygger och lär mig varje dag, på både Windows och Ubuntu.
-          Just nu pluggar jag till CompTIA A+ och bygger egna verktyg och simulatorer
-          för att träna på riktiga supportärenden.</p>
+          Jag studerar till CompTIA A+ och bygger egna simulatorer för att träna på riktiga supportärenden.
+          <strong>Du kan spela dem här.</strong></p>
         <div class="knappar">
-          <a class="knapp knapp-fylld" href="#utvalda">Se mina IT-projekt</a>
-          <a class="knapp" href="#prova">Prova något direkt</a>
+          <a class="knapp knapp-fylld" href="#spelhallen">▶ Spela mina simulatorer</a>
+          <a class="knapp" href="#projekt">Alla projekt</a>
         </div>
       </div>
 
-      <!-- Högra sidan av starten: ser olika ut i varje design -->
-      <div class="hero-bild">
-
-        <!-- A: en terminal som skriver av sig själv -->
-        <div class="bara-drift terminal" role="img" aria-label="Terminal som visar vem Hannes är">
-          <div class="terminal-topp"><span></span><span></span><span></span><b>PowerShell · hannes</b></div>
-          <pre class="terminal-text" id="terminal-text">PS&gt; whoami
+      <!-- Terminalen: skriver en hälsning själv, sedan kan besökaren skriva egna kommandon -->
+      <div class="terminal" id="terminal">
+        <div class="terminal-topp"><span></span><span></span><span></span><b>PowerShell · hannes</b><em>skriv <kbd>help</kbd></em></div>
+        <div class="terminal-kropp" id="terminal-kropp">
+          <pre class="terminal-ut" id="terminal-ut" aria-live="polite">PS&gt; whoami
 hannes · blivande it-supporttekniker
-
-PS&gt; Get-Status
-A+ Core 1 ....... pluggar
-Windows 11 ...... varje dag
-Ubuntu 24.04 .... varje dag
-Projekt ......... 25+ byggda</pre>
+Skriv help för att se vad du kan göra.</pre>
+          <form class="terminal-rad" id="terminal-form" autocomplete="off">
+            <label for="terminal-in" class="prompt">PS&gt;</label>
+            <input id="terminal-in" type="text" spellcheck="false" aria-label="Skriv ett kommando, till exempel help">
+          </form>
         </div>
-
-        <!-- B: en tavla i guldram med en skylt under -->
-        <figure class="bara-museet tavla">
-          <div class="ram">
-            <!-- Tavlan är en egen SVG: ett nätverk av lysande noder, som en stjärnbild -->
-            <svg viewBox="0 0 400 300" class="konstverk" aria-hidden="true">
-              <defs>
-                <radialGradient id="glod" cx="50%" cy="50%" r="50%">
-                  <stop offset="0" stop-color="#ffe7a8"/>
-                  <stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/>
-                </radialGradient>
-                <linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#1b2440"/>
-                  <stop offset="1" stop-color="#0c0f1c"/>
-                </linearGradient>
-              </defs>
-              <rect width="400" height="300" fill="url(#himmel)"/>
-              <g stroke="#c9a85a" stroke-width="1" opacity=".55" fill="none">
-                <path d="M60 220 L140 150 L210 190 L290 100 L350 150"/>
-                <path d="M140 150 L170 70 L290 100"/>
-                <path d="M210 190 L250 250 L350 150"/>
-                <path d="M60 220 L110 90 L170 70"/>
-              </g>
-              <g fill="url(#glod)">
-                <circle cx="60" cy="220" r="18"/><circle cx="140" cy="150" r="22"/>
-                <circle cx="210" cy="190" r="16"/><circle cx="290" cy="100" r="26"/>
-                <circle cx="350" cy="150" r="16"/><circle cx="170" cy="70" r="14"/>
-                <circle cx="250" cy="250" r="14"/><circle cx="110" cy="90" r="12"/>
-              </g>
-              <g fill="#fff6dc">
-                <circle cx="60" cy="220" r="3"/><circle cx="140" cy="150" r="4"/>
-                <circle cx="210" cy="190" r="3"/><circle cx="290" cy="100" r="5"/>
-                <circle cx="350" cy="150" r="3"/><circle cx="170" cy="70" r="3"/>
-                <circle cx="250" cy="250" r="3"/><circle cx="110" cy="90" r="2.5"/>
-              </g>
-              <text x="296" y="90" fill="#f3e3b6" font-size="11" font-family="serif" font-style="italic">192.168.1.1</text>
-            </svg>
-          </div>
-          <figcaption class="skylt">
-            <span class="skylt-titel">Nätet hemma, en natt i november</span>
-            <span>Hannes, 2026 · Blandteknik: ping, tålamod och kaffe</span>
-          </figcaption>
-        </figure>
-
       </div>
 
-      <!-- Siffrorna under starten. dagar räknas ut av JavaScript varje dag. -->
+      <!-- Siffrorna räknas upp när de syns -->
       <ul class="siffror">
-        <li><b id="dagar">50</b><span>dagar sedan första commit</span></li>
-        <li><b>25+</b><span>egna projekt</span></li>
-        <li><b>2</b><span>operativsystem varje dag</span></li>
-        <li><b>187</b><span>A+-provfrågor jag övar på</span></li>
+        <li><b data-raknaupp id="dagar">50</b><span>dagar sedan första commit</span></li>
+        <li><b data-raknaupp>25</b><span>egna projekt</span></li>
+        <li><b data-raknaupp>7</b><span>appar du kan spela här</span></li>
+        <li><b data-raknaupp>187</b><span>A+-provfrågor jag övar på</span></li>
       </ul>
     </section>
 
-    <!-- Rep med mässingsstolpar, bara i Museet -->
-    <div class="bara-museet rep" aria-hidden="true"><span></span></div>
-
-    <!-- ===== VAD JAG KAN: färdigheter + vilka projekt som visar dem ===== -->
-    <section id="kan" class="sektion">
+    <!-- ===== NÄTVERKSKARTAN: vad jag kan, ritat som ett nätverk ===== -->
+    <section id="natet" class="sektion">
       <header class="sektion-huvud">
-        <p class="sektion-nr"><span class="bara-drift">MODUL 01</span><span class="bara-museet">Sal I</span></p>
+        <p class="sektion-nr">MODUL 01 · NÄTVERKSKARTA</p>
         <h2>Vad jag kan</h2>
-        <p class="under">Sex saker jag tränar på, och projekten som visar det.</p>
+        <p class="under">Varje dator i nätet är en färdighet. Klicka på en för att se vad jag kan och vilket projekt som visar det.</p>
       </header>
-      <div class="kan-rutnat">
-        <!-- Ett kort per färdighet. "bevis" = projekt som visar färdigheten. -->
-        <article class="kan-kort">
-          <span class="kan-ikon" aria-hidden="true">01</span>
-          <h3>Felsökning</h3>
-          <p>CompTIA:s sex steg: identifiera, teori, testa, plan, verifiera, dokumentera.</p>
-          <p class="bevis">Visas i: Helpdesk-simulatorn, Felsökningsäventyret</p>
-        </article>
-        <article class="kan-kort">
-          <span class="kan-ikon" aria-hidden="true">02</span>
-          <h3>Nätverk</h3>
-          <p>IP-adresser, subnät, DHCP, DNS, NAT, portar och brandvägg. ipconfig, ping, tracert, nslookup.</p>
-          <p class="bevis">Visas i: Nätverkslabbet</p>
-        </article>
-        <article class="kan-kort">
-          <span class="kan-ikon" aria-hidden="true">03</span>
-          <h3>Windows och PowerShell</h3>
-          <p>Tjänster, skrivarkö, Windows Update, Schemaläggaren och skript som samlar systeminfo.</p>
-          <p class="bevis">Visas i: IT-verktygslådan, Terminal-dojon</p>
-        </article>
-        <article class="kan-kort">
-          <span class="kan-ikon" aria-hidden="true">04</span>
-          <h3>Linux och bash</h3>
-          <p>Ubuntu är min vardagsdator. Terminal, apt, cron, rättigheter och NetworkManager.</p>
-          <p class="bevis">Visas i: Terminal-dojon, Daglig sammanfattning</p>
-        </article>
-        <article class="kan-kort">
-          <span class="kan-ikon" aria-hidden="true">05</span>
-          <h3>Active Directory</h3>
-          <p>Användare, grupper, låsta konton, lösenordsbyten, GPO och NTFS-behörigheter.</p>
-          <p class="bevis">Visas i: AD-labbet</p>
-        </article>
-        <article class="kan-kort">
-          <span class="kan-ikon" aria-hidden="true">06</span>
-          <h3>Skript, Git och AI</h3>
-          <p>Python, JSON, CSV och API:er. Git varje dag mellan två datorer. AI som arbetskamrat.</p>
-          <p class="bevis">Visas i: Filsorteraren, LoL Replay, Promptmagikern</p>
-        </article>
+
+      <div class="natet">
+        <!-- SVG:n fylls med linjer, datorer och paket av js/natverkskarta.js -->
+        <svg class="karta" id="karta" viewBox="0 0 1000 470" role="group" aria-label="Nätverkskarta över mina färdigheter"></svg>
+
+        <!-- Rutan som visar den valda färdigheten -->
+        <aside class="nod-info" id="nod-info" aria-live="polite">
+          <p class="nod-ip" id="nod-ip">10.0.0.11</p>
+          <h3 id="nod-namn">Felsökning</h3>
+          <p id="nod-text">CompTIA:s sex steg: identifiera, teori, testa, plan, verifiera, dokumentera.</p>
+          <p class="bevis" id="nod-bevis">Visas i: Helpdesk-simulatorn</p>
+          <a class="knapp knapp-liten" id="nod-lank" href="helpdesk/index.html">Spela →</a>
+        </aside>
       </div>
     </section>
 
-    <!-- ===== PROVA SJÄLV: körs direkt här på sidan ===== -->
-    <section id="prova" class="sektion">
+    <!-- ===== SPELHALLEN: appar som körs direkt här =====
+         Varje kort är en liten skärm med en egen animation inuti.
+         data-skarm = vilken animation (CSS i stil.css under "Skärmarna"). -->
+    <section id="spelhallen" class="sektion">
       <header class="sektion-huvud">
-        <p class="sektion-nr"><span class="bara-drift">MODUL 02</span><span class="bara-museet">Sal II</span></p>
-        <h2>Prova direkt</h2>
-        <p class="under">De här körs här på sidan. Inget att installera.</p>
-      </header>
-      <div class="prova-rad">
-        <a class="prova-kort" href="varldskarta/index.html">
-          <span class="prova-ikon" aria-hidden="true">🌍</span>
-          <h3>Världskartan</h3>
-          <p>Ett 3D-klot du snurrar. Utforska länder eller kör quiz om länder, huvudstäder och hav.</p>
-          <span class="pil">Spela →</span>
-        </a>
-        <a class="prova-kort" href="danska/index.html">
-          <span class="prova-ikon" aria-hidden="true">🇩🇰</span>
-          <h3>Danska ord</h3>
-          <p>Min lärapp med 1000 ord, flashcards och tidspress. Frivilligt konto sparar framstegen.</p>
-          <span class="pil">Öva →</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- ===== UTVALDA: de projekt som visar mest om IT-support ===== -->
-    <section id="utvalda" class="sektion">
-      <header class="sektion-huvud">
-        <p class="sektion-nr"><span class="bara-drift">MODUL 03</span><span class="bara-museet">Sal III · Huvudutställningen</span></p>
-        <h2>Mina IT-supportprojekt</h2>
-        <p class="under">Simulatorer och verktyg jag har byggt för att träna på riktiga ärenden.</p>
+        <p class="sektion-nr">MODUL 02 · SPELHALLEN</p>
+        <h2>Spela direkt</h2>
+        <p class="under">Mina simulatorer och appar körs i webbläsaren. Inget att installera, och allt du gör sparas bara hos dig.</p>
       </header>
 
-      <div class="utvalda">
-        <article class="utvald">
-          <p class="nummer">21</p>
-          <div>
+      <div class="hall">
+
+        <a class="skarm-kort stor" href="helpdesk/index.html">
+          <div class="skarm" data-skarm="arenden" aria-hidden="true">
+            <div class="s-arenden">
+              <p><b>#1042</b> Skrivaren skriver inte ut <i class="pagar">Pågår</i></p>
+              <p><b>#1043</b> Kommer inte ut på internet <i class="ny">Ny</i></p>
+              <p><b>#1044</b> Låst konto, Ekonomi <i class="klar">Löst</i></p>
+              <p><b>#1045</b> Konstigt mejl från "banken" <i class="ny">Ny</i></p>
+              <p><b>#1046</b> Datorn piper tre gånger <i class="pagar">Pågår</i></p>
+              <p><b>#1042</b> Skrivaren skriver inte ut <i class="pagar">Pågår</i></p>
+              <p><b>#1043</b> Kommer inte ut på internet <i class="ny">Ny</i></p>
+              <p><b>#1044</b> Låst konto, Ekonomi <i class="klar">Löst</i></p>
+            </div>
+          </div>
+          <div class="skarm-text">
+            <p class="nummer">21 · SPEL</p>
             <h3>Helpdesk-simulatorn</h3>
-            <p>Ett felsökningsspel där jag jobbar på supporten hos ett låtsasföretag. Över 40 ärenden i fem nivåer:
-              från APIPA och skrivarkö till nätfiske och ransomware. Varje lösning poängsätts efter CompTIA:s sex steg,
-              och kunderna har egna personligheter.</p>
+            <p>Jobba på supporten hos ett låtsasföretag. Över 40 ärenden i fem nivåer, från APIPA och skrivarkö till nätfiske och ransomware. Kunderna har humör, och poängen räknas efter CompTIA:s sex felsökningssteg.</p>
             <p class="visar"><strong>Visar:</strong> felsökningsmetodik, kundbemötande, ipconfig, ping och nslookup.</p>
-            <p class="taggar"><span>JavaScript</span><span>Felsökning</span><span>A+</span></p>
+            <span class="spela">Spela →</span>
           </div>
-        </article>
-        <article class="utvald">
-          <p class="nummer">31</p>
-          <div>
+        </a>
+
+        <a class="skarm-kort stor" href="ad-labbet/index.html">
+          <div class="skarm" data-skarm="ad" aria-hidden="true">
+            <div class="s-ad">
+              <p>▾ oresund.local</p>
+              <p class="i1">▾ Användare</p>
+              <p class="i2">👤 Anna Berg</p>
+              <p class="i2 last">🔒 Karin Holmberg <i>Låst</i></p>
+              <p class="i2">👤 Omar Said</p>
+              <p class="i1">▸ Datorer</p>
+              <p class="i1">▸ Grupper</p>
+            </div>
+          </div>
+          <div class="skarm-text">
+            <p class="nummer">31 · LABB</p>
             <h3>AD-labbet</h3>
-            <p>En Active Directory-miljö i webbläsaren med Users and Computers, Group Policy, en filserver och
-              PowerShell. 28 servicedesk-ärenden som låser upp konton, flyttar användare och rättar behörigheter.
-              Kopplad till Helpdesk-simulatorn.</p>
+            <p>Active Directory i webbläsaren: Users and Computers, Group Policy, en filserver och PowerShell. 28 servicedesk-ärenden där du låser upp konton, flyttar användare och rättar behörigheter.</p>
             <p class="visar"><strong>Visar:</strong> AD, GPO, NTFS- och delningsbehörigheter, Get-ADUser.</p>
-            <p class="taggar"><span>JavaScript</span><span>Active Directory</span><span>PowerShell</span></p>
+            <span class="spela">Öppna labbet →</span>
           </div>
-        </article>
-        <article class="utvald">
-          <p class="nummer">24</p>
-          <div>
+        </a>
+
+        <a class="skarm-kort" href="natverkslabbet/index.html">
+          <div class="skarm" data-skarm="nat" aria-hidden="true">
+            <div class="s-nat">
+              <span class="n n1">PC</span><span class="n n2">SW</span><span class="n n3">R</span><span class="n n4">🌐</span>
+              <span class="tr t1"></span><span class="tr t2"></span><span class="tr t3"></span>
+              <span class="paket"></span>
+            </div>
+          </div>
+          <div class="skarm-text">
+            <p class="nummer">24 · LABB</p>
             <h3>Nätverkslabbet</h3>
-            <p>Ett nätverk där man ser paketen åka: ARP, ping, DHCP, DNS, NAT och port forwarding.
-              33 uppdrag där trasiga nät ska lagas med Windows-kommandon, plus en subnätsräknare och portövning.</p>
-            <p class="visar"><strong>Visar:</strong> hur ett paket tar sig fram, subnät och de vanliga portarna.</p>
-            <p class="taggar"><span>JavaScript</span><span>Nätverk</span><span>A+</span></p>
+            <p>Se paketen åka: ARP, ping, DHCP, DNS, NAT och port forwarding. 33 uppdrag där trasiga nät ska lagas.</p>
+            <span class="spela">Laga nätet →</span>
           </div>
-        </article>
-        <article class="utvald">
-          <p class="nummer">28</p>
-          <div>
-            <h3>IT-verktygslådan</h3>
-            <p>Mina egna supportskript i PowerShell och bash: systeminfo, disk, nätverk, skrivarkö,
-              Windows Update och en HTML-rapport. Allt som raderar något kör en provkörning först.</p>
-            <p class="visar"><strong>Visar:</strong> skript för vardagliga supportjobb på både Windows och Linux.</p>
-            <p class="taggar"><span>PowerShell</span><span>bash</span><span>Automatisering</span></p>
+        </a>
+
+        <a class="skarm-kort" href="terminal-dojon/index.html">
+          <div class="skarm" data-skarm="dojo" aria-hidden="true">
+            <div class="s-dojo">
+              <p><span>$</span> git status</p>
+              <p><span>$</span> ls -la | grep log</p>
+              <p><span>PS&gt;</span> Get-Service | Where Status -eq Running</p>
+              <p class="balte">BÄLTE: <i></i></p>
+            </div>
           </div>
-        </article>
-        <article class="utvald">
-          <p class="nummer">25</p>
-          <div>
+          <div class="skarm-text">
+            <p class="nummer">25 · TRÄNING</p>
             <h3>Terminal-dojon</h3>
-            <p>En låtsasterminal där jag övar bash, PowerShell och git i 23 uppdrag. Klarade uppdrag ger
-              nya bälten, från vitt till svart. Inget på den riktiga datorn kan gå sönder.</p>
-            <p class="visar"><strong>Visar:</strong> kommandoraden i två skal och hur git sparar ändringar.</p>
-            <p class="taggar"><span>JavaScript</span><span>bash</span><span>git</span></p>
+            <p>Öva bash, PowerShell och git i en låtsasterminal. 23 uppdrag och bälten från vitt till svart.</p>
+            <span class="spela">Ta första bältet →</span>
           </div>
-        </article>
+        </a>
+
+        <a class="skarm-kort" href="aplus-provet/index.html">
+          <div class="skarm" data-skarm="prov" aria-hidden="true">
+            <div class="s-prov">
+              <p class="fraga">Vilken port använder RDP?</p>
+              <p class="alt">A · 22</p><p class="alt">B · 443</p><p class="alt ratt">C · 3389</p><p class="alt">D · 25</p>
+            </div>
+          </div>
+          <div class="skarm-text">
+            <p class="nummer">27 · PROV</p>
+            <h3>A+-provet</h3>
+            <p>187 övningsfrågor med förklaring till varje svar, provläge med klocka och repetition av det du missar.</p>
+            <span class="spela">Gör ett prov →</span>
+          </div>
+        </a>
+
+        <a class="skarm-kort" href="varldskarta/index.html">
+          <div class="skarm" data-skarm="klot" aria-hidden="true">
+            <div class="s-klot"><span></span></div>
+          </div>
+          <div class="skarm-text">
+            <p class="nummer">09 · QUIZ</p>
+            <h3>Världskartan</h3>
+            <p>Ett 3D-klot du snurrar. Utforska länder eller kör quiz om huvudstäder och hav.</p>
+            <span class="spela">Snurra jorden →</span>
+          </div>
+        </a>
+
+        <a class="skarm-kort" href="danska/index.html">
+          <div class="skarm" data-skarm="danska" aria-hidden="true">
+            <div class="s-danska"><div class="flip"><b>hygge</b><b>mys</b></div></div>
+          </div>
+          <div class="skarm-text">
+            <p class="nummer">08 · ORD</p>
+            <h3>Danska ord</h3>
+            <p>Min lärapp med 1000 ord, flashcards och tidspress. Ett frivilligt konto sparar framstegen.</p>
+            <span class="spela">Öva →</span>
+          </div>
+        </a>
+
       </div>
     </section>
 
-    <!-- ===== ALLA PROJEKT: filtrera med knapparna =====
+    <!-- ===== ALLA PROJEKT =====
          Nytt projekt? Kopiera ett helt <article> och ändra texten.
-         data-typ = vilka filter kortet hör till (mellanslag mellan flera). -->
+         data-typ = vilka filter kortet hör till.
+         .rontgen = texten som "skannas fram" när musen är över kortet. -->
     <section id="projekt" class="sektion">
       <header class="sektion-huvud">
-        <p class="sektion-nr"><span class="bara-drift">MODUL 04</span><span class="bara-museet">Sal IV · Samlingen</span></p>
+        <p class="sektion-nr">MODUL 03 · SERVERHALLEN</p>
         <h2>Alla projekt</h2>
-        <p class="under">Numret är projektets plats i min egen lista, därför hoppar numren ibland.
-          De flesta ligger i mitt privata repo. Jag bygger dem tillsammans med AI och testar, felsöker och ändrar dem själv.</p>
+        <p class="under">Håll musen över ett kort så skannas det och visar vad jag lärde mig. Numret är projektets plats i min egen lista.
+          Jag bygger projekten tillsammans med AI och testar, felsöker och ändrar dem själv.</p>
       </header>
 
-      <!-- Filterknapparna. JavaScript döljer kort som inte passar. -->
       <div class="filter" role="group" aria-label="Filtrera projekt">
         <button type="button" class="vald" data-filter="alla">Alla</button>
+        <button type="button" data-filter="spela">Spelbara</button>
         <button type="button" data-filter="it">IT-support</button>
         <button type="button" data-filter="python">Python</button>
         <button type="button" data-filter="webb">Webb</button>
@@ -329,100 +267,117 @@ Projekt ......... 25+ byggda</pre>
       </div>
 
       <div class="kort-rutnat">
-        <article class="kort" data-typ="python it"><p class="nummer">01</p><h3>Filsorterare</h3><p>Sorterar en rörig mapp efter filtyp. Visar först vad den tänker göra, och allt går att ångra.</p><p class="taggar">Python · pathlib · unittest</p><p class="status klar">Klar</p></article>
-        <article class="kort" data-typ="webb"><p class="nummer">02</p><h3>Den här sidan</h3><p>Min portfölj i HTML, CSS och JavaScript, publicerad gratis med GitHub Pages. Två designer under ✦.</p><p class="taggar">HTML · CSS · Git</p><p class="status pagar">Byggs ut</p></article>
-        <article class="kort" data-typ="python it spel"><p class="nummer">03</p><h3>Felsökningsäventyret</h3><p>Textäventyr där du är ny på supporten: åtta ärenden, pipkoder, RAID och en A+-fråga när du dokumenterar.</p><p class="taggar">Python · JSON · spel</p><p class="status klar">Version 2</p></article>
-        <article class="kort" data-typ="python it"><p class="nummer">04</p><h3>Flashcards för A+</h3><p>192 kort och 187 provfrågor i terminalen, med dagens pass och statistik.</p><p class="taggar">Python · JSON · A+</p><p class="status klar">Klar</p></article>
-        <article class="kort" data-typ="python"><p class="nummer">05</p><h3>Jobbtabell</h3><p>Håller koll på jobbansökningar i en fil som öppnas i Excel, och påminner när det är dags att följa upp.</p><p class="taggar">Python · CSV · tkinter</p><p class="status pagar">Testas</p></article>
-        <article class="kort" data-typ="python it"><p class="nummer">06</p><h3>Daglig sammanfattning</h3><p>Morgonrapport med väder, nyheter och dagens A+-fakta. Körs av sig själv via Schemaläggaren och cron.</p><p class="taggar">Python · API · cron</p><p class="status pagar">Testas</p></article>
-        <article class="kort" data-typ="python"><p class="nummer">07</p><h3>CV-generator</h3><p>Ett CV i en datafil blir tre stilar på svenska, engelska och danska, och sparas som PDF.</p><p class="taggar">Python · TOML · HTML</p><p class="status pagar">Testas</p></article>
-        <article class="kort" data-typ="webb"><p class="nummer">08</p><h3>Danska ord</h3><p>Lärapp med 1000 ord, lådor och dagsstreak. Frivillig inloggning med Firebase. <a href="danska/index.html">Prova</a>.</p><p class="taggar">JavaScript · Firebase</p><p class="status klar">Används</p></article>
-        <article class="kort" data-typ="webb data"><p class="nummer">09</p><h3>Världskartan</h3><p>Kartquiz på ett 3D-klot med riktig kartdata och tre teman. <a href="varldskarta/index.html">Prova</a>.</p><p class="taggar">JavaScript · d3-geo</p><p class="status klar">Version 2</p></article>
-        <article class="kort" data-typ="webb data python"><p class="nummer">10</p><h3>Sverige i detalj</h3><p>Klickbar karta över 290 kommuner med statistik från SCB:s API, temakartor och quiz.</p><p class="taggar">JavaScript · Python · API</p><p class="status pagar">Testas</p></article>
-        <article class="kort" data-typ="webb data python"><p class="nummer">11</p><h3>Hur mår världen?</h3><p>Öppen data från Världsbanken som karta och diagram. Byter till en reservkälla om API:t inte svarar.</p><p class="taggar">Python · API · d3</p><p class="status pagar">Testas</p></article>
-        <article class="kort" data-typ="python data"><p class="nummer">12</p><h3>Träningslogg</h3><p>Mina pass i en CSV-fil blir statistik och grafer i SVG, i ljust och mörkt tema.</p><p class="taggar">Python · CSV · SVG</p><p class="status pagar">Testas</p></article>
-        <article class="kort" data-typ="python spel"><p class="nummer">20</p><h3>LoL Replay</h3><p>Windows-app som spelar in mina matcher med OBS, döper filerna och gör YouTube-kapitel och miniatyrer.</p><p class="taggar">Python · OBS · API</p><p class="status klar">Används</p></article>
-        <article class="kort" data-typ="webb it spel"><p class="nummer">21</p><h3>Helpdesk-simulatorn</h3><p>Felsökningsspel med över 40 supportärenden, poäng efter CompTIA:s sex steg.</p><p class="taggar">JavaScript · felsökning</p><p class="status pagar">Testas</p></article>
-        <article class="kort" data-typ="python"><p class="nummer">22</p><h3>E-bokshyllan</h3><p>Läser titel och författare ur e-böcker, hittar dubbletter och bygger en bokhylla som webbsida.</p><p class="taggar">Python · filformat</p><p class="status klar">Klar</p></article>
-        <article class="kort" data-typ="python spel data"><p class="nummer">23</p><h3>LoL-coachen</h3><p>Letar mönster i min matchhistorik med statistik och gör fyra bildsidor med råd.</p><p class="taggar">Python · statistik</p><p class="status pagar">Testas</p></article>
-        <article class="kort" data-typ="webb it"><p class="nummer">24</p><h3>Nätverkslabbet</h3><p>Paketen syns när de åker. 33 uppdrag med DHCP, DNS, NAT och portar.</p><p class="taggar">JavaScript · nätverk</p><p class="status pagar">Testas</p></article>
-        <article class="kort" data-typ="webb it"><p class="nummer">25</p><h3>Terminal-dojon</h3><p>Öva bash, PowerShell och git i en låtsasterminal och ta bälten från vitt till svart.</p><p class="taggar">JavaScript · bash · git</p><p class="status klar">Klar</p></article>
-        <article class="kort" data-typ="webb it"><p class="nummer">27</p><h3>A+-provet</h3><p>Övningsprov med 187 frågor, provläge med klocka och repetition av det jag svarat fel på.</p><p class="taggar">JavaScript · A+</p><p class="status klar">Klar</p></article>
-        <article class="kort" data-typ="it"><p class="nummer">28</p><h3>IT-verktygslådan</h3><p>Supportskript i PowerShell och bash: disk, nätverk, skrivare, uppdateringar och rapport.</p><p class="taggar">PowerShell · bash</p><p class="status pagar">Testas</p></article>
-        <article class="kort" data-typ="webb it"><p class="nummer">29</p><h3>A+-läsaren</h3><p>Min egen studiebok som webbsida, med markeringar, kommentarer och synk mellan datorerna.</p><p class="taggar">JavaScript · Python</p><p class="status klar">Används</p></article>
-        <article class="kort" data-typ="webb spel"><p class="nummer">30</p><h3>LoL Learning</h3><p>Webbapp där jag lär mig League of Legends med aktuell data från Riot: karta, quiz och statistik.</p><p class="taggar">JavaScript · API</p><p class="status klar">Används</p></article>
-        <article class="kort" data-typ="webb it"><p class="nummer">31</p><h3>AD-labbet</h3><p>Active Directory i webbläsaren: 28 servicedesk-ärenden med konton, grupper, GPO och behörigheter.</p><p class="taggar">JavaScript · AD</p><p class="status pagar">Testas</p></article>
-        <article class="kort" data-typ="webb spel"><p class="nummer">34</p><h3>Promptmagikern</h3><p>Spel som lär mig använda AI på djupet: teknikträd, egna prompter och bossar att besegra.</p><p class="taggar">JavaScript · AI</p><p class="status pagar">Testas</p></article>
-        <article class="kort" data-typ="webb"><p class="nummer">35</p><h3>Ritsidan</h3><p>Min ritskola med lektioner, snurrande 3D-former för att öva vinklar och ett eget galleri.</p><p class="taggar">JavaScript · canvas</p><p class="status pagar">Testas</p></article>
+        <article class="kort" data-typ="python it"><p class="nummer">01</p><h3>Filsorterare</h3><p class="besk">Sorterar en rörig mapp efter filtyp. Visar först vad den tänker göra, och allt går att ångra.</p><p class="rontgen">Lärde mig: pathlib, JSON-loggar och att planera innan man rör filer.</p><p class="taggar">Python · pathlib · unittest</p><p class="status klar">Klar</p></article>
+        <article class="kort" data-typ="webb"><p class="nummer">02</p><h3>Den här sidan</h3><p class="besk">Min portfölj, Driftcentralen, publicerad gratis med GitHub Pages. Terminalen överst fungerar på riktigt.</p><p class="rontgen">Lärde mig: SVG, canvas, animationer och Git med två repon.</p><p class="taggar">HTML · CSS · JavaScript</p><p class="status pagar">Byggs ut</p></article>
+        <article class="kort" data-typ="python it spel"><p class="nummer">03</p><h3>Felsökningsäventyret</h3><p class="besk">Textäventyr där du är ny på supporten: åtta ärenden, pipkoder, RAID och en A+-fråga när du dokumenterar.</p><p class="rontgen">Lärde mig: klasser, JSON-världar och tester som spelar hela spelet.</p><p class="taggar">Python · JSON · spel</p><p class="status klar">Version 2</p></article>
+        <article class="kort" data-typ="python it"><p class="nummer">04</p><h3>Flashcards för A+</h3><p class="besk">192 kort och 187 provfrågor i terminalen, med dagens pass och statistik.</p><p class="rontgen">Lärde mig: kommandoradsflaggor och att spara framsteg mellan körningar.</p><p class="taggar">Python · JSON · A+</p><p class="status klar">Klar</p></article>
+        <article class="kort" data-typ="python"><p class="nummer">05</p><h3>Jobbtabell</h3><p class="besk">Håller koll på jobbansökningar i en fil som öppnas i Excel, och påminner när det är dags att följa upp.</p><p class="rontgen">Lärde mig: CSV med svenska tecken och små fönster med tkinter.</p><p class="taggar">Python · CSV · tkinter</p><p class="status pagar">Testas</p></article>
+        <article class="kort" data-typ="python it"><p class="nummer">06</p><h3>Daglig sammanfattning</h3><p class="besk">Morgonrapport med väder, nyheter och dagens A+-fakta. Körs av sig själv via Schemaläggaren och cron.</p><p class="rontgen">Lärde mig: Schemaläggaren, cron, RSS och väder-API.</p><p class="taggar">Python · API · cron</p><p class="status pagar">Testas</p></article>
+        <article class="kort" data-typ="python"><p class="nummer">07</p><h3>CV-generator</h3><p class="besk">Ett CV i en datafil blir tre stilar på svenska, engelska och danska, och sparas som PDF.</p><p class="rontgen">Lärde mig: att skilja data från utseende, och HTML till PDF.</p><p class="taggar">Python · TOML · HTML</p><p class="status pagar">Testas</p></article>
+        <article class="kort" data-typ="webb spela"><p class="nummer">08</p><h3>Danska ord</h3><p class="besk">Lärapp med 1000 ord, lådor och dagsstreak. Frivillig inloggning med Firebase.</p><p class="rontgen">Lärde mig: localStorage, Firebase och säkerhetsregler.</p><p class="taggar">JavaScript · Firebase</p><p class="status klar">Används</p><a class="spela-lank" href="danska/index.html">Spela →</a></article>
+        <article class="kort" data-typ="webb data spela"><p class="nummer">09</p><h3>Världskartan</h3><p class="besk">Kartquiz på ett 3D-klot med riktig kartdata och tre teman.</p><p class="rontgen">Lärde mig: GeoJSON, d3-geo och teman med CSS-variabler.</p><p class="taggar">JavaScript · d3-geo</p><p class="status klar">Version 2</p><a class="spela-lank" href="varldskarta/index.html">Spela →</a></article>
+        <article class="kort" data-typ="webb data python"><p class="nummer">10</p><h3>Sverige i detalj</h3><p class="besk">Klickbar karta över 290 kommuner med statistik från SCB:s API, temakartor och quiz.</p><p class="rontgen">Lärde mig: SCB:s API, kartprojektioner och kvantiler.</p><p class="taggar">JavaScript · Python · API</p><p class="status pagar">Testas</p></article>
+        <article class="kort" data-typ="webb data python"><p class="nummer">11</p><h3>Hur mår världen?</h3><p class="besk">Öppen data från Världsbanken som karta och diagram. Byter till en reservkälla om API:t inte svarar.</p><p class="rontgen">Lärde mig: failover, alltså en plan B när en tjänst ligger nere.</p><p class="taggar">Python · API · d3</p><p class="status pagar">Testas</p></article>
+        <article class="kort" data-typ="python data"><p class="nummer">12</p><h3>Träningslogg</h3><p class="besk">Mina pass i en CSV-fil blir statistik och grafer i SVG.</p><p class="rontgen">Lärde mig: att rita grafer själv med SVG utan bibliotek.</p><p class="taggar">Python · CSV · SVG</p><p class="status pagar">Testas</p></article>
+        <article class="kort" data-typ="python spel"><p class="nummer">20</p><h3>LoL Replay</h3><p class="besk">Windows-app som spelar in mina matcher med OBS, döper filerna och gör YouTube-kapitel och miniatyrer.</p><p class="rontgen">Lärde mig: API:er, WebSocket, trådar och Pillow.</p><p class="taggar">Python · OBS · API</p><p class="status klar">Används</p></article>
+        <article class="kort" data-typ="webb it spel spela"><p class="nummer">21</p><h3>Helpdesk-simulatorn</h3><p class="besk">Felsökningsspel med över 40 supportärenden och poäng efter CompTIA:s sex steg.</p><p class="rontgen">Lärde mig: att ett fel ofta bara är en inställning som ändrats.</p><p class="taggar">JavaScript · felsökning</p><p class="status pagar">Testas</p><a class="spela-lank" href="helpdesk/index.html">Spela →</a></article>
+        <article class="kort" data-typ="python"><p class="nummer">22</p><h3>E-bokshyllan</h3><p class="besk">Läser titel och författare ur e-böcker, hittar dubbletter och bygger en bokhylla som webbsida.</p><p class="rontgen">Lärde mig: hur epub och pdf ser ut på insidan.</p><p class="taggar">Python · filformat</p><p class="status klar">Klar</p></article>
+        <article class="kort" data-typ="python spel data"><p class="nummer">23</p><h3>LoL-coachen</h3><p class="besk">Letar mönster i min matchhistorik med statistik och gör fyra bildsidor med råd.</p><p class="rontgen">Lärde mig: att tio matcher inte bevisar något.</p><p class="taggar">Python · statistik</p><p class="status pagar">Testas</p></article>
+        <article class="kort" data-typ="webb it spela"><p class="nummer">24</p><h3>Nätverkslabbet</h3><p class="besk">Paketen syns när de åker. 33 uppdrag med DHCP, DNS, NAT och portar.</p><p class="rontgen">Lärde mig: subnät och vad routern gör steg för steg.</p><p class="taggar">JavaScript · nätverk</p><p class="status pagar">Testas</p><a class="spela-lank" href="natverkslabbet/index.html">Spela →</a></article>
+        <article class="kort" data-typ="webb it spela"><p class="nummer">25</p><h3>Terminal-dojon</h3><p class="besk">Öva bash, PowerShell och git i en låtsasterminal och ta bälten från vitt till svart.</p><p class="rontgen">Lärde mig: rör (pipes) och hur git sparar ändringar.</p><p class="taggar">JavaScript · bash · git</p><p class="status klar">Klar</p><a class="spela-lank" href="terminal-dojon/index.html">Spela →</a></article>
+        <article class="kort" data-typ="webb it spela"><p class="nummer">27</p><h3>A+-provet</h3><p class="besk">Övningsprov med 187 frågor, provläge med klocka och repetition av det jag svarat fel på.</p><p class="rontgen">Lärde mig: att förklara varför fel svar är fel.</p><p class="taggar">JavaScript · A+</p><p class="status klar">Klar</p><a class="spela-lank" href="aplus-provet/index.html">Spela →</a></article>
+        <article class="kort" data-typ="it"><p class="nummer">28</p><h3>IT-verktygslådan</h3><p class="besk">Supportskript i PowerShell och bash: disk, nätverk, skrivare, uppdateringar och rapport.</p><p class="rontgen">Lärde mig: att alltid provköra innan något raderas.</p><p class="taggar">PowerShell · bash</p><p class="status pagar">Testas</p></article>
+        <article class="kort" data-typ="webb it"><p class="nummer">29</p><h3>A+-läsaren</h3><p class="besk">Min egen studiebok som webbsida, med markeringar, kommentarer och synk mellan datorerna.</p><p class="rontgen">Lärde mig: att synka data mellan två datorer.</p><p class="taggar">JavaScript · Python</p><p class="status klar">Används</p></article>
+        <article class="kort" data-typ="webb spel"><p class="nummer">30</p><h3>LoL Learning</h3><p class="besk">Webbapp där jag lär mig League of Legends med aktuell data från Riot.</p><p class="rontgen">Lärde mig: att cacha data så att sidan går snabbt.</p><p class="taggar">JavaScript · API</p><p class="status klar">Används</p></article>
+        <article class="kort" data-typ="webb it spela"><p class="nummer">31</p><h3>AD-labbet</h3><p class="besk">Active Directory i webbläsaren: 28 servicedesk-ärenden med konton, grupper, GPO och behörigheter.</p><p class="rontgen">Lärde mig: skillnaden mellan NTFS- och delningsbehörighet.</p><p class="taggar">JavaScript · AD</p><p class="status pagar">Testas</p><a class="spela-lank" href="ad-labbet/index.html">Spela →</a></article>
+        <article class="kort" data-typ="webb spel"><p class="nummer">34</p><h3>Promptmagikern</h3><p class="besk">Spel som lär mig använda AI på djupet: teknikträd, egna prompter och bossar att besegra.</p><p class="rontgen">Lärde mig: att ge AI tydliga mål, kontext och format.</p><p class="taggar">JavaScript · AI</p><p class="status pagar">Testas</p></article>
+        <article class="kort" data-typ="webb"><p class="nummer">35</p><h3>Ritsidan</h3><p class="besk">Min ritskola med lektioner, snurrande 3D-former för att öva vinklar och ett eget galleri.</p><p class="rontgen">Lärde mig: en egen liten 3D-motor på canvas.</p><p class="taggar">JavaScript · canvas</p><p class="status pagar">Testas</p></article>
       </div>
     </section>
 
-    <!-- ===== A+: framsteg mot certifieringen ===== -->
+    <!-- ===== A+: kretsen mot certifieringen + dagens fråga ===== -->
     <section id="aplus" class="sektion">
       <header class="sektion-huvud">
-        <p class="sektion-nr"><span class="bara-drift">MODUL 05</span><span class="bara-museet">Sal V</span></p>
+        <p class="sektion-nr">MODUL 04 · CERTIFIERING</p>
         <h2>Vägen mot CompTIA A+</h2>
-        <p class="under">A+ är två prov. Jag har skrivit en egen studiebok och byggt verktygen jag pluggar med.</p>
+        <p class="under">A+ är två prov. Jag studerar till dem med en egen studiebok och verktyg jag har byggt själv.</p>
       </header>
 
-      <div class="aplus">
-        <div class="aplus-kort">
-          <h3>Core 1 <small>220-1201</small></h3>
-          <p>Hårdvara, nätverk, mobila enheter, virtualisering och moln, felsökning.</p>
-          <!-- ÄNDRA HÄR: value = hur många av kapitel 1-5 du har läst. Texten ovanför uppdateras av sig själv. -->
-          <label for="core1">Kapitel lästa: <b id="core1-text">0 av 5</b></label>
-          <progress id="core1" value="0" max="5">0 av 5</progress>
-        </div>
-        <div class="aplus-kort">
-          <h3>Core 2 <small>220-1202</small></h3>
-          <p>Operativsystem, säkerhet, mjukvarufelsökning och arbetsrutiner.</p>
-          <!-- ÄNDRA HÄR: value = hur många av kapitel 6-10 du har läst. Texten ovanför uppdateras av sig själv. -->
-          <label for="core2">Kapitel lästa: <b id="core2-text">0 av 5</b></label>
-          <progress id="core2" value="0" max="5">0 av 5</progress>
-        </div>
+      <!-- Kretskortet: en ljuspuls åker från Core 1 till Core 2 till A+ -->
+      <div class="krets">
+        <svg viewBox="0 0 1000 150" class="krets-svg" aria-hidden="true">
+          <path class="krets-bana" d="M120 75 H360 Q380 75 390 60 L410 30 Q420 15 440 15 H560 Q580 15 590 30 L610 60 Q620 75 640 75 H880"/>
+          <path class="krets-puls" d="M120 75 H360 Q380 75 390 60 L410 30 Q420 15 440 15 H560 Q580 15 590 30 L610 60 Q620 75 640 75 H880"/>
+        </svg>
+        <div class="krets-nod" style="left:12%"><b>Core 1</b><small>220-1201</small><span>Hårdvara, nätverk, mobilt, moln, felsökning</span></div>
+        <div class="krets-nod" style="left:50%"><b>Core 2</b><small>220-1202</small><span>Operativsystem, säkerhet, mjukvara, rutiner</span></div>
+        <div class="krets-nod mal" style="left:88%"><b>A+</b><small>målet</small><span>Certifierad och redo för supporten</span></div>
+      </div>
+
+      <div class="aplus-rad">
         <ul class="verktyg">
-          <li><b>10</b> kapitel i min egen studiebok</li>
-          <li><b>187</b> provfrågor med förklaring till varje svar</li>
-          <li><b>192</b> flashcards i terminalen</li>
-          <li><b>70</b> dagars studieplan</li>
+          <li><b data-raknaupp>10</b> kapitel i min egen studiebok</li>
+          <li><b data-raknaupp>187</b> provfrågor med förklaring till varje svar</li>
+          <li><b data-raknaupp>192</b> flashcards i terminalen</li>
+          <li><b data-raknaupp>70</b> dagars studieplan</li>
         </ul>
+
+        <!-- Dagens fråga: en liten A+-fråga som besökaren kan svara på -->
+        <div class="dagens-fraga" id="dagens-fraga">
+          <p class="sektion-nr">DAGENS A+-FRÅGA</p>
+          <p class="df-fraga" id="df-fraga">Laddar fråga…</p>
+          <div class="df-alt" id="df-alt"></div>
+          <p class="df-svar" id="df-svar" aria-live="polite"></p>
+          <button type="button" class="knapp knapp-liten" id="df-nasta">Ny fråga ↻</button>
+        </div>
       </div>
     </section>
 
-    <!-- ===== TIDSLINJE: nyaste överst ===== -->
-    <section id="tidslinje" class="sektion">
+    <!-- ===== LOGG: tidslinjen som en git-logg ===== -->
+    <section id="logg" class="sektion">
       <header class="sektion-huvud">
-        <p class="sektion-nr"><span class="bara-drift">MODUL 06 · LOGG</span><span class="bara-museet">Utställningens historia</span></p>
+        <p class="sektion-nr">MODUL 05 · git log --graph</p>
         <h2>Tidslinje</h2>
       </header>
-      <ol class="tidslinje">
-        <li><time datetime="2026-12-02">2 dec</time> Ritsidan fick 3D-former att öva vinklar på, och Promptmagikern fick svårare bossar.</li>
+      <!-- Hashen (7 tecken) räknas ut av JavaScript från texten, som en riktig commit -->
+      <ol class="gitlogg">
+        <li><time datetime="2026-12-03">3 dec</time> Portföljen blev Driftcentralen, och fem av mina simulatorer går att spela här.</li>
+        <li class="gren"><time datetime="2026-12-02">2 dec</time> Ritsidan fick 3D-former att öva vinklar på.</li>
         <li><time datetime="2026-11-30">30 nov</time> Byggde Promptmagikern, ett spel som lär mig AI på djupet.</li>
-        <li><time datetime="2026-11-23">23 nov</time> Helpdesk-simulatorn kopplades ihop med AD-labbet. Nätverkslabbet fick DHCP, DNS och portar.</li>
+        <li class="merge"><time datetime="2026-11-23">23 nov</time> Helpdesk-simulatorn kopplades ihop med AD-labbet. Nätverkslabbet fick DHCP, DNS och portar.</li>
         <li><time datetime="2026-11-22">22 nov</time> Byggde AD-labbet, plus sex projekt från min lista på en dag.</li>
-        <li><time datetime="2026-11-17">17 nov</time> LoL Learning, min första app mot Riots API.</li>
+        <li class="gren"><time datetime="2026-11-17">17 nov</time> LoL Learning, min första app mot Riots API.</li>
         <li><time datetime="2026-11-14">14 nov</time> Terminal-dojon, A+-provet, IT-verktygslådan och A+-läsaren.</li>
         <li><time datetime="2026-11-12">12 nov</time> Världskartan och danska-appen kom upp här. Helpdesk-simulatorn byggdes.</li>
         <li><time datetime="2026-11-10">10 nov</time> Min A+-studiebok blev klar: tio kapitel och 187 provfrågor.</li>
-        <li><time datetime="2026-10-29">29 okt</time> LoL Replay spelade in sin första match helt själv.</li>
+        <li class="gren"><time datetime="2026-10-29">29 okt</time> LoL Replay spelade in sin första match helt själv.</li>
         <li><time datetime="2026-10-13">13 okt</time> Den här sidan gick live, och felsökningsäventyret blev klart.</li>
-        <li><time datetime="2026-10-12">12 okt</time> Första commit: mitt första Git-repo och filsorteraren.</li>
+        <li class="forsta"><time datetime="2026-10-12">12 okt</time> Initial commit: mitt första Git-repo och filsorteraren.</li>
       </ol>
     </section>
 
-    <!-- ===== KONTAKT och om mig ===== -->
-    <section id="kontakt" class="sektion kontakt">
+    <!-- ===== KONTAKT: som ett öppet supportärende ===== -->
+    <section id="kontakt" class="sektion">
       <header class="sektion-huvud">
-        <p class="sektion-nr"><span class="bara-drift">MODUL 07</span><span class="bara-museet">Utgången</span></p>
+        <p class="sektion-nr">MODUL 06 · KONTAKT</p>
         <h2>Om mig</h2>
       </header>
-      <div class="om">
-        <p>Jag gillar att förstå varför något inte fungerar, och att förklara det enkelt för den som frågar.
-          Jag läser engelska varje dag (A+-provet är på engelska) och lär mig danska. På fritiden ritar jag, läser och spelar League of Legends.</p>
-        <p><strong>Jag söker:</strong> jobb eller praktik inom IT-support och servicedesk.</p>
+      <div class="arende">
+        <div class="arende-topp">
+          <span>ÄRENDE <b>#2026-HANNES</b></span>
+          <span>Prioritet: <b class="hog">Hög</b></span>
+          <span>Status: <b class="oppen">● Öppen</b></span>
+        </div>
+        <dl class="arende-falt">
+          <dt>Rubrik</dt><dd>Söker jobb eller praktik inom IT-support och servicedesk</dd>
+          <dt>Beskrivning</dt><dd>Jag gillar att förstå varför något inte fungerar, och att förklara det enkelt för den som frågar.
+            Jag studerar till CompTIA A+ och lär mig lite danska. På fritiden ritar jag, läser och spelar League of Legends.</dd>
+          <dt>Miljö</dt><dd>Windows 11 · Ubuntu · PowerShell · bash · Git</dd>
+          <dt>Åtgärd</dt><dd>Hör av dig via GitHub, eller testa mina simulatorer först.</dd>
+        </dl>
         <div class="knappar">
-          <a class="knapp knapp-fylld" href="https://github.com/iskalldrake">GitHub</a>
-          <a class="knapp" href="#start">Till toppen ↑</a>
+          <a class="knapp knapp-fylld" href="https://github.com/iskalldrake">GitHub →</a>
+          <a class="knapp" href="#spelhallen">Spelhallen</a>
         </div>
       </div>
     </section>
@@ -430,9 +385,13 @@ Projekt ......... 25+ byggda</pre>
   </main>
 
   <footer class="fot">
-    <p>Byggd av Hannes · 2026 · <span class="bara-drift">uptime: <b class="dagar-kopia">50</b> dagar</span><span class="bara-museet">Fri entré</span></p>
+    <p>Byggd av Hannes · 2026 · uptime <b id="uptime">--</b></p>
+    <p class="fot-tips">Psst: prova <kbd>matrix</kbd> i terminalen, eller ↑ ↑ ↓ ↓ ← → ← → B A.</p>
   </footer>
 
-  <script src="js/portfolj.js"></script>
+  <!-- Skripten. De är vanliga script-taggar (inga moduler), så sidan fungerar även om du dubbelklickar på index.html. -->
+  <script src="js/portfolj.js?v=4"></script>
+  <script src="js/terminal.js?v=4"></script>
+  <script src="js/natverkskarta.js?v=4"></script>
 </body>
 </html>

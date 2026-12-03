@@ -1,0 +1,458 @@
+/* ============================================================
+   stil.css  -  Utseendet på Terminal-dojon
+   ------------------------------------------------------------
+   Tema: en dojo av rispapper och bläck, som portföljens
+   "Bläck och berg". Röd stämpel när ett uppdrag är klart.
+
+   Alla färger är variabler (--namn) här högst upp. Ett tema
+   byter bara variablerna. Prova att ändra en färg och ladda om!
+   ============================================================ */
+
+/* ---------- Tema 1: Rispapper (standard) ---------- */
+:root {
+  --bg: #f1e9da;            /* papperet */
+  --yta: #faf6ee;           /* kort och paneler */
+  --yta-2: #ece3d2;         /* lite mörkare yta */
+  --blak: #1f1b17;          /* bläck: text */
+  --blak-mjuk: #5f564c;     /* svagare text */
+  --linje: rgba(31, 27, 23, 0.16);
+  --rod: #b3261e;           /* stämpelns röda */
+  --rod-mjuk: rgba(179, 38, 30, 0.1);
+  --guld: #9a7432;
+  --gron: #3f7a3a;
+  --skugga: 0 1px 0 rgba(31, 27, 23, 0.04), 0 8px 24px -12px rgba(31, 27, 23, 0.25);
+  --berg-1: #d9cfbd;
+  --berg-2: #c3b7a2;
+
+  /* Terminalen */
+  --t-bg: #1c1a17;
+  --t-text: #e8e1d3;
+  --t-svag: #8f867a;
+  --t-rod: #f07a6e;
+  --t-gron: #8fcf7b;
+  --t-gul: #e8c86a;
+  --t-bla: #7fb2f0;
+  --t-lila: #d18de0;
+  --t-cyan: #6fd3cf;
+  --t-ram: #2b2824;
+  --t-tips-bg: rgba(232, 200, 106, 0.09);
+
+  --f-rubrik: 'Shippori Mincho', 'Georgia', 'Times New Roman', serif;
+  --f-text: 'Zen Kaku Gothic New', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace;
+  --radie: 10px;
+  color-scheme: light;
+}
+
+/* ---------- Tema 2: Nattdojo ---------- */
+:root[data-tema="natt"] {
+  --bg: #15130f;
+  --yta: #1f1c17;
+  --yta-2: #28241e;
+  --blak: #ece4d4;
+  --blak-mjuk: #a89e8f;
+  --linje: rgba(236, 228, 212, 0.14);
+  --rod: #e2584b;
+  --rod-mjuk: rgba(226, 88, 75, 0.14);
+  --guld: #d3a85a;
+  --gron: #8fcf7b;
+  --skugga: 0 10px 30px -14px rgba(0, 0, 0, 0.8);
+  --berg-1: #2a261f;
+  --berg-2: #36302a;
+  --t-bg: #0e0d0b;
+  --t-ram: #23201b;
+  color-scheme: dark;
+}
+
+/* ---------- Tema 3: Bambu ---------- */
+:root[data-tema="bambu"] {
+  --bg: #e3ead4;
+  --yta: #f3f6ea;
+  --yta-2: #d8e1c6;
+  --blak: #1c281a;
+  --blak-mjuk: #4f5e4a;
+  --linje: rgba(28, 40, 26, 0.16);
+  --rod: #a5352a;
+  --rod-mjuk: rgba(165, 53, 42, 0.1);
+  --guld: #6f7f2e;
+  --gron: #3c7a36;
+  --berg-1: #c9d6b3;
+  --berg-2: #aebf94;
+  --t-bg: #16201a;
+  --t-text: #e1ead6;
+  --t-ram: #223026;
+  color-scheme: light;
+}
+
+/* ---------- Grund ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background-color: var(--bg);
+  /* Papperets struktur: en svag brusbild ritad med SVG */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color: var(--blak);
+  font-family: var(--f-text);
+  font-size: 16px;
+  line-height: 1.55;
+  min-height: 100vh;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, h3 { font-family: var(--f-rubrik); font-weight: 800; line-height: 1.15; margin: 0 0 0.4em; letter-spacing: 0.01em; }
+code, kbd { font-family: var(--f-mono); font-size: 0.9em; }
+kbd { border: 1px solid var(--linje); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--yta); }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--rod); outline-offset: 2px; }
+
+/* ---------- Knappar ---------- */
+.knapp {
+  background: var(--blak); color: var(--bg); border: 0; border-radius: 999px;
+  padding: 0.6em 1.3em; font-weight: 700; transition: transform .15s, background .15s;
+}
+.knapp:hover { background: var(--rod); transform: translateY(-1px); }
+.knapp-stor { font-size: 1.08rem; padding: 0.75em 1.7em; }
+.knapp-liten { font-size: 0.88rem; padding: 0.45em 1em; }
+.knapp-ram { background: transparent; color: var(--blak); border: 1.5px solid var(--blak); border-radius: 999px; padding: 0.55em 1.2em; font-weight: 500; }
+.knapp-ram:hover { border-color: var(--rod); color: var(--rod); }
+.knapp-text { background: none; border: 0; padding: 0.35em 0.5em; color: var(--blak-mjuk); border-radius: 6px; }
+.knapp-text:hover { color: var(--rod); background: var(--rod-mjuk); }
+.farligt { color: var(--rod); }
+
+/* ---------- Sidhuvud ---------- */
+.topp {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 0 clamp(16px, 3vw, 32px); height: 60px;
+  border-bottom: 1px solid var(--linje);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(6px);
+  position: sticky; top: 0; z-index: 20;
+}
+.logga { white-space: nowrap; display: flex; align-items: center; gap: 0.55rem; background: none; border: 0; padding: 0; font-family: var(--f-rubrik); font-weight: 800; font-size: 1.2rem; }
+.logga svg { width: 30px; height: 30px; color: var(--rod); }
+.topp-balte { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--blak-mjuk); margin-left: auto; }
+.topp-knappar { display: flex; gap: 0.25rem; }
+
+/* Bältet: en liten knuten rand */
+.balte-ikon { width: 34px; height: 14px; border-radius: 3px; position: relative; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); display: inline-block; }
+.balte-ikon::after { content: ''; position: absolute; left: 50%; top: -3px; width: 8px; height: 20px; margin-left: -4px; border-radius: 2px; background: inherit; box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); transform: rotate(18deg); }
+
+/* ============================================================
+   STARTSIDAN
+   ============================================================ */
+#vyStart { overflow-x: clip; }
+#vyStart > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+#vyStart { max-width: none; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px) 3rem; }
+
+.hjalte {
+  position: relative; display: grid; grid-template-columns: 1.25fr 1fr; gap: 2rem; align-items: center;
+  padding: clamp(2rem, 6vw, 4.5rem) 0 2.5rem;
+}
+/* Bergen i bakgrunden, ritade med bläck */
+.hjalte::before {
+  content: ''; position: absolute; inset: auto -20vw 0 -20vw; height: 70%; z-index: -1; opacity: .9;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 300 L0 210 Q90 150 170 190 T330 150 Q420 90 500 170 T690 140 Q780 70 880 160 T1060 150 Q1130 120 1200 170 L1200 300Z' fill='%23000' fill-opacity='.06'/%3E%3Cpath d='M0 300 L0 250 Q120 200 240 235 T470 215 Q560 180 660 225 T880 210 Q990 175 1100 220 T1200 230 L1200 300Z' fill='%23000' fill-opacity='.08'/%3E%3C/svg%3E") bottom/100% 100% no-repeat;
+}
+:root[data-tema="natt"] .hjalte::before { opacity: 1; filter: invert(1) brightness(.45); }
+.overrad { text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.78rem; color: var(--rod); font-weight: 700; margin: 0 0 0.6rem; }
+.hjalte h1 { font-size: clamp(2.2rem, 5.2vw, 3.7rem); }
+.ingress { font-size: 1.08rem; color: var(--blak-mjuk); max-width: 36em; }
+.hjalte-knappar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.4rem; }
+.hjalte-uv { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; position: relative; }
+/* Den röda solen bakom Mäster Uv */
+.hjalte-uv::before { content: ''; position: absolute; width: min(190px, 46vw); aspect-ratio: 1; border-radius: 50%; background: var(--rod); opacity: .9; top: -6%; left: 58%; z-index: -1; }
+.hjalte-uv .uv { width: min(240px, 60vw); }
+
+.pratbubbla {
+  margin: 0; position: relative; background: var(--yta); border: 1.5px solid var(--blak);
+  border-radius: 18px; padding: 0.8rem 1.1rem; max-width: 300px; font-family: var(--f-rubrik); font-weight: 600; font-size: 1.02rem;
+  box-shadow: 4px 4px 0 var(--blak);
+}
+.pratbubbla::before { content: ''; position: absolute; top: -10px; left: 50%; width: 16px; height: 16px; background: var(--yta); border-left: 1.5px solid var(--blak); border-top: 1.5px solid var(--blak); transform: translateX(-50%) rotate(45deg); }
+
+/* Mäster Uv */
+.uv-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.uv-hatt { fill: #d8b46a; stroke: var(--blak); stroke-width: 2.2; stroke-linejoin: round; }
+.uv-hatt-rand { fill: none; stroke: #9b7a37; stroke-width: 2; }
+.uv-kropp { fill: #8a6243; stroke: var(--blak); stroke-width: 2.2; }
+.uv-mage { fill: #e6d3b3; stroke: none; }
+.uv-fjader { fill: none; stroke: #a98a63; stroke-width: 1.6; stroke-linecap: round; }
+.uv-oga-ring { fill: #f7efe0; stroke: var(--blak); stroke-width: 2; }
+.uv-pupill { fill: var(--blak); }
+:root[data-tema="natt"] .uv-pupill { fill: #15130f; }
+.uv-glans { fill: #fff; }
+.uv-bryn { fill: none; stroke: var(--blak); stroke-width: 3; stroke-linecap: round; }
+:root[data-tema="natt"] .uv-bryn, :root[data-tema="natt"] .uv-kropp, :root[data-tema="natt"] .uv-hatt, :root[data-tema="natt"] .uv-oga-ring { stroke: #0b0a08; }
+.uv-nabb { fill: #e0a43a; stroke: var(--blak); stroke-width: 1.6; stroke-linejoin: round; }
+.uv-fot { stroke: #e0a43a; stroke-width: 2.6; stroke-linecap: round; }
+.uv .uv-pupill { animation: blinka 6s infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes blinka { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+.uv.funderar .uv-svg { animation: nicka .7s ease-in-out 2; }
+@keyframes nicka { 50% { transform: rotate(-6deg) translateY(-3px); } }
+
+/* Bältesstegen */
+.balten-rad { margin: 0.5rem 0 2.5rem; padding: 1.1rem 1.3rem; background: var(--yta); border: 1px solid var(--linje); border-radius: var(--radie); box-shadow: var(--skugga); }
+.balten-rad ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; }
+.balten-rad li { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; font-size: 0.8rem; color: var(--blak-mjuk); text-align: center; opacity: .45; }
+.balten-rad li.uppnadd { opacity: 1; }
+.balten-rad li.nu { color: var(--blak); font-weight: 700; }
+.balten-rad li.nu .balte-ikon { outline: 2px solid var(--rod); outline-offset: 4px; }
+.balten-rad p { margin: 0.9rem 0 0; text-align: center; color: var(--blak-mjuk); font-size: 0.95rem; }
+
+/* De tre spåren */
+.spar-lista { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+.spar {
+  background: var(--yta); border: 1px solid var(--linje); border-radius: var(--radie); padding: 1.3rem 1.3rem 0.8rem;
+  box-shadow: var(--skugga); position: relative; overflow: hidden;
+}
+.spar::before { content: attr(data-tecken); position: absolute; right: -8px; top: -22px; font-family: var(--f-mono); font-size: 5.5rem; font-weight: 700; color: var(--blak); opacity: 0.05; }
+.spar h2 { font-size: 1.55rem; margin-bottom: 0.1rem; }
+.spar .under { margin: 0 0 0.9rem; color: var(--blak-mjuk); font-size: 0.9rem; }
+.spar .framsteg { height: 4px; background: var(--yta-2); border-radius: 4px; overflow: hidden; margin-bottom: 0.7rem; }
+.spar .framsteg i { display: block; height: 100%; background: var(--rod); border-radius: 4px; transition: width .6s; }
+.spar ul { list-style: none; margin: 0; padding: 0; }
+.spar li button {
+  width: 100%; display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 0.7rem; text-align: left;
+  background: none; border: 0; border-top: 1px dashed var(--linje); padding: 0.62rem 0.2rem;
+}
+.spar li:first-child button { border-top: 0; }
+.spar li button:hover .u-titel { color: var(--rod); }
+.u-prick { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
+.u-titel { font-weight: 500; }
+.u-klar { font-family: var(--f-rubrik); font-weight: 800; font-size: 0.68rem; color: var(--rod); border: 1.5px solid var(--rod); padding: 0 5px; border-radius: 3px; transform: rotate(-6deg); letter-spacing: .08em; }
+.u-pagar { font-size: 0.72rem; color: var(--guld); }
+
+.sa-funkar { margin-top: 2.8rem; }
+.sa-funkar ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; counter-reset: s; }
+.sa-funkar li { counter-increment: s; padding: 1rem; border-left: 2px solid var(--rod); background: color-mix(in srgb, var(--yta) 60%, transparent); border-radius: 0 var(--radie) var(--radie) 0; font-size: 0.94rem; color: var(--blak-mjuk); }
+.sa-funkar li::before { content: counter(s); display: block; font-family: var(--f-rubrik); font-size: 1.6rem; font-weight: 800; color: var(--rod); line-height: 1; margin-bottom: .35rem; }
+.sa-funkar b { color: var(--blak); }
+.sidfot { margin-top: 3rem; text-align: center; color: var(--blak-mjuk); font-size: 0.82rem; }
+
+/* ============================================================
+   TRÄNINGSRUMMET (tre kolumner)
+   ============================================================ */
+#vyRum {
+  display: grid; grid-template-columns: minmax(260px, 310px) minmax(0, 1fr) minmax(260px, 330px);
+  height: calc(100vh - 60px); height: calc(100dvh - 60px);
+}
+
+/* ---------- Vänster: uppdragsrullen ---------- */
+.rulle { overflow-y: auto; padding: 1.2rem 1.2rem 1.5rem; border-right: 1px solid var(--linje); position: relative; background: color-mix(in srgb, var(--yta) 55%, transparent); }
+.rulle-topp { display: flex; gap: 0.4rem; margin-bottom: 0.7rem; flex-wrap: wrap; }
+.balte-tagg, .spar-tagg { font-size: 0.72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--linje); background: var(--yta); display: inline-flex; align-items: center; gap: 6px; }
+.balte-tagg i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
+.rulle h2 { font-size: 1.45rem; }
+.berattelse { color: var(--blak-mjuk); font-size: 0.94rem; margin: 0 0 1rem; }
+.steg { list-style: none; margin: 0 0 1rem; padding: 0; counter-reset: steg; }
+.steg li {
+  counter-increment: steg; position: relative; padding: 0.55rem 0.6rem 0.55rem 2.3rem; margin-bottom: 0.35rem; border-radius: 8px;
+  font-size: 0.93rem; color: var(--blak-mjuk); transition: background .3s, color .3s;
+}
+.steg li::before {
+  content: counter(steg); position: absolute; left: 0.45rem; top: 0.55rem; width: 1.35rem; height: 1.35rem; border-radius: 50%;
+  border: 1.5px solid currentColor; display: grid; place-items: center; font-size: 0.72rem; font-weight: 700;
+}
+.steg li.nu { background: var(--yta); color: var(--blak); box-shadow: inset 3px 0 0 var(--rod), var(--skugga); }
+.steg li.nu::before { color: var(--rod); }
+.steg li.klar { color: var(--blak-mjuk); }
+.steg li.klar::before { content: '✓'; background: var(--gron); border-color: var(--gron); color: #fff; }
+.steg li.klar span { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--blak-mjuk) 50%, transparent); }
+.steg li.kom { opacity: .5; }
+.steg li.precis { animation: blixt .8s; }
+@keyframes blixt { 0% { background: color-mix(in srgb, var(--gron) 30%, transparent); } 100% { background: transparent; } }
+.steg code { background: var(--yta-2); padding: 0 4px; border-radius: 4px; }
+
+.mastare { display: grid; grid-template-columns: 62px 1fr; gap: 0.6rem; align-items: start; margin: 1.2rem 0 0.8rem; }
+.mastare .uv { width: 62px; }
+.mastare-ruta { background: var(--yta); border: 1px solid var(--linje); border-radius: 12px; padding: 0.6rem 0.75rem; font-size: 0.88rem; position: relative; }
+.mastare-ruta::before { content: ''; position: absolute; left: -7px; top: 18px; width: 12px; height: 12px; background: var(--yta); border-left: 1px solid var(--linje); border-bottom: 1px solid var(--linje); transform: rotate(45deg); }
+.mastare-ruta p { margin: 0 0 0.5rem; }
+.mastare-ruta code { background: var(--yta-2); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+.ledtrad-nr { font-size: 0.72rem; color: var(--guld); font-weight: 700; display: block; }
+.rulle-knappar { display: flex; flex-wrap: wrap; gap: 0.2rem; border-top: 1px solid var(--linje); padding-top: 0.6rem; font-size: 0.88rem; }
+
+/* Klar! */
+.klar-ruta { margin-top: 1rem; padding: 1.1rem; border-radius: var(--radie); background: var(--yta); border: 1px solid var(--linje); box-shadow: var(--skugga); text-align: center; position: relative; }
+.stampel {
+  display: inline-block; font-family: var(--f-rubrik); font-weight: 800; font-size: 1.9rem; letter-spacing: .14em; color: var(--rod);
+  border: 4px double var(--rod); border-radius: 8px; padding: 0.1rem 0.8rem; transform: rotate(-8deg); margin: 0.3rem 0 0.8rem;
+  mix-blend-mode: multiply; opacity: .92;
+}
+:root[data-tema="natt"] .stampel { mix-blend-mode: normal; }
+.stampel.slag { animation: stampla .55s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes stampla { 0% { transform: scale(2.6) rotate(-20deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: scale(1) rotate(-8deg); opacity: .92; } }
+.lardom-rubrik { font-size: 0.75rem; text-transform: uppercase; letter-spacing: .14em; color: var(--blak-mjuk); margin: 0; }
+.lardom { font-family: var(--f-rubrik); font-weight: 600; font-size: 1.02rem; margin: 0.3rem 0 0.8rem; }
+.klar-info { font-size: 0.85rem; color: var(--blak-mjuk); }
+
+/* ---------- Mitten: terminalen ---------- */
+.terminal-ram { display: flex; flex-direction: column; min-width: 0; padding: 14px; }
+.terminal-flikrad {
+  display: flex; align-items: center; gap: 0.8rem; background: var(--t-ram); color: var(--t-svag);
+  border-radius: 12px 12px 0 0; padding: 0.5rem 0.8rem; font-family: var(--f-mono); font-size: 0.8rem;
+}
+.prickar { display: flex; gap: 6px; }
+.prickar i { width: 11px; height: 11px; border-radius: 50%; background: #e26a5e; }
+.prickar i:nth-child(2) { background: #e3b852; }
+.prickar i:nth-child(3) { background: #6cc072; }
+.terminal-titel { flex: 1; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dator-val { display: flex; border: 1px solid #47423a; border-radius: 999px; overflow: hidden; }
+.dator-val button { background: none; border: 0; color: var(--t-svag); padding: 2px 10px; font-size: 0.74rem; }
+.dator-val button.aktiv { background: var(--t-text); color: var(--t-bg); }
+
+.terminal {
+  flex: 1; overflow-y: auto; background: var(--t-bg); color: var(--t-text); border-radius: 0 0 12px 12px;
+  padding: 0.9rem 1rem 1.2rem; font-family: var(--f-mono); font-size: 14px; line-height: 1.5; cursor: text;
+  box-shadow: 0 20px 40px -24px rgba(0,0,0,.6);
+}
+.utdata > div { white-space: pre-wrap; word-break: break-word; }
+.rad-kommando { margin-top: 0.15rem; }
+.rad-fel { color: var(--t-rod); }
+.rad-tips {
+  font-family: var(--f-text); font-size: 13.5px; color: var(--t-gul); background: var(--t-tips-bg); border-left: 3px solid var(--t-gul);
+  padding: 0.3rem 0.7rem 0.35rem; margin: 0.3rem 0 0.4rem; border-radius: 0 6px 6px 0; white-space: normal !important;
+}
+.rad-tips::before { content: 'Mäster Uv: '; font-weight: 700; }
+.rad-system { color: var(--t-svag); font-style: italic; }
+.rad-steg { font-family: var(--f-text); color: var(--t-gron); font-size: 13px; margin: 0.15rem 0 0.35rem; white-space: normal !important; }
+.rad-steg::before { content: '✓ '; font-weight: 700; }
+.inrad { display: flex; align-items: baseline; }
+.prompt { white-space: pre; flex-shrink: 0; }
+.inmatning {
+  flex: 1; min-width: 4ch; background: none; border: 0; outline: none; color: var(--t-text); font: inherit; padding: 0; margin-left: 0.6ch;
+  caret-color: var(--t-gron);
+}
+.p-vem { color: var(--t-gron); font-weight: 700; }
+.p-var { color: var(--t-bla); font-weight: 700; }
+.p-ps { color: var(--t-text); }
+/* Färger från kommandona (ANSI-koder) */
+.a-fet { font-weight: 700; }
+.a-svag { opacity: .65; }
+.a-rod { color: var(--t-rod); }
+.a-gron { color: var(--t-gron); }
+.a-gul { color: var(--t-gul); }
+.a-bla { color: var(--t-bla); }
+.a-lila { color: var(--t-lila); }
+.a-cyan { color: var(--t-cyan); }
+
+/* ---------- Höger: bakom kulisserna ---------- */
+.kulisser { border-left: 1px solid var(--linje); overflow-y: auto; background: color-mix(in srgb, var(--yta) 55%, transparent); }
+.flikar { display: flex; position: sticky; top: 0; background: var(--bg); z-index: 1; border-bottom: 1px solid var(--linje); }
+.flikar button { flex: 1; background: none; border: 0; padding: 0.75rem; font-weight: 700; color: var(--blak-mjuk); border-bottom: 2px solid transparent; }
+.flikar button.aktiv { color: var(--blak); border-bottom-color: var(--rod); }
+.flikar button .bricka { display: inline-block; min-width: 1.4em; padding: 0 5px; margin-left: 4px; font-size: 0.7rem; border-radius: 999px; background: var(--rod); color: #fff; }
+.flik-innehall { padding: 1rem; font-size: 0.88rem; }
+.kul-rubrik { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .12em; color: var(--blak-mjuk); margin: 0 0 0.5rem; display: flex; justify-content: space-between; align-items: center; }
+.kul-rubrik label { text-transform: none; letter-spacing: 0; font-size: 0.78rem; display: flex; gap: 4px; align-items: center; }
+.trad { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.65; margin: 0; padding: 0; list-style: none; }
+.trad ul { list-style: none; margin: 0; padding-left: 1.05rem; border-left: 1px dotted var(--linje); margin-left: 0.4rem; }
+.trad li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trad .t-mapp::before { content: '▸ '; color: var(--guld); }
+.trad .t-fil::before { content: '· '; color: var(--blak-mjuk); }
+.trad .t-zip { color: var(--rod); }
+.trad .t-dold { opacity: .55; }
+.trad .t-git { color: var(--guld); }
+.trad .t-har > .t-namn { background: var(--rod); color: #fff; padding: 0 5px; border-radius: 4px; }
+.trad .t-har > .t-namn::after { content: ' ← du är här'; font-family: var(--f-text); font-size: 0.7rem; }
+.trad .t-andrad { color: var(--rod); font-family: var(--f-text); font-size: 0.68rem; margin-left: 4px; }
+
+.lador { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.55rem; }
+.lada { border: 1.5px solid var(--linje); border-radius: 10px; padding: 0.6rem 0.7rem; background: var(--yta); }
+.lada h4 { margin: 0 0 0.3rem; font-size: 0.82rem; display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.lada h4 small { font-weight: 400; color: var(--blak-mjuk); font-size: 0.72rem; }
+.lada ul { list-style: none; margin: 0; padding: 0; font-family: var(--f-mono); font-size: 12px; }
+.lada li { padding: 1px 0; }
+.lada .tom { color: var(--blak-mjuk); font-style: italic; font-family: var(--f-text); font-size: 0.8rem; }
+.lada-pil { text-align: center; font-family: var(--f-mono); font-size: 0.72rem; color: var(--blak-mjuk); margin: -0.2rem 0; }
+.lada.arbete { border-color: color-mix(in srgb, var(--rod) 40%, var(--linje)); }
+.lada.staging { border-color: color-mix(in srgb, var(--guld) 55%, var(--linje)); }
+.lada.commits { border-color: color-mix(in srgb, var(--gron) 50%, var(--linje)); }
+.lada.github { border-style: dashed; }
+.st-m { color: var(--rod); } .st-n { color: var(--gron); } .st-d { color: var(--rod); text-decoration: line-through; } .st-u { color: var(--blak-mjuk); } .st-k { color: #fff; background: var(--rod); padding: 0 4px; border-radius: 3px; }
+.graf { max-width: 100%; font-family: var(--f-mono); font-size: 11.5px; line-height: 1.45; white-space: pre; overflow-x: auto; margin: 0; padding: 0.4rem; background: var(--t-bg); color: var(--t-text); border-radius: 8px; }
+.git-lage { font-size: 0.82rem; padding: 0.5rem 0.7rem; border-radius: 8px; background: var(--yta-2); margin-bottom: 0.6rem; }
+.git-lage b { font-family: var(--f-mono); }
+.ingen-git { color: var(--blak-mjuk); }
+
+/* ============================================================
+   DIALOGER: redigeraren, fusklappen, inställningar
+   ============================================================ */
+.morkt { position: fixed; inset: 0; background: rgba(15, 12, 9, 0.55); display: grid; place-items: center; z-index: 50; padding: 16px; animation: tona .2s; }
+@keyframes tona { from { opacity: 0; } }
+.dialog { background: var(--yta); color: var(--blak); border-radius: 14px; padding: 1.5rem 1.6rem; width: min(520px, 100%); max-height: 90vh; overflow-y: auto; position: relative; box-shadow: 0 30px 60px -20px rgba(0,0,0,.5); }
+.dialog-bred { width: min(860px, 100%); }
+.dialog h3 { font-size: 1rem; margin-top: 1.2rem; }
+.stang { position: absolute; right: 0.8rem; top: 0.6rem; background: none; border: 0; font-size: 1.6rem; line-height: 1; color: var(--blak-mjuk); }
+.liten { font-size: 0.85rem; color: var(--blak-mjuk); }
+.rad-knappar { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-top: 0.5rem; }
+.dialog textarea { width: 100%; font-family: var(--f-mono); font-size: 12px; background: var(--bg); color: var(--blak); border: 1px solid var(--linje); border-radius: 8px; padding: 0.5rem; }
+.kryss { display: flex; gap: 0.5rem; align-items: center; margin-top: 1rem; font-size: 0.93rem; }
+.tema-val { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.tema-val button { display: flex; align-items: center; gap: 0.45rem; background: var(--bg); border: 1.5px solid var(--linje); border-radius: 999px; padding: 0.35rem 0.9rem 0.35rem 0.4rem; }
+.tema-val button.aktiv { border-color: var(--rod); }
+.tema-val i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); }
+.tema-val [data-tema="papper"] i { background: linear-gradient(135deg, #f1e9da 50%, #b3261e 50%); }
+.tema-val [data-tema="natt"] i { background: linear-gradient(135deg, #15130f 50%, #e2584b 50%); }
+.tema-val [data-tema="bambu"] i { background: linear-gradient(135deg, #e3ead4 50%, #3c7a36 50%); }
+
+.fusk-flikar { display: flex; gap: 0.3rem; margin: 0.4rem 0 1rem; flex-wrap: wrap; }
+.fusk-flikar button { background: var(--bg); border: 1px solid var(--linje); border-radius: 999px; padding: 0.3rem 0.9rem; font-size: 0.88rem; }
+.fusk-flikar button.aktiv { background: var(--blak); color: var(--bg); border-color: var(--blak); }
+.fusk-tabell { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.fusk-tabell th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--blak-mjuk); padding: 0.4rem 0.5rem; border-bottom: 1.5px solid var(--blak); }
+.fusk-tabell td { padding: 0.42rem 0.5rem; border-bottom: 1px solid var(--linje); vertical-align: top; }
+.fusk-tabell td code { background: var(--bg); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+.fusk-tabell tr:hover td { background: var(--rod-mjuk); }
+.fusk-not { font-size: 0.85rem; color: var(--blak-mjuk); margin-top: 1rem; }
+
+/* Redigeraren ser olika ut beroende på program */
+.redigerare { width: min(780px, 100%); height: min(560px, 86vh); display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); background: #1e1e1e; }
+.red-topp { display: flex; justify-content: space-between; gap: 1rem; padding: 0.35rem 0.8rem; font-family: var(--f-mono); font-size: 0.82rem; }
+.redigerare textarea { flex: 1; resize: none; border: 0; outline: none; padding: 0.8rem 1rem; font-family: var(--f-mono); font-size: 14px; line-height: 1.5; tab-size: 4; }
+.red-fot { display: flex; gap: 0.5rem; align-items: center; padding: 0.45rem 0.8rem; font-size: 0.82rem; flex-wrap: wrap; }
+.red-hjalp { flex: 1; font-family: var(--f-mono); font-size: 0.78rem; }
+.redigerare.nano { background: #1c1a17; }
+.redigerare.nano .red-topp { background: #d9d2c3; color: #1c1a17; }
+.redigerare.nano textarea { background: #1c1a17; color: #e8e1d3; }
+.redigerare.nano .red-fot { background: #1c1a17; color: #e8e1d3; border-top: 1px solid #3a352f; }
+.redigerare.notepad .red-topp { background: #f3f3f3; color: #222; font-family: 'Segoe UI', system-ui, sans-serif; }
+.redigerare.notepad textarea { background: #fff; color: #111; font-family: Consolas, var(--f-mono); }
+.redigerare.notepad .red-fot { background: #f3f3f3; color: #333; border-top: 1px solid #ddd; }
+.redigerare.code .red-topp { background: #252526; color: #ccc; }
+.redigerare.code textarea { background: #1e1e1e; color: #d4d4d4; }
+.redigerare.code .red-fot { background: #007acc; color: #fff; }
+.redigerare .knapp-text { color: inherit; }
+
+/* ============================================================
+   MINDRE SKÄRMAR
+   ============================================================ */
+@media (max-width: 1100px) {
+  #vyRum { grid-template-columns: minmax(240px, 280px) minmax(0, 1fr); }
+  .kulisser { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--linje); max-height: 45vh; }
+  #vyRum { height: auto; min-height: calc(100vh - 60px); }
+  .terminal-ram { height: calc(100vh - 60px); }
+  .sa-funkar ol { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 860px) {
+  .hjalte { grid-template-columns: 1fr; }
+  .hjalte-uv { order: -1; flex-direction: row; justify-content: center; }
+  .hjalte-uv .uv { width: 120px; }
+  .hjalte-uv::before { width: 100px; top: -4px; left: 30px; }
+  .spar-lista { grid-template-columns: 1fr; }
+  .balten-rad ol { grid-template-columns: repeat(4, 1fr); row-gap: 1rem; }
+}
+@media (max-width: 720px) {
+  #vyRum { grid-template-columns: 1fr; }
+  .rulle { border-right: 0; border-bottom: 1px solid var(--linje); max-height: none; }
+  .terminal-ram { height: 70vh; padding: 8px; }
+  .topp-balte span { display: none; }
+  .logga { font-size: 1.05rem; }
+  .topp { gap: 0.5rem; }
+  .topp-knappar .knapp-text { padding: 0.3rem; font-size: 0.9rem; }
+  .sa-funkar ol { grid-template-columns: 1fr; }
+  .terminal { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

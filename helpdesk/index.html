@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sidan ska inte listas av sökmotorer om den hamnar på webben -->
+  <meta name="robots" content="noindex">
+  <title>Helpdesk-simulatorn</title>
+  <link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+  <!-- Allt som syns ritas in här av js/app.js -->
+  <div id="app"></div>
+  <noscript>Simulatorn behöver JavaScript för att fungera.</noscript>
+
+  <!--
+    Ordningen spelar roll: varje fil bygger vidare på de tidigare.
+    1. varld.js      kontoret och datorerna
+    2. natverk.js    regler för IP, DHCP, DNS och ping
+    3. system.js     allt man kan göra med en dator
+    4. kommandon.js  terminalens kommandon
+    5. spel.js       ett pågående ärende och poängen
+    6. kund.js       kundsamtalet och kundnöjdheten
+    7. karriar.js    lägen, SLA, XP, märken och jourpass
+    8. ad-koppling.js  kopplingen till AD-labbet (fliken DC01, servicedesk-dagen)
+    9. arenden.js    ärendena från version 1
+   10. arenden2.js   ärendena från version 2
+   11. arenden-ad.js ärendena som löses i Active Directory
+   12. verktyg.js    ritar verktygsfönstren
+   13. admin.js      ritar fliken Admin
+   14. app.js        knyter ihop allt och lyssnar på klick
+
+    AD-labbet (projekt 31) laddas INTE här, utan i en ruta (iframe)
+    i fliken DC01. Det ska ligga i ../ad-labbet/.
+  -->
+  <script src="js/varld.js"></script>
+  <script src="js/natverk.js"></script>
+  <script src="js/system.js"></script>
+  <script src="js/kommandon.js"></script>
+  <script src="js/spel.js"></script>
+  <script src="js/kund.js"></script>
+  <script src="js/karriar.js"></script>
+  <script src="js/ad-koppling.js"></script>
+  <script src="js/arenden.js"></script>
+  <script src="js/arenden2.js"></script>
+  <script src="js/arenden-ad.js"></script>
+  <script src="js/verktyg.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/app.js"></script>
+  <!-- "← Portfölj": liten länk tillbaka till portföljen (lagt till när appen kom upp på iskalldrake.github.io).
+       Den visas inte när sidan ligger inuti en annan sida (iframe), t.ex. AD-labbet inne i Helpdesk-simulatorn. -->
+  <script>
+    (function () {
+      if (window.top !== window) return;
+      var a = document.createElement("a");
+      a.href = "../index.html#spelhallen";
+      a.textContent = "← Portfölj";
+      a.setAttribute("style", "position:fixed;left:10px;bottom:10px;z-index:99999;padding:5px 11px;border-radius:99px;" +
+        "font:600 12px/1.4 system-ui,sans-serif;text-decoration:none;color:#e6fbff;background:rgba(5,11,16,.78);" +
+        "border:1px solid rgba(63,230,255,.45);opacity:.75;transition:opacity .2s");
+      a.onmouseenter = function () { a.style.opacity = "1"; };
+      a.onmouseleave = function () { a.style.opacity = ".75"; };
+      document.body.appendChild(a);
+    })();
+  </script>
+</body>
+</html>

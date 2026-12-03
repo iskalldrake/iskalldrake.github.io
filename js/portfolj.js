@@ -1,139 +1,139 @@
-/* portfolj.js – det lilla som behöver JavaScript på portföljen.
-   1. Designväljaren (✦): A Driftcentralen eller B Museet
-   2. Dagar sedan första commit     3. Terminalen som skriver själv (A)
-   4. Ficklampan i Museet (B)       5. A+-mätarnas text
-   6. Filtret för projekten         7. Mjuk intoning när man scrollar
-   Sidan fungerar även utan JavaScript, då syns bara allt direkt. */
+/* portfolj.js – effekterna på portföljen "Driftcentralen".
+   Varje del är en egen liten funktion, så det är lätt att ta bort en del.
+
+    1. Uppstarten (låtsas-BIOS, en gång per flik)
+    2. Glöden som följer musen
+    3. Klockan, dagar och uptime
+    4. Siffror som räknas upp
+    5. 3D-lutning på skärmarna i Spelhallen
+    6. Filtret för alla projekt
+    7. Git-loggen får commit-hashar
+    8. Dagens A+-fråga
+    9. Matrix-regnet (påskägg) + Konami-koden
+   10. Mjuk intoning och aktiv meny
+
+   Terminalen ligger i terminal.js och nätverkskartan i natverkskarta.js.
+   Allt som de andra filerna behöver lägger vi i window.PORTFOLJ. */
 
 (function () {
   "use strict";   // strikt läge: JavaScript säger till om vissa slarvfel
 
-  var html = document.documentElement;
-  // Användaren har bett datorn om mindre rörelse? Då hoppar vi över animationer.
+  // Har användaren bett datorn om mindre rörelse? Då hoppar vi över animationer.
   var lugn = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var P = window.PORTFOLJ = { lugn: lugn };
 
-  /* ---------- 1. Designväljaren ---------- */
-  var knapp = document.querySelector(".design-knapp");
-  var ruta = document.getElementById("designval");
+  /* ---------- 1. Uppstarten ---------- */
+  (function uppstart() {
+    var ruta = document.getElementById("uppstart");
+    var text = document.getElementById("uppstart-text");
+    var settFörut = false;
+    try { settFörut = sessionStorage.getItem("portfolj-uppstart") === "ja"; } catch (e) { /* inget minne, visa ändå */ }
+    if (lugn || settFörut) return;
+    try { sessionStorage.setItem("portfolj-uppstart", "ja"); } catch (e) { }
 
-  function visaValdDesign() {
-    var nu = html.getAttribute("data-design");
-    ruta.querySelectorAll("button").forEach(function (b) {
-      b.setAttribute("aria-current", b.dataset.val === nu ? "true" : "false");
+    var rader = [
+      '<span class="rubrik-bios">IskallBIOS v2.6 · Driftcentralen</span>',
+      "Copyright (C) 2026 Hannes",
+      "",
+      "CPU: Nyfiken Core i9 @ 4.2 GHz ......... <span class=\"ok\">OK</span>",
+      "Minnestest: 16384 MB ................... <span class=\"ok\">OK</span>",
+      "Hittar enheter: Windows 11, Ubuntu ..... <span class=\"ok\">OK</span>",
+      "Nätverk: DHCP ger 10.0.0.42 ............ <span class=\"ok\">OK</span>",
+      "Laddar felsökning.sys, ad-labbet.dll ... <span class=\"ok\">OK</span>",
+      "",
+      "Startar hannes.os …"
+    ];
+    ruta.hidden = false;
+    document.body.style.overflow = "hidden";       // ingen scroll under uppstarten
+    var i = 0, klar = false;
+
+    function nasta() {
+      if (klar) return;
+      if (i < rader.length) {
+        text.innerHTML += rader[i] + "\n";
+        i++;
+        setTimeout(nasta, i < 3 ? 120 : 160);
+      } else {
+        setTimeout(stang, 450);
+      }
+    }
+    function stang() {
+      if (klar) return;
+      klar = true;
+      document.body.style.overflow = "";
+      // element.animate + display none efteråt: ingen blinkning i Firefox
+      var anim = ruta.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" });
+      anim.onfinish = function () { ruta.hidden = true; ruta.remove(); };
+    }
+    ruta.addEventListener("click", stang);
+    document.addEventListener("keydown", stang, { once: true });
+    nasta();
+  })();
+
+  /* ---------- 2. Glöden som följer musen ---------- */
+  var glod = document.getElementById("glod");
+  if (!lugn && glod) {
+    window.addEventListener("pointermove", function (e) {
+      glod.style.setProperty("--mx", e.clientX + "px");
+      glod.style.setProperty("--my", e.clientY + "px");
+    }, { passive: true });
+  }
+
+  /* ---------- 3. Klockan, dagar och uptime ---------- */
+  var forsta = new Date(2026, 9, 12, 12, 0, 0);    // första commit, 12 oktober 2026 (månad 9 = oktober)
+  P.dagar = Math.max(0, Math.floor((Date.now() - forsta) / 86400000));
+  var dagarEl = document.getElementById("dagar");
+  if (dagarEl) dagarEl.textContent = P.dagar;
+
+  var klocka = document.getElementById("klocka");
+  var uptime = document.getElementById("uptime");
+  function tva(n) { return (n < 10 ? "0" : "") + n; }
+  P.uptimeText = function () {
+    var s = Math.floor((Date.now() - forsta) / 1000);
+    var d = Math.floor(s / 86400); s -= d * 86400;
+    var h = Math.floor(s / 3600); s -= h * 3600;
+    var m = Math.floor(s / 60); s -= m * 60;
+    return d + " d " + tva(h) + ":" + tva(m) + ":" + tva(s);
+  };
+  function tick() {
+    var nu = new Date();
+    if (klocka) klocka.textContent = tva(nu.getHours()) + ":" + tva(nu.getMinutes()) + ":" + tva(nu.getSeconds());
+    if (uptime) uptime.textContent = P.uptimeText();
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* ---------- 4. Siffror som räknas upp när de syns ---------- */
+  function raknaUpp(el) {
+    var mal = parseInt(el.textContent, 10);
+    if (isNaN(mal) || lugn) return;
+    var start = performance.now(), tid = 1200;
+    (function steg(nu) {
+      var t = Math.min(1, (nu - start) / tid);
+      var mjuk = 1 - Math.pow(1 - t, 3);              // börjar snabbt, slutar mjukt
+      el.textContent = Math.round(mal * mjuk);
+      if (t < 1) requestAnimationFrame(steg);
+    })(start);
+  }
+
+  /* ---------- 5. 3D-lutning på skärmarna ---------- */
+  if (!lugn && window.matchMedia("(hover: hover)").matches) {
+    document.querySelectorAll(".skarm-kort").forEach(function (kort) {
+      kort.addEventListener("pointermove", function (e) {
+        var r = kort.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width;       // 0 till 1
+        var y = (e.clientY - r.top) / r.height;
+        kort.style.transform = "rotateX(" + ((0.5 - y) * 8).toFixed(2) + "deg) rotateY(" + ((x - 0.5) * 10).toFixed(2) + "deg)";
+        kort.style.setProperty("--gx", (x * 100).toFixed(0) + "%");
+        kort.style.setProperty("--gy", (y * 100).toFixed(0) + "%");
+      });
+      kort.addEventListener("pointerleave", function () { kort.style.transform = ""; });
     });
   }
 
-  function oppna(ja) {
-    ruta.hidden = !ja;
-    knapp.setAttribute("aria-expanded", ja ? "true" : "false");
-    if (ja) visaValdDesign();
-  }
-
-  knapp.addEventListener("click", function (e) {
-    e.stopPropagation();          // så att klicket inte stänger rutan direkt igen
-    oppna(ruta.hidden);
-  });
-
-  ruta.addEventListener("click", function (e) {
-    var val = e.target.closest("button");
-    if (!val) return;
-    html.setAttribute("data-design", val.dataset.val);
-    try { localStorage.setItem("portfolj-design", val.dataset.val); } catch (fel) { /* inget sparande, gör inget */ }
-    oppna(false);
-    startaDesign();               // starta det som just den designen behöver
-  });
-
-  // Klick utanför rutan eller Esc stänger den
-  document.addEventListener("click", function (e) { if (!ruta.hidden && !ruta.contains(e.target)) oppna(false); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") oppna(false); });
-
-  /* ---------- 2. Dagar sedan första commit (12 oktober 2026) ---------- */
-  var forsta = new Date(2026, 9, 12);          // månader räknas från 0, så 9 = oktober
-  var dagar = Math.max(0, Math.floor((Date.now() - forsta.getTime()) / 86400000));
-  document.querySelectorAll("#dagar, .dagar-kopia").forEach(function (el) { el.textContent = dagar; });
-
-  /* ---------- 3. Terminalen som skriver själv (Driftcentralen) ---------- */
-  var terminal = document.getElementById("terminal-text");
-  var terminalStartad = false;
-  var rader = [
-    { prompt: "PS> ", text: "whoami" },
-    { svar: "hannes · blivande it-supporttekniker" },
-    { svar: "" },
-    { prompt: "PS> ", text: "Get-Status" },
-    { svar: "A+ Core 1 ....... pluggar" },
-    { svar: "Windows 11 ...... varje dag" },
-    { svar: "Ubuntu .......... varje dag" },
-    { svar: "Projekt ......... 25+ byggda" },
-    { svar: "Dagar i drift ... " + dagar },
-    { svar: "" },
-    { prompt: "PS> ", text: "Test-Connection arbetsgivare" },
-    { svar: "Svar från dig: hör av dig, jag är redo." }
-  ];
-
-  function skrivTerminal() {
-    if (terminalStartad || !terminal) return;
-    terminalStartad = true;
-    if (lugn) return;              // ingen animation: texten i HTML får stå kvar
-
-    terminal.textContent = "";
-    var rad = 0, tecken = 0;
-
-    function nasta() {
-      if (rad >= rader.length) {   // klart: lägg till en blinkande markör
-        terminal.insertAdjacentHTML("beforeend", '<span class="prompt">PS&gt; </span><span class="markor"></span>');
-        return;
-      }
-      var r = rader[rad];
-      if (r.svar !== undefined) {              // svar visas direkt, en rad i taget
-        terminal.appendChild(document.createTextNode(r.svar + "\n"));
-        rad++; setTimeout(nasta, 90);
-        return;
-      }
-      if (tecken === 0) {                      // ny kommandorad: skriv prompten först
-        var p = document.createElement("span");
-        p.className = "prompt"; p.textContent = r.prompt;
-        terminal.appendChild(p);
-      }
-      if (tecken < r.text.length) {            // skriv kommandot en bokstav i taget
-        terminal.appendChild(document.createTextNode(r.text[tecken]));
-        tecken++; setTimeout(nasta, 45 + Math.random() * 60);
-      } else {
-        terminal.appendChild(document.createTextNode("\n"));
-        rad++; tecken = 0; setTimeout(nasta, 380);
-      }
-    }
-    setTimeout(nasta, 500);
-  }
-
-  /* ---------- 4. Ficklampan (Museet) ---------- */
-  var hero = document.querySelector(".hero");
-  hero.addEventListener("pointermove", function (e) {
-    if (html.getAttribute("data-design") !== "museet") return;
-    var r = hero.getBoundingClientRect();
-    // Spara musens plats i procent som CSS-variabler, CSS ritar ljuset där
-    hero.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
-    hero.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
-  });
-
-  /* Startar det som den valda designen behöver */
-  function startaDesign() {
-    var d = html.getAttribute("data-design");
-    if (d === "drift") skrivTerminal();
-  }
-  startaDesign();
-
-  /* ---------- 5. A+-mätarnas text ----------
-     Läser value i <progress> och skriver "2 av 5" bredvid,
-     så att du bara behöver ändra på ett ställe i index.html. */
-  ["core1", "core2"].forEach(function (id) {
-    var matare = document.getElementById(id);
-    var text = document.getElementById(id + "-text");
-    if (matare && text) text.textContent = matare.value + " av " + matare.max;
-  });
-
-  /* ---------- 6. Filter för alla projekt ---------- */
+  /* ---------- 6. Filtret ---------- */
   var filter = document.querySelector(".filter");
-  filter.addEventListener("click", function (e) {
+  if (filter) filter.addEventListener("click", function (e) {
     var b = e.target.closest("button");
     if (!b) return;
     filter.querySelectorAll("button").forEach(function (x) { x.classList.toggle("vald", x === b); });
@@ -144,14 +144,156 @@
     });
   });
 
-  /* ---------- 7. Mjuk intoning ---------- */
-  if (!lugn && "IntersectionObserver" in window) {
-    var saker = document.querySelectorAll(".sektion-huvud, .kan-kort, .prova-kort, .utvald, .kort, .aplus-kort, .tidslinje li, .om");
+  /* ---------- 7. Git-loggen: räkna ut en "hash" av texten ----------
+     Riktiga git-hashar är SHA-1. Här gör vi en enkel egen, bara för utseendet. */
+  function hash(text) {
+    var h = 2166136261;
+    for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return ("0000000" + (h >>> 0).toString(16)).slice(-7);
+  }
+  document.querySelectorAll(".gitlogg li").forEach(function (li, nr) {
+    // Lägg texten efter datumet i en egen span, så att den hamnar i rätt kolumn
+    var medd = document.createElement("span");
+    medd.className = "medd";
+    var tid = li.querySelector("time");
+    while (tid.nextSibling) medd.appendChild(tid.nextSibling);
+    li.appendChild(medd);
+    var h = document.createElement("span");
+    h.className = "hash";
+    h.textContent = hash(li.textContent);
+    li.insertBefore(h, li.firstChild);
+    if (li.classList.contains("gren")) {
+      var linje = document.createElement("span");
+      linje.className = "gren-linje";
+      li.appendChild(linje);
+    }
+    if (nr === 0) {                                   // översta = HEAD
+      var huvud = document.createElement("span");
+      huvud.className = "huvud";
+      huvud.textContent = "(HEAD -> main) ";
+      medd.insertBefore(huvud, medd.firstChild);
+    }
+  });
+
+  /* ---------- 8. Dagens A+-fråga ----------
+     r = index för rätt svar (0 = första). Lägg gärna till fler! */
+  var fragor = [
+    { f: "Vilken port använder RDP (fjärrskrivbord)?", a: ["22", "443", "3389", "25"], r: 2, m: "RDP = 3389. SSH = 22, HTTPS = 443, SMTP = 25." },
+    { f: "En dator har adressen 169.254.12.7. Vad betyder det?", a: ["Den har fått adress från routern", "Den fick inget svar från DHCP-servern (APIPA)", "Den är ansluten till VPN", "Den har en statisk adress"], r: 1, m: "169.254.x.x = APIPA. Kolla kabeln och DHCP-servern." },
+    { f: "Vad är steg 1 i CompTIA:s felsökningsmetod?", a: ["Testa teorin", "Identifiera problemet", "Dokumentera", "Starta om datorn"], r: 1, m: "I Enjoy Tacos Every Visit Downtown: Identify, Establish theory, Test, Establish plan, Verify, Document." },
+    { f: "Vilken av dessa är en ägandefaktor (något du HAR) i MFA?", a: ["Lösenord", "Fingeravtryck", "Mobil med autentiseringsapp", "PIN-kod"], r: 2, m: "Know, Have, Are: lösenord = vet, mobil = har, fingeravtryck = är." },
+    { f: "Vilket kommando visar vägen ett paket tar till en server i Windows?", a: ["ipconfig", "tracert", "nslookup", "netstat"], r: 1, m: "tracert i Windows, traceroute i Linux." },
+    { f: "Vad gör DNS?", a: ["Delar ut IP-adresser", "Översätter namn till IP-adresser", "Krypterar trafiken", "Blockerar portar"], r: 1, m: "DNS = telefonkatalogen. DHCP = den som delar ut adresser." },
+    { f: "Vilken RAID-nivå klarar att EN disk går sönder och använder minst tre diskar med paritet?", a: ["RAID 0", "RAID 1", "RAID 5", "RAID 10"], r: 2, m: "RAID 5 = minst 3 diskar, paritet sprids ut. RAID 0 har inget skydd alls." },
+    { f: "En användare har delningsbehörighet Read och NTFS Full Control. Vad får hen göra över nätverket?", a: ["Full Control", "Bara läsa", "Ingenting", "Ändra men inte radera"], r: 1, m: "Över nätverket gäller den STRÄNGASTE av delning och NTFS." },
+    { f: "Vilket verktyg i Windows använder du för att se och starta om tjänster, t.ex. Print Spooler?", a: ["services.msc", "diskmgmt.msc", "regedit", "msconfig"], r: 0, m: "services.msc. Skrivarkön fastnar? Starta om Print Spooler." },
+    { f: "Vad är första steget när du hittar skadlig kod enligt CompTIA?", a: ["Ta bort den direkt", "Identifiera och undersök symptomen", "Installera om Windows", "Stäng av brandväggen"], r: 1, m: "Sju steg: identifiera, karantän, stäng av Systemåterställning, åtgärda, schemalägg skanningar, slå på Systemåterställning, utbilda användaren." }
+  ];
+  var dfFraga = document.getElementById("df-fraga");
+  var dfAlt = document.getElementById("df-alt");
+  var dfSvar = document.getElementById("df-svar");
+  // Börja på "dagens" fråga: samma fråga hela dagen, nästa fråga i morgon
+  var dfNr = Math.floor(Date.now() / 86400000) % fragor.length;
+
+  function visaFraga() {
+    var q = fragor[dfNr];
+    dfFraga.textContent = q.f;
+    dfSvar.textContent = "";
+    dfAlt.innerHTML = "";
+    q.a.forEach(function (alt, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = String.fromCharCode(65 + i) + " · " + alt;   // 65 = "A"
+      b.addEventListener("click", function () {
+        dfAlt.querySelectorAll("button").forEach(function (x, j) {
+          x.disabled = true;
+          if (j === q.r) x.classList.add("ratt");
+        });
+        if (i !== q.r) b.classList.add("fel");
+        dfSvar.innerHTML = (i === q.r ? "<b>Rätt!</b> " : "Inte riktigt. ") + q.m;
+      });
+      dfAlt.appendChild(b);
+    });
+  }
+  if (dfFraga) {
+    visaFraga();
+    document.getElementById("df-nasta").addEventListener("click", function () {
+      dfNr = (dfNr + 1) % fragor.length;
+      visaFraga();
+    });
+  }
+
+  /* ---------- 9. Matrix-regnet ---------- */
+  var duk = document.getElementById("matrix");
+  var matrixPa = false;
+  P.matrix = function () {
+    if (matrixPa || !duk) return;
+    matrixPa = true;
+    duk.hidden = false;
+    var ctx = duk.getContext("2d");
+    var b = duk.width = window.innerWidth, h = duk.height = window.innerHeight;
+    var storlek = 16, kolumner = Math.ceil(b / storlek);
+    var y = [];
+    for (var i = 0; i < kolumner; i++) y.push(Math.random() * -h / storlek);
+    var tecken = "アイウエオカキクケコサシスセソ0123456789HANNES$#{}<>/".split("");
+    var slut = performance.now() + 7000;
+
+    function ram(nu) {
+      ctx.fillStyle = "rgba(0, 8, 4, .12)";             // genomskinligt svart = svansar
+      ctx.fillRect(0, 0, b, h);
+      ctx.font = storlek + "px monospace";
+      for (var k = 0; k < kolumner; k++) {
+        ctx.fillStyle = Math.random() > .975 ? "#e6fff2" : "#4dffa6";
+        ctx.fillText(tecken[(Math.random() * tecken.length) | 0], k * storlek, y[k] * storlek);
+        if (y[k] * storlek > h && Math.random() > .97) y[k] = 0;
+        y[k]++;
+      }
+      if (nu < slut && matrixPa) requestAnimationFrame(ram);
+      else stopp();
+    }
+    function stopp() {
+      if (!matrixPa) return;
+      matrixPa = false;
+      var a = duk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: "forwards" });
+      a.onfinish = function () { duk.hidden = true; a.cancel(); ctx.clearRect(0, 0, b, h); };
+    }
+    duk.onclick = stopp;
+    requestAnimationFrame(ram);
+  };
+  // Konami-koden: upp upp ner ner vänster höger vänster höger B A
+  var konami = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+  var kPos = 0;
+  document.addEventListener("keydown", function (e) {
+    var tangent = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    kPos = tangent === konami[kPos] ? kPos + 1 : (tangent === konami[0] ? 1 : 0);
+    if (kPos === konami.length) { kPos = 0; P.matrix(); }
+  });
+
+  /* ---------- 10. Mjuk intoning och aktiv meny ---------- */
+  if ("IntersectionObserver" in window) {
     var vakt = new IntersectionObserver(function (poster) {
       poster.forEach(function (p) {
-        if (p.isIntersecting) { p.target.classList.add("synlig"); vakt.unobserve(p.target); }
+        if (!p.isIntersecting) return;
+        p.target.classList.add("synlig");
+        p.target.querySelectorAll("[data-raknaupp]").forEach(raknaUpp);
+        if (p.target.hasAttribute("data-raknaupp")) raknaUpp(p.target);
+        vakt.unobserve(p.target);
       });
     }, { rootMargin: "0px 0px -8% 0px" });
-    saker.forEach(function (el) { el.classList.add("tona"); vakt.observe(el); });
+    var saker = document.querySelectorAll(".sektion-huvud, .skarm-kort, .kort, .verktyg, .siffror, .dagens-fraga, .gitlogg li, .arende, .nod-info, .krets");
+    saker.forEach(function (el) {
+      if (!lugn) el.classList.add("tona");
+      vakt.observe(el);
+    });
+
+    // Menyn lyser på den sektion man är i
+    var menyLankar = document.querySelectorAll(".meny a");
+    var sektionVakt = new IntersectionObserver(function (poster) {
+      poster.forEach(function (p) {
+        if (!p.isIntersecting) return;
+        menyLankar.forEach(function (a) { a.classList.toggle("aktiv", a.getAttribute("href") === "#" + p.target.id); });
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    document.querySelectorAll("main section[id]").forEach(function (s) { sektionVakt.observe(s); });
   }
 })();

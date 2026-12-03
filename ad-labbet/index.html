@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sidan ska inte listas av sökmotorer om den hamnar på webben -->
+  <meta name="robots" content="noindex">
+  <title>AD-labbet</title>
+  <link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+  <!-- Allt som syns ritas in här av js/app.js -->
+  <div id="app"></div>
+  <noscript>AD-labbet behöver JavaScript för att fungera.</noscript>
+
+  <!--
+    Ordningen spelar roll: varje fil bygger vidare på de tidigare.
+    Inget behöver installeras. Dubbelklicka på index.html, så fungerar
+    det direkt från disken (file://).
+     1. katalog.js     själva Active Directory: konton, grupper, OU:er
+     2. filer.js       filservern FIL01: mappar, NTFS och Share
+     3. gpo.js         grupprinciperna och uträkningen av vad som gäller
+     4. powershell.js  PowerShell-tolken med AD-kommandona
+     5. uppdrag.js     de 28 ärendena
+        servicedesk.js AD-delen av Helpdesk-simulatorns AD-ärenden
+     6. hjalp.js       små hjälpfunktioner: element, ikoner, dialogrutor, menyer
+     7. valjare.js     "Select Users or Groups" och "Move"
+     8. vy-aduc.js     Active Directory Users and Computers
+     9. vy-gpmc.js     Group Policy Management
+    10. vy-filer.js    Utforskaren på filservern
+    11. vy-ps.js       PowerShell-fönstret
+    12. app.js         knyter ihop allt: startsida, ärenden, fri övning, lathund
+  -->
+  <script src="js/katalog.js"></script>
+  <script src="js/filer.js"></script>
+  <script src="js/gpo.js"></script>
+  <script src="js/powershell.js"></script>
+  <script src="js/uppdrag.js"></script>
+  <script src="js/servicedesk.js"></script>
+  <script src="js/hjalp.js"></script>
+  <script src="js/valjare.js"></script>
+  <script src="js/vy-aduc.js"></script>
+  <script src="js/vy-gpmc.js"></script>
+  <script src="js/vy-filer.js"></script>
+  <script src="js/vy-ps.js"></script>
+  <script src="js/app.js"></script>
+  <!-- "← Portfölj": liten länk tillbaka till portföljen (lagt till när appen kom upp på iskalldrake.github.io).
+       Den visas inte när sidan ligger inuti en annan sida (iframe), t.ex. AD-labbet inne i Helpdesk-simulatorn. -->
+  <script>
+    (function () {
+      if (window.top !== window) return;
+      var a = document.createElement("a");
+      a.href = "../index.html#spelhallen";
+      a.textContent = "← Portfölj";
+      a.setAttribute("style", "position:fixed;left:10px;bottom:10px;z-index:99999;padding:5px 11px;border-radius:99px;" +
+        "font:600 12px/1.4 system-ui,sans-serif;text-decoration:none;color:#e6fbff;background:rgba(5,11,16,.78);" +
+        "border:1px solid rgba(63,230,255,.45);opacity:.75;transition:opacity .2s");
+      a.onmouseenter = function () { a.style.opacity = "1"; };
+      a.onmouseleave = function () { a.style.opacity = ".75"; };
+      document.body.appendChild(a);
+    })();
+  </script>
+</body>
+</html>

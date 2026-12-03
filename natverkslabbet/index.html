@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sidan ska inte listas av sökmotorer om den hamnar på webben -->
+  <meta name="robots" content="noindex">
+  <title>Nätverkslabbet</title>
+  <link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+  <!-- Allt som syns ritas in här av js/app.js -->
+  <div id="app"></div>
+  <noscript>Nätverkslabbet behöver JavaScript för att fungera.</noscript>
+
+  <!--
+    Ordningen spelar roll: varje fil bygger vidare på de tidigare.
+    Inget behöver installeras. Dubbelklicka på index.html, så fungerar det
+    direkt från disken (file://).
+     1. ip.js         räkna med IP-adresser
+     2. motor.js      nätet, klockan, kablar och switchar
+     3. nod.js        datorer, servrar och routrar: ARP, IP, DHCP, DNS, TCP, NAT
+     4. kommandon.js  terminalens kommandon (ipconfig, ping ...)
+     5. mallar.js     hemnätet, kontoret, spara och ladda
+     6. uppdrag.js    de 33 uppdragen
+     7. lager.js      paketets innehåll, lager för lager
+     8. hjalp.js      små hjälpfunktioner för sidan
+     9. rita.js       kartan
+    10. paneler.js    enhetspanelen: terminal, webbläsare, inställningar, tabeller
+    11. raknare.js    subnät-räknaren
+    11b. portar.js    A+-portarna och portövningen (v2)
+    12. app.js        knyter ihop allt, vyerna och tidsloopen
+  -->
+  <script src="js/ip.js"></script>
+  <script src="js/motor.js"></script>
+  <script src="js/nod.js"></script>
+  <script src="js/kommandon.js"></script>
+  <script src="js/mallar.js"></script>
+  <script src="js/uppdrag.js"></script>
+  <script src="js/lager.js"></script>
+  <script src="js/hjalp.js"></script>
+  <script src="js/rita.js"></script>
+  <script src="js/paneler.js"></script>
+  <script src="js/raknare.js"></script>
+  <script src="js/portar.js"></script>
+  <script src="js/app.js"></script>
+  <!-- "← Portfölj": liten länk tillbaka till portföljen (lagt till när appen kom upp på iskalldrake.github.io).
+       Den visas inte när sidan ligger inuti en annan sida (iframe), t.ex. AD-labbet inne i Helpdesk-simulatorn. -->
+  <script>
+    (function () {
+      if (window.top !== window) return;
+      var a = document.createElement("a");
+      a.href = "../index.html#spelhallen";
+      a.textContent = "← Portfölj";
+      a.setAttribute("style", "position:fixed;left:10px;bottom:10px;z-index:99999;padding:5px 11px;border-radius:99px;" +
+        "font:600 12px/1.4 system-ui,sans-serif;text-decoration:none;color:#e6fbff;background:rgba(5,11,16,.78);" +
+        "border:1px solid rgba(63,230,255,.45);opacity:.75;transition:opacity .2s");
+      a.onmouseenter = function () { a.style.opacity = "1"; };
+      a.onmouseleave = function () { a.style.opacity = ".75"; };
+      document.body.appendChild(a);
+    })();
+  </script>
+</body>
+</html>

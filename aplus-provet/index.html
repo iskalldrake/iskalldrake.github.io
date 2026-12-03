@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A+-provet</title>
+  <link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+  <!--
+    A+-provet: övningsprov för CompTIA A+ med feedback på varje svar.
+    Öppna den här filen i webbläsaren (dubbelklicka). Inget behöver installeras.
+    Frågorna kommer från js/fragor.js, som byggs från frågebanken med bygg_fragor.py.
+    Varje "vy" nedan (start, fråga, resultat, statistik) är en <section>.
+    app.js visar en i taget genom att ta bort eller lägga till attributet hidden.
+  -->
+
+  <header class="topp">
+    <button class="logga" data-vy="start" title="Till start">
+      <span class="logga-ruta">A+</span>
+      <span>Övningsprovet</span>
+    </button>
+    <nav class="toppmeny">
+      <button data-vy="start">Start</button>
+      <button data-vy="statistik">Statistik</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ STARTVY ============ -->
+    <section id="vy-start" class="vy">
+      <div class="valkommen">
+        <h1>Öva på A+-provet</h1>
+        <p class="dampad">Du får veta <strong>varför</strong> varje alternativ är rätt eller fel, vilka områden som är svaga, och frågorna du missar kommer tillbaka tills du kan dem.</p>
+      </div>
+
+      <div id="fortsatt-ruta" class="kort fortsatt" hidden>
+        <div>
+          <strong>Du har ett påbörjat prov.</strong>
+          <span id="fortsatt-text" class="dampad"></span>
+        </div>
+        <div class="knapprad">
+          <button id="fortsatt-knapp" class="knapp primar">Fortsätt</button>
+          <button id="slang-knapp" class="knapp">Släng det</button>
+        </div>
+      </div>
+
+      <div id="repetera-ruta" class="kort repetera">
+        <div>
+          <div class="repetera-tal" id="repetera-tal">0</div>
+          <div class="dampad">frågor att repetera idag</div>
+        </div>
+        <div class="repetera-text">
+          <strong>Repetition av fel svar</strong>
+          <p class="dampad" id="repetera-beskrivning">Svarar du fel kommer frågan tillbaka i morgon, sedan om 3 dagar, en vecka och så vidare tills du kan den.</p>
+          <button id="repetera-knapp" class="knapp primar">Repetera nu</button>
+        </div>
+      </div>
+
+      <div class="kort">
+        <h2>Nytt prov</h2>
+
+        <div class="falt">
+          <div class="falt-namn">Vilket prov?</div>
+          <div class="val-grupp" id="val-core">
+            <button class="val vald" data-varde="1">Core 1 <small>220-1201</small></button>
+            <button class="val" data-varde="2">Core 2 <small>220-1202</small></button>
+            <button class="val" data-varde="0">Båda</button>
+          </div>
+        </div>
+
+        <div class="falt">
+          <div class="falt-namn">Läge</div>
+          <div class="val-grupp" id="val-lage">
+            <button class="val vald" data-varde="ovning">Övning <small>feedback direkt</small></button>
+            <button class="val" data-varde="prov">Provläge <small>klocka, feedback på slutet</small></button>
+          </div>
+        </div>
+
+        <div class="falt">
+          <div class="falt-namn">Antal frågor</div>
+          <div class="val-grupp" id="val-antal">
+            <button class="val" data-varde="10">10</button>
+            <button class="val vald" data-varde="20">20</button>
+            <button class="val" data-varde="45">45</button>
+            <button class="val" data-varde="90">90 <small>som riktiga provet</small></button>
+          </div>
+        </div>
+
+        <div class="falt">
+          <div class="falt-namn">Områden <button id="alla-delar" class="lanknapp">markera alla</button></div>
+          <div class="delar" id="val-delar"><!-- fylls av app.js --></div>
+        </div>
+
+        <p class="dampad liten" id="start-info"></p>
+        <button id="starta-knapp" class="knapp primar stor">Starta provet</button>
+      </div>
+
+      <p class="dampad liten mitten">Kortkommandon: <kbd>1</kbd>–<kbd>8</kbd> eller <kbd>A</kbd>–<kbd>H</kbd> väljer, <kbd>Enter</kbd> svarar och går vidare.</p>
+    </section>
+
+    <!-- ============ FRÅGEVY ============ -->
+    <section id="vy-fraga" class="vy" hidden>
+      <div class="fraga-topp">
+        <div class="framsteg-rad">
+          <span id="fraga-nummer">Fråga 1 av 20</span>
+          <span id="klocka" class="klocka" hidden>90:00</span>
+        </div>
+        <div class="stapel"><div id="framsteg-stapel" class="stapel-fyllning"></div></div>
+      </div>
+
+      <!-- Provläge: rutor för att hoppa mellan frågor -->
+      <div id="provkarta" class="provkarta" hidden></div>
+
+      <article class="kort fraga-kort">
+        <div class="fraga-etikett">
+          <span id="fraga-id" class="bricka"></span>
+          <span id="fraga-typ" class="bricka ton"></span>
+          <span id="fraga-doman" class="dampad liten"></span>
+        </div>
+        <div id="fraga-text" class="fraga-text"></div>
+        <div id="fraga-hjalp" class="dampad liten"></div>
+        <div id="svar-yta"><!-- alternativen ritas här av app.js --></div>
+
+        <label class="gissade"><input type="checkbox" id="gissade"> Jag gissade <span class="dampad">(då kommer frågan tillbaka även om du svarar rätt)</span></label>
+
+        <div id="feedback" class="feedback" hidden></div>
+
+        <div class="knapprad hoger">
+          <button id="flagga-knapp" class="knapp" hidden>⚑ Markera</button>
+          <button id="bakat-knapp" class="knapp" hidden>← Förra</button>
+          <button id="svara-knapp" class="knapp primar" disabled>Svara</button>
+          <button id="nasta-knapp" class="knapp primar" hidden>Nästa →</button>
+        </div>
+      </article>
+
+      <div class="knapprad mitten">
+        <button id="avbryt-knapp" class="lanknapp">Avsluta och rätta det jag hunnit svara på</button>
+      </div>
+    </section>
+
+    <!-- ============ RESULTATVY ============ -->
+    <section id="vy-resultat" class="vy" hidden>
+      <div class="kort resultat-topp">
+        <div class="ring" id="resultat-ring"><span id="resultat-procent">0%</span></div>
+        <div>
+          <h1 id="resultat-rubrik">Resultat</h1>
+          <p id="resultat-text" class="dampad"></p>
+          <p id="resultat-skala" class="liten"></p>
+        </div>
+      </div>
+
+      <div class="kort">
+        <h2>Svaga områden</h2>
+        <div id="svaga-omraden"></div>
+      </div>
+
+      <div class="kort">
+        <h2>Per område</h2>
+        <div id="per-omrade"></div>
+      </div>
+
+      <div class="kort">
+        <h2>Genomgång</h2>
+        <p class="dampad liten">Fel svar först. Klicka på en fråga för att se förklaringen till varje alternativ.</p>
+        <div id="genomgang"></div>
+      </div>
+
+      <div class="knapprad mitten">
+        <button id="ova-fel-knapp" class="knapp primar">Öva på felen nu</button>
+        <button data-vy="start" class="knapp">Till start</button>
+      </div>
+    </section>
+
+    <!-- ============ STATISTIKVY ============ -->
+    <section id="vy-statistik" class="vy" hidden>
+      <h1>Statistik</h1>
+      <div class="kort">
+        <h2>Hur redo är du?</h2>
+        <p class="dampad liten">Andel rätt per område, viktat efter hur stor del av provet området är. Frågor du inte har svarat på räknas som 0.</p>
+        <div id="beredskap"></div>
+      </div>
+      <div class="kort">
+        <h2>Alla områden</h2>
+        <div id="stat-omraden"></div>
+      </div>
+      <div class="kort">
+        <h2>Senaste proven</h2>
+        <div id="historik"></div>
+      </div>
+      <div class="kort">
+        <h2>Spara och flytta</h2>
+        <p class="dampad">Resultaten sparas i webbläsaren på den här datorn. Vill du ha dem på den andra datorn: spara en fil här, lägg den i mappen projekt/27-aplus-provet, committa och pusha, och läs in den på den andra datorn.</p>
+        <div class="knapprad">
+          <button id="exportera-knapp" class="knapp">Spara framsteg till fil</button>
+          <label class="knapp">Läs in fil <input type="file" id="importera-fil" accept=".json,application/json" hidden></label>
+          <button id="nollstall-knapp" class="knapp fara">Nollställ allt</button>
+        </div>
+        <p id="fil-meddelande" class="liten"></p>
+      </div>
+    </section>
+  </main>
+
+  <div id="lagring-varning" class="lagring-varning" hidden>Webbläsaren låter inte sidan spara. Dina resultat försvinner när du stänger fliken. Använd "Spara framsteg till fil" under Statistik.</div>
+
+  <!-- Frågorna först, sedan programmet som använder dem -->
+  <script src="js/fragor.js"></script>
+  <script src="js/app.js"></script>
+  <!-- "← Portfölj": liten länk tillbaka till portföljen (lagt till när appen kom upp på iskalldrake.github.io).
+       Den visas inte när sidan ligger inuti en annan sida (iframe), t.ex. AD-labbet inne i Helpdesk-simulatorn. -->
+  <script>
+    (function () {
+      if (window.top !== window) return;
+      var a = document.createElement("a");
+      a.href = "../index.html#spelhallen";
+      a.textContent = "← Portfölj";
+      a.setAttribute("style", "position:fixed;left:10px;bottom:10px;z-index:99999;padding:5px 11px;border-radius:99px;" +
+        "font:600 12px/1.4 system-ui,sans-serif;text-decoration:none;color:#e6fbff;background:rgba(5,11,16,.78);" +
+        "border:1px solid rgba(63,230,255,.45);opacity:.75;transition:opacity .2s");
+      a.onmouseenter = function () { a.style.opacity = "1"; };
+      a.onmouseleave = function () { a.style.opacity = ".75"; };
+      document.body.appendChild(a);
+    })();
+  </script>
+</body>
+</html>

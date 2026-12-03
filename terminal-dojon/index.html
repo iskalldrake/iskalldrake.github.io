@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terminal-dojon</title>
+  <meta name="description" content="Öva bash, PowerShell och git i en låtsasterminal där inget kan gå sönder.">
+  <!-- Typsnitt från Google Fonts. Utan internet används datorns egna typsnitt i stället. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/stil.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23b3261e' stroke-width='7' stroke-dasharray='120 30' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <!-- ===================== SIDHUVUD ===================== -->
+  <header class="topp">
+    <button class="logga" id="tillStart" title="Till startsidan">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="118 30" stroke-linecap="round" transform="rotate(-70 32 32)"/></svg>
+      <span>Terminal-dojon</span>
+    </button>
+    <div class="topp-balte" id="toppBalte" title="Ditt bälte"></div>
+    <nav class="topp-knappar">
+      <button id="knappFusklapp" class="knapp-text">Fusklapp</button>
+      <button id="knappInst" class="knapp-text">Inställningar</button>
+    </nav>
+  </header>
+
+  <!-- ===================== STARTSIDAN ===================== -->
+  <main id="vyStart" class="vy">
+    <section class="hjalte">
+      <div class="hjalte-text">
+        <p class="overrad">Ett träningsrum för terminalen</p>
+        <h1>Öva tills fingrarna<br>kan det själva.</h1>
+        <p class="ingress">Här skriver du riktiga kommandon i en låtsasdator. Ubuntu-terminalen, PowerShell och git. Felmeddelandena är på riktigt, men inget kan gå sönder. Du kan alltid ångra och börja om.</p>
+        <div class="hjalte-knappar">
+          <button class="knapp knapp-stor" id="knappFortsatt">Börja träna</button>
+          <button class="knapp knapp-ram" data-fri="bash">Fri träning i Ubuntu</button>
+          <button class="knapp knapp-ram" data-fri="powershell">Fri träning i Windows</button>
+        </div>
+      </div>
+      <figure class="hjalte-uv">
+        <div class="uv" data-uv="stor"></div>
+        <blockquote class="pratbubbla" id="startCitat">Välkommen, elev. Gör fel så ofta du kan. Varje fel är en lektion.</blockquote>
+      </figure>
+    </section>
+
+    <section class="balten-rad" aria-label="Bälten">
+      <ol id="balteStege"></ol>
+      <p id="balteText"></p>
+    </section>
+
+    <section class="spar-lista" id="sparLista"></section>
+
+    <section class="sa-funkar">
+      <h2>Så tränar du</h2>
+      <ol>
+        <li><b>Läs uppdraget</b> till vänster. Varje steg kollas automatiskt efter varje kommando.</li>
+        <li><b>Skriv i terminalen.</b> Tab fyller i namn, pil upp tar fram förra kommandot.</li>
+        <li><b>Titta bakom kulisserna.</b> Panelen till höger visar filerna och git-lådorna medan du jobbar.</li>
+        <li><b>Fastnar du?</b> Fråga Mäster Uv. Han ger tre ledtrådar, den sista är svaret.</li>
+      </ol>
+    </section>
+    <footer class="sidfot">Terminal-dojon · projekt 25 i claude-ovningar · allt körs i din webbläsare</footer>
+  </main>
+
+  <!-- ===================== TRÄNINGSRUMMET ===================== -->
+  <main id="vyRum" class="vy" hidden>
+    <!-- Vänster: uppdragsrullen -->
+    <aside class="rulle" id="rulle">
+      <div class="rulle-topp">
+        <span class="balte-tagg" id="uppdragBalte"></span>
+        <span class="spar-tagg" id="uppdragSpar"></span>
+      </div>
+      <h2 id="uppdragTitel"></h2>
+      <p class="berattelse" id="uppdragText"></p>
+      <ol class="steg" id="stegLista"></ol>
+      <div class="mastare" id="mastare">
+        <div class="uv" data-uv="liten"></div>
+        <div class="mastare-ruta">
+          <p id="ledtradText">Fastnat? Fråga mig.</p>
+          <button class="knapp knapp-liten" id="knappLedtrad">Ge mig en ledtråd</button>
+        </div>
+      </div>
+      <div class="rulle-knappar">
+        <button class="knapp-text" id="knappAngra" title="Ångra senaste kommandot (Ctrl+Z)">↶ Ångra</button>
+        <button class="knapp-text" id="knappBorjaOm">⟲ Börja om</button>
+        <button class="knapp-text" id="knappTillbaka">← Alla uppdrag</button>
+      </div>
+      <div class="klar-ruta" id="klarRuta" hidden>
+        <div class="stampel" id="stampel">KLAR</div>
+        <p class="lardom-rubrik">Det här tar du med dig</p>
+        <p class="lardom" id="lardom"></p>
+        <p class="klar-info" id="klarInfo"></p>
+        <button class="knapp" id="knappNasta">Nästa uppdrag →</button>
+      </div>
+    </aside>
+
+    <!-- Mitten: terminalen -->
+    <section class="terminal-ram">
+      <div class="terminal-flikrad">
+        <div class="prickar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <span class="terminal-titel" id="terminalTitel"></span>
+        <div class="dator-val" id="datorVal" hidden>
+          <button data-dator="powershell">Windows</button>
+          <button data-dator="bash">Ubuntu</button>
+        </div>
+      </div>
+      <div class="terminal" id="terminal" tabindex="-1">
+        <div id="utdata" class="utdata" aria-live="polite"></div>
+        <div class="inrad">
+          <span id="prompt" class="prompt"></span>
+          <input id="inmatning" class="inmatning" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Skriv ett kommando">
+        </div>
+      </div>
+    </section>
+
+    <!-- Höger: bakom kulisserna -->
+    <aside class="kulisser">
+      <div class="flikar" role="tablist">
+        <button role="tab" data-flik="filer" class="aktiv">Filer</button>
+        <button role="tab" data-flik="git">Git</button>
+      </div>
+      <div class="flik-innehall" id="flikFiler"></div>
+      <div class="flik-innehall" id="flikGit" hidden></div>
+    </aside>
+  </main>
+
+  <!-- ===================== REDIGERAREN (nano, notepad, code) ===================== -->
+  <div class="morkt" id="redigerare" hidden>
+    <div class="redigerare" role="dialog" aria-modal="true" aria-labelledby="redTitel">
+      <div class="red-topp"><span id="redProgram"></span><b id="redTitel"></b><span id="redAndrad"></span></div>
+      <textarea id="redText" spellcheck="false"></textarea>
+      <div class="red-fot">
+        <span class="red-hjalp" id="redHjalp"></span>
+        <button class="knapp knapp-liten" id="redSpara">Spara och stäng</button>
+        <button class="knapp-text" id="redStang">Stäng utan att spara</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== FUSKLAPPEN ===================== -->
+  <div class="morkt" id="fusklapp" hidden>
+    <div class="dialog dialog-bred" role="dialog" aria-modal="true" aria-labelledby="fuskTitel">
+      <button class="stang" data-stang aria-label="Stäng">×</button>
+      <h2 id="fuskTitel">Fusklapp</h2>
+      <div class="fusk-flikar">
+        <button data-fusk="skal" class="aktiv">Bash och PowerShell</button>
+        <button data-fusk="git">Git</button>
+        <button data-fusk="tangenter">Tangenter</button>
+      </div>
+      <div id="fuskInnehall"></div>
+    </div>
+  </div>
+
+  <!-- ===================== INSTÄLLNINGAR ===================== -->
+  <div class="morkt" id="installningar" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="instTitel">
+      <button class="stang" data-stang aria-label="Stäng">×</button>
+      <h2 id="instTitel">Inställningar</h2>
+      <h3>Tema</h3>
+      <div class="tema-val" id="temaVal">
+        <button data-tema="papper"><i></i>Rispapper</button>
+        <button data-tema="natt"><i></i>Nattdojo</button>
+        <button data-tema="bambu"><i></i>Bambu</button>
+      </div>
+      <label class="kryss"><input type="checkbox" id="instTips"> Visa Mäster Uvs svenska förklaringar under felmeddelanden</label>
+      <h3>Flytta framsteg till den andra datorn</h3>
+      <p class="liten">Framstegen sparas bara i den här webbläsaren. Kopiera koden, och klistra in den på den andra datorn.</p>
+      <textarea id="instKod" rows="3" spellcheck="false" placeholder="Klistra in en kod här för att importera"></textarea>
+      <div class="rad-knappar">
+        <button class="knapp knapp-liten" id="instExport">Visa min kod</button>
+        <button class="knapp knapp-liten" id="instImport">Importera koden</button>
+        <button class="knapp-text farligt" id="instNoll">Nollställ allt</button>
+      </div>
+      <p class="liten" id="instMedd"></p>
+    </div>
+  </div>
+
+  <!-- Mäster Uv ritas en gång här och kopieras in där det står data-uv -->
+  <template id="uvMall">
+    <svg viewBox="0 0 120 130" aria-hidden="true" class="uv-svg">
+      <!-- stråhatten -->
+      <path d="M8 46 Q60 4 112 46 Q60 38 8 46 Z" class="uv-hatt"/>
+      <path d="M38 34 Q60 10 82 34" class="uv-hatt-rand"/>
+      <!-- kroppen -->
+      <path d="M24 64 Q22 44 40 42 L80 42 Q98 44 96 64 L94 98 Q90 122 60 124 Q30 122 26 98 Z" class="uv-kropp"/>
+      <path d="M40 90 Q60 120 80 90 Q78 112 60 116 Q42 112 40 90 Z" class="uv-mage"/>
+      <path d="M46 96 l4 4 l4-4 M58 102 l4 4 l4-4 M66 94 l4 4 l4-4" class="uv-fjader"/>
+      <!-- ögonen -->
+      <circle cx="45" cy="64" r="15" class="uv-oga-ring"/>
+      <circle cx="75" cy="64" r="15" class="uv-oga-ring"/>
+      <circle cx="45" cy="64" r="6.5" class="uv-pupill"/>
+      <circle cx="75" cy="64" r="6.5" class="uv-pupill"/>
+      <circle cx="47" cy="61.5" r="2" class="uv-glans"/>
+      <circle cx="77" cy="61.5" r="2" class="uv-glans"/>
+      <!-- ögonbrynen (han ser lite sträng men snäll ut) -->
+      <path d="M31 50 Q44 45 55 52 M65 52 Q76 45 89 50" class="uv-bryn"/>
+      <!-- näbben -->
+      <path d="M55 74 L65 74 L60 84 Z" class="uv-nabb"/>
+      <!-- fötterna -->
+      <path d="M48 124 l-4 5 M52 124 l0 5 M56 124 l4 5 M64 124 l-4 5 M68 124 l0 5 M72 124 l4 5" class="uv-fot"/>
+    </svg>
+  </template>
+
+  <!-- Motorn (ordningen spelar roll: varje fil bygger på de före) -->
+  <script src="js/filsystem.js"></script>
+  <script src="js/tolk.js"></script>
+  <script src="js/diff.js"></script>
+  <script src="js/git.js"></script>
+  <script src="js/motor.js"></script>
+  <script src="js/bash.js"></script>
+  <script src="js/powershell.js"></script>
+  <!-- Uppdrag, framsteg och själva sidan -->
+  <script src="js/uppdrag.js"></script>
+  <script src="js/spel.js"></script>
+  <script src="js/app.js"></script>
+  <!-- "← Portfölj": liten länk tillbaka till portföljen (lagt till när appen kom upp på iskalldrake.github.io).
+       Den visas inte när sidan ligger inuti en annan sida (iframe), t.ex. AD-labbet inne i Helpdesk-simulatorn. -->
+  <script>
+    (function () {
+      if (window.top !== window) return;
+      var a = document.createElement("a");
+      a.href = "../index.html#spelhallen";
+      a.textContent = "← Portfölj";
+      a.setAttribute("style", "position:fixed;left:10px;bottom:10px;z-index:99999;padding:5px 11px;border-radius:99px;" +
+        "font:600 12px/1.4 system-ui,sans-serif;text-decoration:none;color:#e6fbff;background:rgba(5,11,16,.78);" +
+        "border:1px solid rgba(63,230,255,.45);opacity:.75;transition:opacity .2s");
+      a.onmouseenter = function () { a.style.opacity = "1"; };
+      a.onmouseleave = function () { a.style.opacity = ".75"; };
+      document.body.appendChild(a);
+    })();
+  </script>
+</body>
+</html>
