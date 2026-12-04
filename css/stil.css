@@ -269,12 +269,13 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 .s-arenden .klar { color: #00170b; background: var(--gron); }
 @keyframes rulla { to { transform: translateY(-50%); } }
 
-/* Skärm: AD-träd där ett låst konto låses upp */
-.s-ad { padding: 14px 16px; }
-.s-ad p { padding: 2px 0; }
-.s-ad .i1 { padding-left: 16px; } .s-ad .i2 { padding-left: 34px; color: var(--dov); }
-.s-ad .last { color: var(--text); animation: markera 4s infinite; border-radius: 3px; }
-.s-ad .last i { font-style: normal; font-size: .66rem; margin-left: 8px; padding: 0 6px; border-radius: 3px; color: #fff; background: var(--rod); animation: lasupp 4s infinite; }
+/* Skärm: AD-träd där ett låst konto låses upp.
+   Klassen heter s-katalog (inte s-ad): reklamblockerare döljer allt som heter "s-ad". */
+.s-katalog { padding: 14px 16px; }
+.s-katalog p { padding: 2px 0; }
+.s-katalog .i1 { padding-left: 16px; } .s-katalog .i2 { padding-left: 34px; color: var(--dov); }
+.s-katalog .last { color: var(--text); animation: markera 4s infinite; border-radius: 3px; }
+.s-katalog .last i { font-style: normal; font-size: .66rem; margin-left: 8px; padding: 0 6px; border-radius: 3px; color: #fff; background: var(--rod); animation: lasupp 4s infinite; }
 @keyframes markera { 0%, 30% { background: transparent; } 40%, 100% { background: rgba(63,230,255,.18); } }
 @keyframes lasupp { 0%, 60% { background: var(--rod); } 65%, 100% { background: var(--gron); color: #00170b; } }
 
