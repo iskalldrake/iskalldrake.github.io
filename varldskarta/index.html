@@ -238,10 +238,25 @@
   .jamfor { margin-top: 10px; font-size: 0.9rem; color: var(--dampad); }
   .vaxel { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-weight: 400; cursor: pointer; }
   .vaxel input { accent-color: var(--accent); width: 18px; height: 18px; }
-  /* Tillbaka-länk till portföljen (bara i hemsidans version, iskalldrake.github.io) */
-  .tillbaka { color: var(--text); text-decoration: none; font-size: 0.9rem; padding: 7px 12px;
-              border-radius: 999px; border: 1px solid var(--ytaKant); background: var(--yta); }
-  .tillbaka:hover { background: var(--knappHover); }
+
+  /* ----- BELÖNING: rörelse, inget ljud ----- */
+  /* Sviten ("🔥 5 i rad") studsar till när den når 3, 5, 10 ... i rad */
+  #svit { display: inline-block; transform-origin: 100% 50%; }
+  #svit.studs { animation: svitStuds 0.6s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes svitStuds { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+  /* Resultatet: stjärnor som flyger ut från poängen vid starkt resultat */
+  .stortal { position: relative; }
+  .stjarna { position: absolute; left: 50%; top: 50%; font-size: 1.1rem; pointer-events: none;
+             animation: stjarnFlyg 1.1s ease-out both; }
+  @keyframes stjarnFlyg { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; }
+                          20% { opacity: 1; }
+                          100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1); opacity: 0; } }
+
+  /* Vill datorn ha mindre rörelse (inställning i Windows/Mac)? Då stängs animationerna av. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .stjarna { display: none; }
+  }
 </style>
   <!-- Gemensam toppremsa med knapp tillbaka till Spelhallen (samma i alla spel) -->
   <link rel="stylesheet" href="../css/spelram.css">
@@ -253,7 +268,6 @@
        DEL 2: INNEHÅLL (HTML)
        ================================================================ -->
   <header class="topp">
-    <!-- Tillbaka till portföljen (startsidan på iskalldrake.github.io) -->
     <div class="logga">🌍 Världskartan</div>
     <nav class="flikar">
       <button id="flikQuiz" class="aktiv">🎯 Quiz</button>
@@ -1341,7 +1355,15 @@
     document.getElementById("status").textContent = "Fråga " + (nr + 1) + " av " + frågor.length + " · " + poäng + " poäng";
     document.getElementById("framstegFylld").style.width = (100 * frågor.filter(x => x.val !== null).length / frågor.length) + "%";
     const s = svitFram(besvarad ? nr : nr - 1);
-    document.getElementById("svit").textContent = s >= 2 ? "🔥 " + s + " i rad" : "";
+    const svitRuta = document.getElementById("svit");
+    const svitText = s >= 2 ? "🔥 " + s + " i rad" : "";
+    // Belöning: sviten studsar när du precis nått 3, 5, 10, 15 ... rätt i rad
+    if (besvarad && svitText !== svitRuta.textContent && (s === 3 || (s >= 5 && s % 5 === 0))) {
+      svitRuta.classList.remove("studs");
+      void svitRuta.offsetWidth;            // samma trick som i blinka(): startar om animationen
+      svitRuta.classList.add("studs");
+    }
+    svitRuta.textContent = svitText;
     document.getElementById("tillbaka").style.visibility = nr > 0 ? "" : "hidden";
     // Knappen 🔍 skulle avslöja svaret på huvudstads- och klickfrågor, så den göms tills du har svarat
     document.getElementById("zoomVisa").style.display = ((f.typ === "huvudstad" || f.sätt === "klick") && !besvarad) ? "none" : "";
@@ -1430,6 +1452,39 @@
     startaRunda({ lista: missar, n: missar.length, region: senasteRunda.region, satt: senasteRunda.satt, andelar: [1, 1, 1] });
   };
 
+  // BELÖNING vid resultatet: poängen räknas upp från 0, och vid 85 % eller mer
+  // flyger stjärnor ut från siffran. Bara rörelse, inget ljud.
+  function visaPoang(p, av) {
+    const ruta = document.getElementById("resPoang");
+    const skriv = (n) => { ruta.innerHTML = n + "<small>/" + av + "</small>"; };
+    const lugn = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (lugn || p === 0) { skriv(p); return; }
+    const start = performance.now(), langd = Math.min(1200, 300 + p * 60);
+    function steg(t) {
+      const andel = Math.min(1, (t - start) / langd);
+      skriv(Math.round(p * (1 - Math.pow(1 - andel, 3))));   // börjar snabbt, saktar in mot slutet
+      if (andel < 1) requestAnimationFrame(steg);
+      else if (p / av >= 0.85) stjarnor(ruta, p === av ? 14 : 8);
+    }
+    skriv(0);
+    requestAnimationFrame(steg);
+  }
+  // Stjärnor som flyger ut åt alla håll (CSS-klassen .stjarna sköter rörelsen)
+  function stjarnor(ruta, antal) {
+    for (let i = 0; i < antal; i++) {
+      const s = document.createElement("span");
+      s.className = "stjarna";
+      s.textContent = i % 2 ? "✦" : "★";
+      const vinkel = (i / antal) * Math.PI * 2;
+      s.style.setProperty("--x", Math.round(Math.cos(vinkel) * 90) + "px");
+      s.style.setProperty("--y", Math.round(Math.sin(vinkel) * 60) + "px");
+      s.style.animationDelay = (i % 3) * 0.06 + "s";
+      s.style.color = "var(--accent)";
+      ruta.appendChild(s);
+    }
+    setTimeout(() => ruta.querySelectorAll(".stjarna").forEach(s => s.remove()), 1600);
+  }
+
   // Ett omdöme beroende på hur stor del du hade rätt på
   function omdome(andel) {
     if (andel === 1) return "🏆 Perfekt! Du är en världsmästare.";
@@ -1452,7 +1507,7 @@
     document.getElementById("svit").textContent = "";
     document.getElementById("framstegFylld").style.width = "100%";
 
-    document.getElementById("resPoang").innerHTML = poäng + "<small>/" + frågor.length + "</small>";
+    visaPoang(poäng, frågor.length);
     document.getElementById("resOmdome").textContent = omdome(poäng / frågor.length);
     document.getElementById("resStatistik").textContent =
       "⏱ " + tidText(sek) + "  ·  🔥 längsta svit: " + langstaSvit() + "  ·  " + Math.round(100 * poäng / frågor.length) + " % rätt";
