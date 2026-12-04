@@ -287,7 +287,7 @@
   }
 
   /* ---------- 4a. Portföljen ---------- */
-  var sektioner = { start: "start", kan: "natet", natet: "natet", spelhallen: "spelhallen", projekt: "projekt", aplus: "aplus", logg: "logg", kontakt: "kontakt" };
+  var sektioner = { start: "start", kompetens: "natet", kan: "natet", natet: "natet", spelhallen: "spelhallen", projekt: "projekt", aplus: "aplus", logg: "logg", kontakt: "kontakt", ai: "tidslinjen" };
   function hoppa(mal) {
     var el = document.getElementById(mal);
     if (el) el.scrollIntoView({ behavior: P.lugn ? "auto" : "smooth" });
@@ -375,7 +375,7 @@
   // Varje grupp: [rubrik, [ [kommando, förklaring], ... ] ]. Kommandon som inte står här hamnar under "Övrigt".
   var GRUPPER = [
     ["PÅ SIDAN", [
-      ["goto <del>", "hoppa dit: " + Object.keys(sektioner).filter(function (k) { return k !== "natet"; }).join(", ")],
+      ["goto <del>", "hoppa dit: " + Object.keys(sektioner).filter(function (k) { return k !== "natet" && k !== "kan"; }).join(", ")],
       ["spela <spel>", "öppna ett spel: " + TD.spel.map(function (x) { return x[0]; }).join(", ")],
       ["projekt", "lista alla projekt"],
       ["filter <typ>", "filtrera projektkorten: alla, spela, it, python, webb, data, spel"],

@@ -62,13 +62,13 @@
   <header class="topprad">
     <a class="logga" href="#start">hannes@supporten:~$<span class="logga-markor"></span></a>
     <nav class="meny" aria-label="Innehåll">
-      <a href="#natet">Kan</a>
+      <a href="#natet">Kompetens</a>
       <a href="#spelhallen">Spelhallen</a>
-      <a href="#tidslinjen">AI</a>
       <a href="#projekt">Projekt</a>
       <a href="#aplus">A+</a>
       <a href="#logg">Logg</a>
       <a href="#kontakt">Kontakt</a>
+      <a href="#tidslinjen">AI</a>
     </nav>
     <p class="status-topp"><span class="lampa"></span><span id="klocka">--:--:--</span></p>
   </header>
@@ -285,33 +285,6 @@ Skriv help för att se vad du kan göra.</pre>
       </div>
     </section>
 
-    <!-- ===== TIDSLINJEN: AI-historien som en flod, direkt på sidan =====
-         Rutan (iframe) visar tidslinje/index.html. loading="lazy" = den laddas
-         först när man scrollar nära, så resten av sidan blir inte långsammare.
-         Inne i rutan: klicka en gång, sedan styr hjulet och piltangenterna floden.
-         Musen utanför rutan = hjulet scrollar portföljen som vanligt. -->
-    <section id="tidslinjen" class="sektion">
-      <header class="sektion-huvud">
-        <p class="sektion-nr">MODUL 02.1 · TIDSLINJEN</p>
-        <h2>Historien om AI</h2>
-        <p class="under">Från Turingtestet 1950 till Claude Opus 5.5, Gemini 4 och Amazon Ergo. Klicka i rutan och res längs floden med mushjulet eller piltangenterna. Vid många händelser finns 💡 Testa själv, en sak du kan prova i Claude direkt. Byt till IT, League of Legends eller dystopier uppe i rutan.</p>
-      </header>
-      <div class="tl-ram">
-        <iframe src="tidslinje/index.html?inbaddad#ai/huvud" title="Tidslinjen: historien om AI" loading="lazy"></iframe>
-      </div>
-      <p class="tl-fot"><a class="knapp knapp-liten" href="tidslinje/index.html#ai/huvud">⤢ Öppna i helskärm</a></p>
-      <style>
-        /* Bara för Tidslinjen-delen. Använder sidans egna färger (CSS-variabler). */
-        .tl-ram {
-          height: min(78vh, 760px); min-height: 520px; border: 1px solid var(--kant); border-radius: 16px; overflow: hidden;
-          background: #08051a; box-shadow: 0 0 40px rgba(182, 124, 255, .15);
-        }
-        .tl-ram iframe { display: block; width: 100%; height: 100%; border: 0; }
-        .tl-fot { margin-top: 14px; }
-        @media (max-width: 700px) { .tl-ram { height: 82vh; } }
-      </style>
-    </section>
-
     <!-- ===== ALLA PROJEKT =====
          Nytt projekt? Kopiera ett helt <article> och ändra texten.
          data-typ = vilka filter kortet hör till.
@@ -458,6 +431,34 @@ Skriv help för att se vad du kan göra.</pre>
       </div>
     </section>
 
+
+    <!-- ===== TIDSLINJEN: AI-historien som en flod, direkt på sidan =====
+         Rutan (iframe) visar tidslinje/index.html. loading="lazy" = den laddas
+         först när man scrollar nära, så resten av sidan blir inte långsammare.
+         Inne i rutan: klicka en gång, sedan styr hjulet och piltangenterna floden.
+         Musen utanför rutan = hjulet scrollar portföljen som vanligt. -->
+    <section id="tidslinjen" class="sektion">
+      <header class="sektion-huvud">
+        <p class="sektion-nr">MODUL 07 · TIDSLINJEN</p>
+        <h2>Historien om AI</h2>
+        <p class="under">Från Turingtestet 1950 till Claude Opus 5.5, Gemini 4 och Amazon Ergo. Klicka i rutan och res längs floden med mushjulet eller piltangenterna. Vid många händelser finns 💡 Testa själv, en sak du kan prova i Claude direkt. Byt till IT, League of Legends eller dystopier uppe i rutan.</p>
+      </header>
+      <div class="tl-ram">
+        <iframe src="tidslinje/index.html?inbaddad#ai/huvud" title="Tidslinjen: historien om AI" loading="lazy"></iframe>
+      </div>
+      <p class="tl-fot"><a class="knapp knapp-liten" href="tidslinje/index.html#ai/huvud">⤢ Öppna i helskärm</a></p>
+      <style>
+        /* Bara för Tidslinjen-delen. Använder sidans egna färger (CSS-variabler). */
+        .tl-ram {
+          height: min(78vh, 760px); min-height: 520px; border: 1px solid var(--kant); border-radius: 16px; overflow: hidden;
+          background: #08051a; box-shadow: 0 0 40px rgba(182, 124, 255, .15);
+        }
+        .tl-ram iframe { display: block; width: 100%; height: 100%; border: 0; }
+        .tl-fot { margin-top: 14px; }
+        @media (max-width: 700px) { .tl-ram { height: 82vh; } }
+      </style>
+    </section>
+
   </main>
 
   <footer class="fot">
@@ -468,7 +469,7 @@ Skriv help för att se vad du kan göra.</pre>
   <!-- Skripten. De är vanliga script-taggar (inga moduler), så sidan fungerar även om du dubbelklickar på index.html. -->
   <script src="js/portfolj.js?v=10"></script>
   <script src="js/terminal-dator.js?v=10"></script>   <!-- låtsasdatorn som terminalen styr -->
-  <script src="js/terminal.js?v=10"></script>
+  <script src="js/terminal.js?v=11"></script>
   <script src="js/natverkskarta.js?v=10"></script>
   <script src="js/perspektiv.js?v=10"></script>
   <script src="js/projekt.js?v=10"></script>
