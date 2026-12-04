@@ -2,13 +2,13 @@
 //  arenden-ad.js  –  ärenden som löses i Active Directory
 // ============================================================
 //  De här åtta ärendena löser du i fliken "🗄 DC01", som visar
-//  AD-labbet (projekt 31) i en ruta. Se ad-koppling.js för hur
+//  AD-labbet i en ruta. Se ad-koppling.js för hur
 //  de två projekten pratar med varandra.
 //
 //  Ett AD-ärende har samma delar som de andra ärendena
 //  (se överst i arenden.js), med de här skillnaderna:
 //
-//    ad        id för AD-delen i 31-ad-labbet/js/servicedesk.js.
+//    ad        id för AD-delen i ad-labbet/js/servicedesk.js.
 //              Där står vad som är trasigt (fore) och vad som
 //              ska stämma när du är klar (krav).
 //    person    vem som hör av sig. De här personerna finns i AD,

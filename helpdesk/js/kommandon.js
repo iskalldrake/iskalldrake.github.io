@@ -859,7 +859,7 @@
       return { ut: ['', 'Interface name : Wi-Fi', 'There are 3 networks currently visible.', '',
         'SSID 1 : Oresund', '    Authentication          : WPA3-Personal', '',
         'SSID 2 : Oresund-Gast', '    Authentication          : WPA2-Personal', '',
-        'SSID 3 : Telia-5G-88A1', '    Authentication          : WPA2-Personal', ''], tagg: 'netsh wlan' };
+        'SSID 3 : Grannen-5G-88A1', '    Authentication          : WPA2-Personal', ''], tagg: 'netsh wlan' };
     }
     if (/^wlan connect/.test(text)) {
       if (!ssid) return { ut: ['Usage: netsh wlan connect name=Oresund'] };

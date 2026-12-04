@@ -413,7 +413,7 @@ aside.hoger h3 { display: flex; flex-direction: column; gap: .1em; }
    VERSION 2: profil, lägen, klocka, kundsamtal, admin, märken
    ============================================================ */
 /* ---- Profilraden på startsidan ---- */
-.profil { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: .9rem; margin-bottom: 1.2rem; }
+.profil { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: .9rem; margin-bottom: 1.2rem; align-items: start; }
 .profil > div {
   background: var(--panel); border: 1px solid var(--kant); border-radius: 12px;
   padding: .9em 1em; display: flex; flex-direction: column; gap: .35em; font-size: .9rem;
@@ -546,4 +546,78 @@ aside.hoger h3 { display: flex; flex-direction: column; gap: .1em; }
 @media (max-width: 1100px) {
   .arbetsplats.adlage .kolumner { grid-template-columns: minmax(0, 1fr); }
   .dcram { min-height: 620px; }
+}
+
+/* ============================================================
+   VERSION 3: BELÖNING (js/beloning.js)
+   ============================================================
+   Det här gäller alla designer. Färgerna kommer från variablerna
+   överst, så varje design kan ge det sin egen stil. */
+
+/* Kundens ikon hoppar till när kunden blir gladare och skakar när hen blir surare */
+.kundikon { display: inline-block; }
+.kundikon.gladare { animation: gladare .8s ease; }
+.kundikon.surare { animation: surare .6s ease; }
+@keyframes gladare { 30% { transform: translateY(-6px) scale(1.08); } 60% { transform: translateY(0) scale(.98); } }
+@keyframes surare { 20%, 60% { transform: translateX(-4px) rotate(-4deg); } 40%, 80% { transform: translateX(4px) rotate(4deg); } }
+
+/* ---- Text som flyger upp ("+4", "−6", "✓") ---- */
+.flygtext {
+  position: fixed; z-index: 9500; pointer-events: none;
+  font: 800 1.15rem var(--sans); transform: translate(-50%, 0);
+  animation: flygUpp 1.2s ease-out forwards;
+}
+.flygtext.plus, .flygtext.steg { color: var(--bra); }
+.flygtext.minus { color: var(--varning); }
+@keyframes flygUpp {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(.8); }
+  20% { opacity: 1; transform: translate(-50%, -8px) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -46px) scale(1); }
+}
+
+/* ---- Ett steg i metoden blev klart ---- */
+.steg.nyklar { animation: stegPop .9s ease; }
+.steg.nyklar .stegnr { animation: nrPop .9s ease; }
+@keyframes stegPop { 25% { transform: scale(1.025); } }
+@keyframes nrPop { 30% { transform: scale(1.5) rotate(-10deg); } 60% { transform: scale(.95); } }
+
+/* ---- Genomgången: ringen som fylls ----
+   --p (0–100) sätts av beloning.js. @property gör att webbläsaren
+   kan animera talet mjukt (Firefox 128+, Chrome, Safari 16.4+). */
+@property --p { syntax: '<number>'; inherits: false; initial-value: 0; }
+.poangring {
+  position: relative; border: 0;
+  background: conic-gradient(var(--ring, var(--accent)) calc(var(--p, 0) * 1%), var(--ring-tom, var(--panel2)) 0);
+  transition: --p 1.1s cubic-bezier(.2, .7, .2, 1);
+}
+/* Mitten av ringen (hålet) */
+.poangring::before {
+  content: ""; position: absolute; inset: 9px; border-radius: 50%;
+  background: var(--ring-mitt, var(--bg));
+}
+.poangring > * { position: relative; }
+
+/* ---- Stjärnorna landar en i taget (--i sätts av beloning.js) ---- */
+.storstjarnor .stjarna { display: inline-block; animation: landa .55s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--i, 0) * .22s + .35s); }
+@keyframes landa { from { opacity: 0; transform: translateY(-26px) scale(1.8) rotate(-30deg); } to { opacity: 1; transform: none; } }
+.nyniva { animation: glidIn .6s .9s ease both; }
+@keyframes glidIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ---- Konfetti vid tre stjärnor ---- */
+.resultat { position: relative; }
+.konfetti { position: absolute; left: 50%; top: 40%; width: 0; height: 0; pointer-events: none; }
+.konfetti i {
+  position: absolute; width: 8px; height: 12px; border-radius: 2px;
+  background: var(--accent); animation: konfetti 1.3s cubic-bezier(.15, .7, .3, 1) both;
+}
+.konfetti i:nth-child(3n) { background: var(--bra); }
+.konfetti i:nth-child(3n+1) { background: var(--lank); }
+@keyframes konfetti {
+  from { transform: translate(0, 0) rotate(0); opacity: 1; }
+  to { transform: translate(var(--x), var(--y)) rotate(var(--v)); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storstjarnor .stjarna, .nyniva, .kundikon { animation: none; }
+  .poangring { transition: none; }
 }

@@ -1,0 +1,162 @@
+/* ============================================================
+   nattjouren.css  –  designen NATTJOUREN (vald 2026-12-04)
+   ============================================================
+   Kvällsskift på kontoret. Mörkblått rum, en skrivbordslampa som
+   lyser varmt gult och Öresundsbron med sina lampor utanför fönstret.
+   Ärendena är utskrivna ärendelappar med hål i kanterna.
+
+   Filen läses in EFTER stil.css och skriver bara över utseendet.
+   Den ser likadan ut oavsett om datorn har ljust eller mörkt tema.
+   ============================================================ */
+
+:root {
+  --bg: #0a1222;
+  --panel: #101b31;
+  --panel2: #17243f;
+  --kant: #24345a;
+  --text: #ecf0fa;
+  --svag: #8e9bbd;
+  --accent: #ffb547;      /* lampans varma gula ljus */
+  --accent-text: #2a1700;
+  --bra: #5fdca3;
+  --varning: #ff7a68;
+  --lank: #92c3ff;
+  --skugga: 0 14px 34px rgba(0, 0, 0, .45);
+  --sans: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --rubrik: "Sora", "Segoe UI", system-ui, sans-serif;
+  --bla: #6aa8ff; --lila: #b99bff; --orange: #ffa65a; --turkos: #4fd6cc; --rod: #ff8597; --indigo: #9aa5ff;
+  --ring-mitt: var(--panel);
+  color-scheme: dark;
+}
+
+body { background: var(--bg); }
+/* Lampans sken uppe till vänster. Ett eget lager med position: fixed
+   (snabbare i Firefox än background-attachment: fixed). */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(900px 600px at 8% -10%, rgba(255, 181, 71, .13), transparent 60%),
+    radial-gradient(700px 500px at 100% 110%, rgba(90, 130, 255, .10), transparent 60%);
+}
+h1, h2, h3 { font-family: var(--rubrik); font-weight: 700; letter-spacing: -.015em; }
+
+/* ---- Knappar ---- */
+.knapp { background: var(--panel2); border-color: var(--kant); border-radius: 10px; }
+.knapp:hover:not(:disabled) { border-color: var(--accent); }
+.knapp.primar { background: linear-gradient(180deg, #ffc566, #f5a531); border-color: #f5a531; box-shadow: 0 6px 18px -6px rgba(255, 181, 71, .6); }
+.knapp.dagknapp { background: linear-gradient(180deg, #aab3ff, #8a95f5); border-color: #8a95f5; color: #0b1030; box-shadow: 0 6px 18px -6px rgba(140, 150, 255, .55); }
+input[type="text"], select, textarea { background: #0b1427; border-color: var(--kant); }
+
+/* ============================================================
+   STARTSIDAN
+   ============================================================ */
+/* Fönstret: natthimmel med Öresundsbron längst ner */
+.hero {
+  position: relative; overflow: hidden; border-radius: 22px; padding: 2.4rem 2.4rem 7.5rem;
+  border: 1px solid #1f2e52;
+  background:
+    url("natt-bron.svg") center bottom / cover no-repeat,
+    linear-gradient(180deg, #050a18 0%, #10204a 55%, #1d2f63 100%);
+  box-shadow: var(--skugga), inset 0 0 0 6px #0c1526, inset 0 0 0 7px #24345a;
+}
+.hero > * { position: relative; z-index: 1; }
+.overrad { color: var(--accent); }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.5rem); text-shadow: 0 2px 30px rgba(0, 0, 0, .6); }
+.ingress { color: #c3cce4; }
+
+.rangkort { background: rgba(10, 18, 34, .86); border: 1px solid rgba(255, 181, 71, .35); box-shadow: 0 0 0 1px rgba(0, 0, 0, .3), 0 10px 40px -10px rgba(255, 181, 71, .35); border-radius: 16px; }
+.rangkort b { font-family: var(--rubrik); color: var(--accent); }
+.profil > div { background: var(--panel); border-color: var(--kant); border-radius: 16px; }
+.xpkort b { font-family: var(--rubrik); }
+.stapel { background: #1b2847; }
+.stapel .fyllt { box-shadow: 0 0 10px rgba(255, 181, 71, .5); }
+.stapel .fyllt.xp { background: var(--lila); box-shadow: 0 0 10px rgba(185, 155, 255, .5); }
+.lageknapp { background: var(--panel2); }
+.lageknapp.vald { box-shadow: 0 0 14px -2px rgba(255, 181, 71, .6); }
+
+/* ---- Ärendelapparna ---- */
+.niva h2 { font-size: 1.3rem; }
+.niva h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); margin-right: .3em; }
+.niva.last h2::before { background: var(--svag); box-shadow: none; }
+.arendekort {
+  position: relative; border: 1px solid var(--kant); border-radius: 12px;
+  background:
+    linear-gradient(90deg, var(--farg) 0 0) top / 100% 3px no-repeat,
+    linear-gradient(180deg, #13203b, #0f1a30);
+  /* Två halvcirklar i kanterna gör att lappen ser utriven ut (som en biljett) */
+  -webkit-mask: radial-gradient(circle 9px at 0 62%, transparent 98%, #000), radial-gradient(circle 9px at 100% 62%, transparent 98%, #000);
+  -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle 9px at 0 62%, transparent 98%, #000), radial-gradient(circle 9px at 100% 62%, transparent 98%, #000);
+  mask-composite: intersect;
+}
+/* Ljuset när du pekar på en lapp ligger i ett eget lager, så bara
+   genomskinligheten ändras (snabbt även i Firefox). */
+.arendekort::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(400px 160px at 50% 0%, color-mix(in srgb, var(--farg) 30%, transparent), transparent 70%);
+  transition: opacity .2s ease;
+}
+.arendekort:hover:not(:disabled)::after { opacity: 1; }
+.arendekort:hover:not(:disabled) { border-color: var(--farg); }
+.arendekort .titel { font-family: var(--rubrik); font-weight: 600; }
+.arendekort .chip { border-color: color-mix(in srgb, var(--farg) 60%, transparent); }
+/* Den streckade "perforeringen" mellan titel och fot */
+.arendekort .fot { border-top: 1px dashed #2a3b63; padding-top: .55em; }
+.arendekort .ny { color: var(--accent); text-shadow: 0 0 10px rgba(255, 181, 71, .6); }
+.stjarna { color: #26355a; }
+.stjarna.tand { color: var(--accent); text-shadow: 0 0 8px rgba(255, 181, 71, .7); }
+
+/* ============================================================
+   ARBETSPLATSEN
+   ============================================================ */
+.toppen { background: #0d172b; border-bottom: 1px solid var(--kant); }
+.topptitel b { font-family: var(--rubrik); }
+.kolumner > aside { background: #0d172b; }
+aside.vanster { border-right: 1px solid var(--kant); }
+aside.hoger { border-left: 1px solid var(--kant); }
+
+/* Kunden lyses upp av lampan */
+.kundhuvud { background: radial-gradient(260px 120px at 15% 0%, rgba(255, 181, 71, .14), transparent 70%), var(--panel2); border-color: #2c3d66; border-radius: 14px; }
+.kundikon { text-shadow: 0 0 14px rgba(255, 181, 71, .5); }
+.kundrad b { font-family: var(--rubrik); }
+
+.bubbla { border-radius: 14px; }
+.bubbla.anv { background: var(--panel2); border-color: #2c3d66; }
+.bubbla.jag { background: linear-gradient(180deg, #ffc566, #f5a531); }
+.bubbla.system { border-color: rgba(255, 181, 71, .6); }
+.fraga { background: #0f1a30; }
+.kunddialog { border-color: rgba(255, 181, 71, .55); background: rgba(255, 181, 71, .04); }
+.kundsvar { background: var(--panel2); }
+
+.flikar { background: #0a1222; }
+.flik.vald { background: var(--panel); color: var(--accent); }
+.ytor { background: var(--panel); }
+
+.steg { background: #0f1a30; border-color: var(--kant); border-radius: 12px; }
+.stegnr { background: #17243f; border-color: #2c3d66; }
+.steg.klar { border-color: color-mix(in srgb, var(--bra) 45%, var(--kant)); }
+.steg.klar .stegnr { box-shadow: 0 0 10px rgba(95, 220, 163, .6); }
+.coach { background: #17243f; }
+
+/* ============================================================
+   GENOMGÅNGEN
+   ============================================================ */
+.resultat { padding: 1.8em 2em; border-radius: 22px; border: 1px solid var(--kant);
+  background: radial-gradient(500px 240px at 85% 50%, rgba(255, 181, 71, .14), transparent 70%), var(--panel); }
+.resultat h1 { font-size: clamp(2rem, 4.4vw, 3rem); }
+.poangring { --ring: var(--accent); --ring-tom: #1b2847; width: 140px; height: 140px; filter: drop-shadow(0 0 14px rgba(255, 181, 71, .35)); }
+.poangring b { font-family: var(--rubrik); color: var(--accent); }
+.storstjarnor .stjarna { font-size: 2.5rem; }
+.kort { background: var(--panel); border-color: var(--kant); border-radius: 16px; }
+.nyckeltal > div { background: var(--panel); border-color: var(--kant); border-radius: 12px; }
+.nyniva { background: rgba(95, 220, 163, .08); }
+.minnesregel { background: rgba(255, 181, 71, .1); border: 1px solid rgba(255, 181, 71, .35); }
+.modal { background: rgba(2, 5, 12, .7); }
+.modalruta { background: var(--panel); border-color: var(--kant); border-radius: 18px; }
+
+@media (max-width: 1100px) {
+  .hero { padding: 1.6rem 1.4rem 6.5rem; }
+}
+@media (max-width: 700px) {
+  .hero { padding: 1.4rem 1.1rem 5.5rem; border-radius: 16px; background-size: auto 150px, auto; }
+}

@@ -48,6 +48,13 @@
   // bästa svaret inte alltid står först.
   function hash(t) { var s = 0; for (var i = 0; i < t.length; i++) s = (s * 31 + t.charCodeAt(i)) % 9973; return s; }
 
+  // Skickar ett meddelande till beloning.js ("hd:vy", "hd:kund" ...).
+  // app.js bryr sig inte om vem som lyssnar. Belöningen och animationerna
+  // ligger i en egen fil, så att reglerna och poängen här aldrig ändras av dem.
+  function meddela(namn, detalj) {
+    document.dispatchEvent(new CustomEvent(namn, { detail: detalj || {} }));
+  }
+
   function stjarnor(n) {
     var s = '';
     for (var i = 1; i <= 3; i++) s += '<span class="' + (i <= n ? 'stjarna tand' : 'stjarna') + '">★</span>';
@@ -112,9 +119,10 @@
       });
       h += '</div></section>';
     });
-    h += '<footer class="sidfot">Projekt 21 i claude-ovningar · Allt körs i din webbläsare, inget skickas någonstans.</footer></div>';
+    h += '<footer class="sidfot">Allt körs i din webbläsare, inget skickas någonstans.</footer></div>';
     rot.innerHTML = h;
     window.scrollTo(0, 0);
+    meddela('hd:vy', { namn: 'start' });
   }
 
   // ============================================================
@@ -180,6 +188,7 @@
     ritaChatt(); ritaMetod(); bytFlik(a.ad ? 'dc' : 'terminal');
     if (a.ad) startaDc();
     if (!a.fri) { uppdateraKlocka(); klocka = setInterval(uppdateraKlocka, 1000); }
+    meddela('hd:vy', { namn: 'arende', ad: !!a.ad, fri: !!a.fri });
   }
 
   // ============================================================
@@ -261,6 +270,7 @@
       '</b> <span class="chip liten">' + esc(k.pers.namn) + '</span><br><span class="svag liten">' + esc(k.pers.kort) + '</span></div></div>' +
       '<div class="nojdhet" title="Kundnöjdhet"><span>' + SIM.nojdIkon(k.nojdhet) + '</span><div class="stapel"><div class="fyllt ' +
       (k.nojdhet >= 65 ? 'bra' : k.nojdhet >= 40 ? 'mellan' : 'dalig') + '" style="width:' + k.nojdhet + '%"></div></div><b>' + k.nojdhet + ' %</b></div>';
+    meddela('hd:kund', { nojdhet: k.nojdhet });
   }
 
   // ---------- Kunddialogen: välj hur du svarar ----------
@@ -381,6 +391,7 @@
       '<button type="button" class="knapp" data-atg="eskalera">📤 Eskalera</button>' +
       '<button type="button" class="knapp" data-atg="geupp">🏳 Ge upp</button></div>';
     ruta.innerHTML = h;
+    meddela('hd:metod', {});
     // Har det blivit dags för användaren att säga något? (efter några undersökningar)
     if (spel.kundDialogNu() && document.getElementById('kunddialog') && !document.querySelector('#kunddialog [data-kund]')) ritaKundDialog();
     else ritaKund();
@@ -731,6 +742,8 @@
     }
     rot.innerHTML = h;
     window.scrollTo(0, 0);
+    meddela('hd:vy', { namn: 'genomgang' });
+    meddela('hd:resultat', { total: r.total, stjarnor: r.stjarnor, lost: r.lost, xp: r.fickXp || 0, nyNiva: !!nyNiva });
   }
 
   // ============================================================
@@ -792,6 +805,8 @@
     skift = null;
     rot.innerHTML = h;
     window.scrollTo(0, 0);
+    meddela('hd:vy', { namn: 'rapport' });
+    meddela('hd:resultat', { total: r.snitt, stjarnor: 0, lost: r.losta > 0, xp: 0, rapport: true });
   }
 
   // ============================================================

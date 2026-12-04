@@ -1,5 +1,5 @@
 // ============================================================
-//  ad-koppling.js  –  kopplingen till AD-labbet (projekt 31)
+//  ad-koppling.js  –  kopplingen till AD-labbet
 // ============================================================
 //  En del ärenden på en servicedesk löses inte på användarens
 //  dator utan i Active Directory: låsta konton, lösenord, grupper,
@@ -21,8 +21,8 @@
 //  terminalen. Ärendet är löst när AD-labbet säger klart: true.
 //
 //  AD-labbet ska ligga bredvid den här mappen:
-//      claude-ovningar/projekt/21-helpdesk-simulator/
-//      claude-ovningar/projekt/31-ad-labbet/
+//      helpdesk/
+//      ad-labbet/
 // ============================================================
 
 (function (SIM) {

@@ -149,10 +149,10 @@
       knapp(w.flygplanslage ? 'Stäng av flygplansläge' : 'Slå på flygplansläge', 'wifi.flygplanslage', !w.flygplanslage, 'liten') + '</p>';
     if (!w.flygplanslage && w.pa) {
       h += '<table class="tabell"><thead><tr><th>Nät i närheten</th><th>Säkerhet</th><th>Status</th><th></th></tr></thead><tbody>';
-      [['Oresund', 'WPA3-Personal'], [v.router.gast.ssid, 'WPA2-Personal (gästnät)'], ['Telia-5G-88A1', 'WPA2-Personal']].forEach(function (n) {
+      [['Oresund', 'WPA3-Personal'], [v.router.gast.ssid, 'WPA2-Personal (gästnät)'], ['Grannen-5G-88A1', 'WPA2-Personal']].forEach(function (n) {
         var ansl = w.ansluten === n[0];
         h += '<tr><td>' + esc(n[0]) + '</td><td class="svag">' + esc(n[1]) + '</td><td>' + (ansl ? '<b>Ansluten</b>' : '') + '</td><td class="hoger">' +
-          (ansl ? knapp('Koppla från', 'wifi.koppla', undefined, 'liten') : n[0] === 'Telia-5G-88A1' ? '<span class="svag liten">grannens nät</span>' : knapp('Anslut', 'wifi.anslut', n[0], 'liten')) + '</td></tr>';
+          (ansl ? knapp('Koppla från', 'wifi.koppla', undefined, 'liten') : n[0] === 'Grannen-5G-88A1' ? '<span class="svag liten">grannens nät</span>' : knapp('Anslut', 'wifi.anslut', n[0], 'liten')) + '</td></tr>';
       });
       h += '</tbody></table>';
     }
