@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>A+-provet</title>
   <link rel="stylesheet" href="css/stil.css">
+  <!-- Designen "Kretskortet": typsnitt från Google Fonts (gratis) och kretskort.css som ligger ovanpå stil.css -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/kretskort.css">
   <!-- Gemensam toppremsa med knapp tillbaka till Spelhallen (samma i alla spel) -->
   <link rel="stylesheet" href="../css/spelram.css">
 </head>
@@ -14,7 +19,7 @@
   <!--
     A+-provet: övningsprov för CompTIA A+ med feedback på varje svar.
     Öppna den här filen i webbläsaren (dubbelklicka). Inget behöver installeras.
-    Frågorna kommer från js/fragor.js, som byggs från frågebanken med bygg_fragor.py.
+    Frågorna ligger i js/fragor.js.
     Varje "vy" nedan (start, fråga, resultat, statistik) är en <section>.
     app.js visar en i taget genom att ta bort eller lägga till attributet hidden.
   -->
@@ -194,7 +199,7 @@
       </div>
       <div class="kort">
         <h2>Spara och flytta</h2>
-        <p class="dampad">Resultaten sparas i webbläsaren på den här datorn. Vill du ha dem på den andra datorn: spara en fil här, lägg den i mappen projekt/27-aplus-provet, committa och pusha, och läs in den på den andra datorn.</p>
+        <p class="dampad">Resultaten sparas bara i webbläsaren på den här datorn. Vill du ha dem på en annan dator eller i en annan webbläsare: spara en fil här och läs in den där.</p>
         <div class="knapprad">
           <button id="exportera-knapp" class="knapp">Spara framsteg till fil</button>
           <label class="knapp">Läs in fil <input type="file" id="importera-fil" accept=".json,application/json" hidden></label>
@@ -210,5 +215,7 @@
   <!-- Frågorna först, sedan programmet som använder dem -->
   <script src="js/fragor.js"></script>
   <script src="js/app.js"></script>
+  <!-- Combo, XP, prickspåret och stämplarna. Lyssnar på app.js, ändrar inget som sparas om proven. -->
+  <script src="js/beloning.js"></script>
 </body>
 </html>

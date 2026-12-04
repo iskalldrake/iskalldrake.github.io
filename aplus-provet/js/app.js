@@ -29,15 +29,15 @@
 
 // Nyckeln "1.2" betyder Core 1, del 2. vikt = ungefär hur många procent av provet.
 const DELAR = {
-  "1.1": { namn: "Mobila enheter", eng: "Mobile Devices", vikt: 13, bok: "03-mobila-enheter.md" },
-  "1.2": { namn: "Nätverk", eng: "Networking", vikt: 23, bok: "02-natverk.md" },
-  "1.3": { namn: "Hårdvara", eng: "Hardware", vikt: 25, bok: "01-hardvara.md" },
-  "1.4": { namn: "Virtualisering och moln", eng: "Virtualization and Cloud", vikt: 11, bok: "04-virtualisering-moln.md" },
-  "1.5": { namn: "Felsökning av hårdvara och nätverk", eng: "Hardware and Network Troubleshooting", vikt: 28, bok: "05-felsokning.md" },
-  "2.1": { namn: "Operativsystem", eng: "Operating Systems", vikt: 28, bok: "06-operativsystem.md" },
-  "2.2": { namn: "Säkerhet", eng: "Security", vikt: 28, bok: "07-sakerhet.md" },
-  "2.3": { namn: "Mjukvarufelsökning", eng: "Software Troubleshooting", vikt: 23, bok: "08-mjukvarufelsokning.md" },
-  "2.4": { namn: "Arbetsrutiner", eng: "Operational Procedures", vikt: 21, bok: "09-arbetsrutiner.md" },
+  "1.1": { namn: "Mobila enheter", eng: "Mobile Devices", vikt: 13 },
+  "1.2": { namn: "Nätverk", eng: "Networking", vikt: 23 },
+  "1.3": { namn: "Hårdvara", eng: "Hardware", vikt: 25 },
+  "1.4": { namn: "Virtualisering och moln", eng: "Virtualization and Cloud", vikt: 11 },
+  "1.5": { namn: "Felsökning av hårdvara och nätverk", eng: "Hardware and Network Troubleshooting", vikt: 28 },
+  "2.1": { namn: "Operativsystem", eng: "Operating Systems", vikt: 28 },
+  "2.2": { namn: "Säkerhet", eng: "Security", vikt: 28 },
+  "2.3": { namn: "Mjukvarufelsökning", eng: "Software Troubleshooting", vikt: 23 },
+  "2.4": { namn: "Arbetsrutiner", eng: "Operational Procedures", vikt: 21 },
 };
 
 // Godkäntgräns på skalan 100 till 900
@@ -271,6 +271,13 @@ function stycken(text) {
 
 const $ = (id) => document.getElementById(id);
 
+// Berättar för resten av sidan att något hänt (t.ex. "aplus:svar" när du svarat).
+// js/beloning.js lyssnar på de här meddelandena och visar animationer och combo.
+// Så slipper app.js veta något om utseendet.
+function meddela(namn, detalj) {
+  document.dispatchEvent(new CustomEvent(namn, { detail: detalj || {} }));
+}
+
 // Den runda (det prov) som pågår just nu
 let runda = null;
 
@@ -312,6 +319,7 @@ function ritaFraga() {
   }
   uppdateraKnappar();
   if (runda.lage === "prov") ritaProvkarta();
+  meddela("aplus:fraga", { index: runda.index, antal: runda.ids.length, lage: runda.lage });
 }
 
 // Flerval och välj två: en knapp per alternativ, i blandad ordning
@@ -579,9 +587,11 @@ function svara() {
   if (runda.lage === "prov" || arBesvarad(f.id) || !arKomplett(f, aktuelltSvar())) return;
   runda.gissade[f.id] = $("gissade").checked;
   runda.lasta[f.id] = true;
-  registreraSvar(f.id, ratta(f, aktuelltSvar()).ratt, runda.gissade[f.id]);
+  const resultat = ratta(f, aktuelltSvar());
+  registreraSvar(f.id, resultat.ratt, runda.gissade[f.id]);
   sparaRunda();
   ritaFraga();
+  meddela("aplus:svar", { ratt: resultat.ratt, gissade: runda.gissade[f.id], delar: resultat.delar, av: resultat.av });
   $("feedback").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
@@ -775,8 +785,9 @@ function visaResultat(r, perDel, antalRatt, antal) {
         return "<li>" + html(text) + (f.minnesregel ? '<br><span class="minne">' + html(f.minnesregel) + "</span>" : "") + "</li>";
       }).join("");
       return '<div class="svag-post"><h3>' + del.namn + " (" + del.eng + "): " + Math.round(andel * 100) + "% rätt</h3>" +
-        '<div class="dampad liten">Ungefär ' + del.vikt + " % av provet. Läs kapitlet <code>comptia/bok/" + del.bok + "</code> och kör " +
-        "<code>python flashcards.py --idag --core " + d[0] + " --doman " + d[2] + "</code></div>" +
+        '<div class="dampad liten">Ungefär ' + del.vikt + " % av provet.</div>" +
+        // Knappen startar en övning med bara det här området (kopplas i init, längre ner)
+        '<button class="knapp ova-omrade" data-del="' + d + '">Öva på ' + html(del.namn.toLowerCase()) + " (10 frågor)</button>" +
         (punkter ? "<ul>" + punkter + "</ul>" : "") + "</div>";
     }).join("");
   }
@@ -801,6 +812,7 @@ function visaResultat(r, perDel, antalRatt, antal) {
   $("ova-fel-knapp").textContent = "Öva på felen nu (" + senasteFelIds.length + ")";
   visaVy("resultat");
   window.scrollTo({ top: 0 });
+  meddela("aplus:resultat", { procent, antalRatt, antal, lage: r.lage });
 }
 
 // feedbackHtml läser blandningen från den globala "runda". Efter ett prov är den
@@ -923,6 +935,7 @@ const val = { core: "1", lage: "ovning", antal: 20, delar: new Set(Object.keys(D
 
 function visaVy(namn) {
   document.querySelectorAll(".vy").forEach((v) => { v.hidden = v.id !== "vy-" + namn; });
+  meddela("aplus:vy", { namn });
 }
 
 function visaStart() {
@@ -1044,8 +1057,7 @@ function init() {
   visaLagringsvarning();
 
   if (!FRAGOR.length) {
-    document.querySelector("main").innerHTML = '<div class="kort"><h2>Hittar inga frågor</h2><p>Filen js/fragor.js saknas eller är tom. ' +
-      "Kör <code>python bygg_fragor.py</code> i mappen projekt/27-aplus-provet.</p></div>";
+    document.querySelector("main").innerHTML = '<div class="kort"><h2>Hittar inga frågor</h2><p>Filen js/fragor.js saknas eller är tom.</p></div>';
     return;
   }
 
@@ -1084,6 +1096,14 @@ function init() {
   });
 
   $("ova-fel-knapp").addEventListener("click", () => startaRunda(blanda(senasteFelIds), "repetera", 0));
+  // "Öva på området" under Svaga områden: 10 övningsfrågor från just det området.
+  // Knapparna ritas om efter varje prov, så vi lyssnar på rutan runt dem i stället (event delegation).
+  $("svaga-omraden").addEventListener("click", (e) => {
+    const knapp = e.target.closest(".ova-omrade");
+    if (!knapp) return;
+    const d = knapp.dataset.del;
+    startaRunda(valjFragor([d], 10), "ovning", Number(d[0]));
+  });
   $("exportera-knapp").addEventListener("click", exportera);
   $("importera-fil").addEventListener("change", (e) => { if (e.target.files[0]) importera(e.target.files[0]); e.target.value = ""; });
   $("nollstall-knapp").addEventListener("click", nollstall);

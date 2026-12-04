@@ -1,5 +1,5 @@
-// Den här filen skapas av bygg_fragor.py. Ändra inte här,
-// ändra i anteckningar/aplus/fragebank/ och kör skriptet igen.
+// Den här filen skapas av ett byggskript från frågebanken. Ändra inte här,
+// ändra i frågebanken och kör skriptet igen.
 window.FRAGOR = [
  {
   "id": "C1.1-01",
@@ -1575,7 +1575,7 @@ window.FRAGOR = [
   "core": 1,
   "doman": 4,
   "typ": "flerval",
-  "fraga": "Hannes kör VirtualBox i Windows för att testa Ubuntu. Vilken typ av hypervisor är VirtualBox?",
+  "fraga": "Alex kör VirtualBox i Windows för att testa Ubuntu. Vilken typ av hypervisor är VirtualBox?",
   "alternativ": {
    "A": "En container",
    "B": "Typ 2 (hosted), som körs som ett program ovanpå ett vanligt operativsystem",
@@ -1599,7 +1599,7 @@ window.FRAGOR = [
   "core": 1,
   "doman": 4,
   "typ": "flerval",
-  "fraga": "Hannes försöker starta en 64-bitars virtuell maskin, men VirtualBox säger att hårdvaruvirtualisering inte är tillgänglig. Vad gör han?",
+  "fraga": "Alex försöker starta en 64-bitars virtuell maskin, men VirtualBox säger att hårdvaruvirtualisering inte är tillgänglig. Vad gör han?",
   "alternativ": {
    "A": "Slår på virtualiseringsstödet i UEFI, Intel VT-x eller AMD-V (ibland kallat SVM)",
    "B": "Slår på Secure Boot",
@@ -1798,7 +1798,7 @@ window.FRAGOR = [
   "core": 1,
   "doman": 4,
   "typ": "flerval",
-  "fraga": "Hannes vill att hans Ubuntu-VM ska synas som en egen dator på hemnätet och få en egen IP-adress från routern. Vilket nätverksläge ska han välja i VirtualBox?",
+  "fraga": "Alex vill att hans Ubuntu-VM ska synas som en egen dator på hemnätet och få en egen IP-adress från routern. Vilket nätverksläge ska han välja i VirtualBox?",
   "alternativ": {
    "A": "Bryggat nätverk (bridged)",
    "B": "Inget nätverkskort",
@@ -3263,7 +3263,7 @@ window.FRAGOR = [
   "core": 2,
   "doman": 2,
   "typ": "flerval",
-  "fraga": "En mapp delas ut på nätverket. Delningsbehörigheten (share) är \"Everyone: Read\". NTFS-behörigheten är \"Hannes: Full Control\". Vad får Hannes göra när han öppnar mappen via nätverket?",
+  "fraga": "En mapp delas ut på nätverket. Delningsbehörigheten (share) är \"Everyone: Read\". NTFS-behörigheten är \"Alex: Full Control\". Vad får Alex göra när han öppnar mappen via nätverket?",
   "alternativ": {
    "A": "Ändra men inte radera",
    "B": "Ingenting",
@@ -3276,7 +3276,7 @@ window.FRAGOR = [
    "A": "Fel. Ingen av reglerna ger en sådan behörighet. (Modify låter dig ändra OCH radera.) Delningen ger bara Read.",
    "B": "Fel. Både delningen och NTFS ger honom åtminstone läsrätt.",
    "C": "Rätt! Över nätverket gäller båda behörigheterna, och den STRÄNGASTE vinner. Read är strängare än Full Control.",
-   "D": "Fel. Det gäller bara när Hannes sitter vid datorn och öppnar mappen lokalt. Då används bara NTFS."
+   "D": "Fel. Det gäller bara när Alex sitter vid datorn och öppnar mappen lokalt. Då används bara NTFS."
   },
   "losning": [],
   "forklaring": "",
@@ -3431,7 +3431,7 @@ window.FRAGOR = [
   "core": 2,
   "doman": 2,
   "typ": "flerval",
-  "fraga": "Hannes vill köra en spelserver hemma som vänner ska nå på port 25565. Vad är säkrast?",
+  "fraga": "Alex vill köra en spelserver hemma som vänner ska nå på port 25565. Vad är säkrast?",
   "alternativ": {
    "A": "Ge servern en fast adress (DHCP-reservation) och vidarebefordra bara port 25565 till den (port forwarding)",
    "B": "Stänga av brandväggen i routern",

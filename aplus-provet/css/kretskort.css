@@ -1,0 +1,245 @@
+/* ============================================================
+   kretskort.css – designen KRETSKORTET (vald 4 dec 2026)
+   A+ handlar mycket om hårdvara, så här är provet ett moderkort.
+   Grön lödmask med kopparbanor, vit tryckt text (silkscreen),
+   svaren som chip med ben, lysdioder för varje fråga och en
+   ström som rusar längs kortet när du svarar rätt.
+
+   Ligger EFTER stil.css och skriver över färger och former.
+   Vill du ändra en färg? Ändra variablerna (--namn) i :root här nedanför.
+   ============================================================ */
+
+:root {
+  --bakgrund: #0a2e21;
+  --yta: #0e3a2a;
+  --yta2: #0b3124;
+  --kant: #1f6247;
+  --text: #e6f4ea;            /* vit silkscreen-text */
+  --dampad: #93bfa6;
+  --accent: #e8b04a;          /* guld/koppar, som lödytorna */
+  --accent-text: #1c1300;
+  --koppar: #c98b4a;
+  --gul: #ffb347;             /* gul-orange lysdiod */
+  --gul-yta: rgba(255, 179, 71, .12);
+  --ratt: #5dff8f;            /* grön lysdiod */
+  --ratt-yta: rgba(93, 255, 143, .09);
+  --fel: #ff4d4d;             /* röd lysdiod */
+  --fel-yta: rgba(255, 77, 77, .1);
+  --chip: #16191b;
+  --skugga: 0 12px 30px rgba(0, 0, 0, .35);
+  --radie: 6px;
+  --mono: "IBM Plex Mono", Consolas, ui-monospace, monospace;
+  --sans: "IBM Plex Sans", system-ui, "Segoe UI", sans-serif;
+}
+
+/* Kopparbanorna i bakgrunden är en liten SVG-bild som upprepas.
+   Den ligger i CSS:en (data:-adress), så ingen extra fil behöver laddas.
+   Lagret står still (position: fixed), vilket är snabbare i Firefox än
+   background-attachment: fixed. */
+body { font-family: var(--sans); }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1000px 600px at 50% 0, rgba(93, 255, 143, .06), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23c98b4a' stroke-opacity='.16' stroke-width='2'%3E%3Cpath d='M0 40h60l20 20h80l20-20h60'/%3E%3Cpath d='M30 240V150l30-30h50'/%3E%3Cpath d='M240 110h-50l-20 20v110'/%3E%3Cpath d='M120 0v30l-20 20H40'/%3E%3Cpath d='M200 0v60l20 20h20'/%3E%3Cpath d='M0 190h40l20 20h50'/%3E%3Cg fill='%23c98b4a' fill-opacity='.22' stroke='none'%3E%3Ccircle cx='60' cy='40' r='4'/%3E%3Ccircle cx='110' cy='120' r='4'/%3E%3Ccircle cx='170' cy='130' r='4'/%3E%3Ccircle cx='40' cy='50' r='4'/%3E%3Ccircle cx='110' cy='210' r='4'/%3E%3Ccircle cx='220' cy='80' r='4'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 240px 240px;
+}
+h1, h2, .logga, .framsteg-rad, .bricka, .knapp, .val, .repetera-tal, .ring span, kbd, .dom { font-family: var(--mono); }
+h1 { letter-spacing: -.01em; }
+h2 { text-transform: uppercase; letter-spacing: .12em; font-size: .95rem; color: var(--accent); }
+
+/* ---------- Toppen ---------- */
+.logga-ruta {
+  background: var(--chip); color: var(--text); border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--accent), 0 3px 0 rgba(0, 0, 0, .4);
+}
+.toppmeny button { font-family: var(--mono); font-size: .85rem; }
+.toppmeny button:hover { background: rgba(232, 176, 74, .12); color: var(--text); }
+
+/* ---------- Korten är egna små kretskort ---------- */
+.kort {
+  background: linear-gradient(180deg, #0f3d2c, #0c3424);
+  border: 1px solid var(--kant); border-radius: 8px;
+  box-shadow: var(--skugga), inset 0 0 0 4px rgba(0, 0, 0, .12);
+  position: relative;
+}
+/* Fyra monteringshål i hörnen */
+.kort::before {
+  content: ""; position: absolute; inset: 8px; pointer-events: none;
+  background:
+    radial-gradient(circle, #0a2e21 3px, var(--accent) 3.5px, var(--accent) 5px, transparent 5.5px) 0 0 / 12px 12px no-repeat,
+    radial-gradient(circle, #0a2e21 3px, var(--accent) 3.5px, var(--accent) 5px, transparent 5.5px) 100% 0 / 12px 12px no-repeat,
+    radial-gradient(circle, #0a2e21 3px, var(--accent) 3.5px, var(--accent) 5px, transparent 5.5px) 0 100% / 12px 12px no-repeat,
+    radial-gradient(circle, #0a2e21 3px, var(--accent) 3.5px, var(--accent) 5px, transparent 5.5px) 100% 100% / 12px 12px no-repeat;
+  opacity: .8;
+}
+
+/* ---------- Startsidan ---------- */
+.valkommen { padding: 30px 0 8px; position: relative; }
+.valkommen h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.05; }
+.valkommen h1::before {
+  /* Tryckt text som står på riktiga moderkort */
+  content: "A+ REV 1201/1202 · MADE IN ÖRESUND"; display: block; margin-bottom: 12px;
+  font: 600 .7rem var(--mono); letter-spacing: .2em; color: var(--accent);
+}
+.karriar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.karriar span {
+  font: .78rem var(--mono); color: var(--dampad); text-transform: uppercase; letter-spacing: .08em;
+  padding: 8px 12px; background: var(--chip); border-radius: 3px; position: relative;
+  box-shadow: 0 0 0 1px #000, 0 3px 0 rgba(0, 0, 0, .35);
+}
+.karriar b { color: var(--ratt); font-size: 1.05rem; margin-right: 4px; text-shadow: 0 0 8px rgba(93, 255, 143, .5); }
+
+.repetera-tal {
+  color: var(--gul); font-size: 2.8rem;
+  background: #050c08; border-radius: 4px; padding: 6px 10px;
+  text-shadow: 0 0 10px rgba(255, 179, 71, .7); box-shadow: inset 0 0 0 1px #000;
+}
+
+.val, .del { background: rgba(0, 0, 0, .18); border: 1px solid var(--kant); border-radius: 4px; }
+.val:hover, .del:hover { border-color: var(--accent); }
+.val.vald { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 0 14px rgba(232, 176, 74, .25); background: rgba(232, 176, 74, .08); }
+.del input { accent-color: var(--ratt); }
+
+.knapp { border-radius: 4px; background: rgba(0, 0, 0, .2); border-color: var(--kant); }
+.knapp.primar {
+  background: linear-gradient(180deg, #f3c56b, var(--accent)); color: var(--accent-text); border: 0;
+  box-shadow: 0 3px 0 #8a5d1a, inset 0 1px 0 rgba(255, 255, 255, .4);
+  transition: transform .1s, box-shadow .1s;
+}
+.knapp.primar:hover:not(:disabled) { filter: brightness(1.06); }
+.knapp.primar:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #8a5d1a; }
+.knapp.stor { letter-spacing: .1em; text-transform: uppercase; }
+.lanknapp { color: var(--accent); }
+kbd { background: var(--chip); border-color: #000; color: var(--text); }
+
+/* ---------- Frågan ---------- */
+.framsteg-rad { font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; }
+.fraga-topp .stapel { display: none; }   /* lysdioderna tar över */
+
+.fraga-kort { overflow: hidden; }
+.fraga-text { font-size: 1.18rem; font-weight: 500; }
+.bricka { border-radius: 2px; background: var(--chip); color: var(--text); border-color: #000; }
+.bricka.ton { background: transparent; color: var(--accent); border-color: var(--accent); }
+
+/* Svaren är chip med ben på sidorna */
+.alternativ { gap: 12px; }
+.alt {
+  position: relative; background: var(--chip); color: #dfe7e2; border: 0; border-radius: 3px;
+  padding: 13px 18px 13px 14px; margin: 0 8px; align-items: center;
+  box-shadow: 0 3px 0 #000, inset 0 1px 0 rgba(255, 255, 255, .06);
+  transition: transform .12s, box-shadow .12s;
+}
+/* Benen: små silverstreck till vänster och höger, ritade med upprepade gradienter */
+.alt::before, .alt::after {
+  content: ""; position: absolute; top: 6px; bottom: 6px; width: 7px;
+  background: repeating-linear-gradient(180deg, #b9c2c7 0 3px, transparent 3px 8px);
+}
+.alt::before { left: -7px; }
+.alt::after { right: -7px; }
+.alt:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 0 #000, 0 0 0 1px var(--accent); }
+.alt .bokstav {
+  /* Lödyta i guld med en lysdiod-prick som tänds när du väljer */
+  width: 30px; height: 30px; border-radius: 3px; border: 0; color: #1c1300; font-family: var(--mono);
+  background: linear-gradient(135deg, #f3d38a, var(--accent) 50%, #a7772c);
+}
+.alt.vald { box-shadow: 0 3px 0 #000, 0 0 0 1px var(--ratt), 0 0 18px rgba(93, 255, 143, .25); }
+.alt.vald .bokstav { background: var(--ratt); color: #04210f; box-shadow: 0 0 14px rgba(93, 255, 143, .8); }
+
+.para-rad { border-color: var(--kant); }
+.para-rad select { background: var(--chip); border-color: #000; border-radius: 3px; color: var(--text); }
+.ord-post { background: var(--chip); border-color: #000; border-radius: 3px; }
+.ord-post .nr { background: var(--accent); color: #1c1300; border-radius: 3px; }
+
+/* ---------- Lysdioderna: en per fråga ---------- */
+.spar {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding: 8px 10px;
+  background: rgba(0, 0, 0, .25); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--kant);
+}
+.spar[data-manga="ja"] { gap: 5px; }
+.spar-punkt {
+  width: 11px; height: 11px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #2b3a33, #121a16);
+  box-shadow: inset 0 0 0 1px #000;
+}
+.spar[data-manga="ja"] .spar-punkt { width: 8px; height: 8px; }
+.spar-punkt.ratt { background: radial-gradient(circle at 35% 35%, #d9ffe6, var(--ratt) 45%, #1c8a46); box-shadow: 0 0 8px var(--ratt); }
+.spar-punkt.fel { background: radial-gradient(circle at 35% 35%, #ffd6d6, var(--fel) 45%, #8a1c1c); box-shadow: 0 0 8px var(--fel); }
+.spar-punkt.besvarad { background: radial-gradient(circle at 35% 35%, #d6ecff, #5ab0ff 45%, #1c4f8a); box-shadow: 0 0 6px #5ab0ff; }
+.spar-punkt.nu { background: radial-gradient(circle at 35% 35%, #fff1d6, var(--gul) 45%, #8a5a1c); animation: krets-blink .9s steps(2) infinite; }
+@keyframes krets-blink { 50% { box-shadow: 0 0 10px var(--gul); filter: brightness(1.3); } }
+
+/* ---------- HUD: som en liten sifferdisplay ---------- */
+.hud { display: inline-flex; gap: 0; margin-top: 10px; background: #050c08; border-radius: 4px; box-shadow: inset 0 0 0 1px #000, 0 0 0 1px var(--kant); overflow: hidden; }
+.hud > span { padding: 6px 12px; font: .72rem var(--mono); text-transform: uppercase; letter-spacing: .1em; color: #5c7f69; border-right: 1px solid #12261b; }
+.hud > span:last-child { border-right: 0; }
+.hud b { font-size: 1rem; color: var(--gul); text-shadow: 0 0 8px rgba(255, 179, 71, .7); margin-left: 4px; }
+.hud.het .hud-combo b { color: var(--ratt); text-shadow: 0 0 10px rgba(93, 255, 143, .9); }
+.hud.milstolpe { animation: krets-flimmer .6s steps(3); }
+@keyframes krets-flimmer { 33% { filter: brightness(1.8); } 66% { filter: brightness(.8); } }
+
+/* ---------- Strömmen som rusar längs kortet ---------- */
+.fraga-kort::after {
+  content: ""; position: absolute; left: 0; top: 0; width: 40%; height: 3px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--strom, var(--ratt)), transparent);
+  box-shadow: 0 0 12px var(--strom, var(--ratt));
+  transform: translateX(-110%); opacity: 0;
+}
+.fraga-kort.blixt-ratt::after { --strom: var(--ratt); animation: krets-strom .8s ease-out; }
+.fraga-kort.blixt-fel::after { --strom: var(--fel); animation: krets-strom .8s ease-out; }
+.fraga-kort.blixt-fel { animation: krets-kortslut .35s steps(2); }
+@keyframes krets-strom { 10% { opacity: 1; } to { transform: translateX(260%); opacity: 1; } }
+@keyframes krets-kortslut { 50% { filter: brightness(1.25) saturate(.6); } }
+
+/* ---------- Feedback ---------- */
+.feedback { border-top: 1px dashed var(--kant); }
+.stampel {
+  display: inline-flex; align-items: center; gap: 10px; margin-bottom: 12px;
+  font: 700 .95rem var(--mono); letter-spacing: .2em; padding: 6px 12px 6px 10px;
+  background: #050c08; border-radius: 3px; box-shadow: inset 0 0 0 1px #000;
+  animation: krets-pa .4s steps(4) both;
+}
+.stampel::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+.stampel.ratt { color: var(--ratt); }
+.stampel.fel { color: var(--fel); }
+.stampel.halv { color: var(--gul); }
+@keyframes krets-pa { 0% { opacity: 0; } 50% { opacity: 1; } 75% { opacity: .3; } 100% { opacity: 1; } }
+.fb-alt { border-radius: 3px; background: rgba(0, 0, 0, .15); border-color: var(--kant); }
+.fb-alt.ratt { background: var(--ratt-yta); }
+.ditt-val { background: var(--accent); color: #1c1300; border-radius: 2px; }
+.minnesregel { border-radius: 3px; border-style: dashed; }
+.fb-tabell td { border-color: var(--kant); }
+
+
+/* ---------- Resultat ---------- */
+.ring { background: conic-gradient(var(--farg) calc(var(--procent) * 1%), #050c08 0); box-shadow: 0 0 0 3px var(--accent); }
+.ring::before { background: var(--yta); }
+.rang { margin-left: auto; text-align: center; font-family: var(--mono); }
+.rang-etikett { display: block; font-size: .7rem; letter-spacing: .25em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.rang-bokstav {
+  /* Ett stort chip med betyget tryckt på */
+  display: grid; place-items: center; width: 96px; height: 96px; margin: 0 auto;
+  background: var(--chip); color: var(--text); font-size: 3.6rem; font-weight: 700; border-radius: 4px;
+  box-shadow: 0 4px 0 #000, 0 0 0 2px var(--accent);
+  position: relative;
+}
+.rang[data-betyg="S"] .rang-bokstav, .rang[data-betyg="A"] .rang-bokstav { color: var(--ratt); text-shadow: 0 0 14px rgba(93, 255, 143, .8); }
+.rang.in .rang-bokstav { animation: krets-pa .6s steps(4) .2s both; }
+
+.omrade .stapel, .beredskap-rad .stapel { background: #050c08; }
+.svag-post, .genomgang-post { border-color: var(--kant); border-radius: 3px; background: rgba(0, 0, 0, .15); }
+.svag-post { border-left-color: var(--fel); }
+.historik-tabell th, .historik-tabell td { border-color: var(--kant); }
+
+@media (max-width: 560px) {
+  .alt { margin: 0 6px; }
+  /* "Jag gissade" på egen rad, förklaringen under, så texten inte trycks ihop */
+  .gissade { flex-wrap: wrap; }
+  .gissade .dampad { flex-basis: 100%; padding-left: 24px; font-size: .82rem; }
+  .rang { margin: 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spar-punkt.nu, .stampel, .fraga-kort::after { animation: none !important; }
+}
+
+/* Knappen "Öva på området" under Svaga områden */
+.ova-omrade { margin-top: 10px; font-size: .85rem; }
