@@ -1,0 +1,85 @@
+/* projekt.css – utseendet för "Alla projekt" (modul 03): serverhallen i 3D
+   som js/projekt.js ritar. Isometrisk ritning = inga flyktpunkter, alla linjer
+   åt samma håll är parallella och lutar 30 grader. */
+
+/* ---------- Gemensamt ---------- */
+.projekt-pa .filter, .projekt-pa .kort-rutnat { display: none; }   /* korten blir "data" när vyn syns */
+.projekt-vy[hidden] { display: none; }
+
+.pv-mer { display: block; margin: 26px auto 0; }
+.pv-mer[aria-expanded="true"] { opacity: .8; }
+
+/* Detaljrutan (konsolen bredvid hallen) */
+.pd { font-size: .92rem; }
+.pd-prompt { font: .78rem var(--mono); color: var(--gron); min-height: 1.3em; margin-bottom: 10px !important; }
+.pd-nr { font: .7rem var(--mono); color: var(--dov); letter-spacing: .12em; }
+.pd-titel { font-size: 1.45rem; margin: 2px 0 8px; }
+.pd-besk { color: var(--text); }
+.pd-lart-rad { margin-top: 10px !important; color: var(--dov); }
+.pd-lart-rad b { color: var(--gron); font: 700 .75rem var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+.pd-taggar { margin-top: 10px !important; font: .74rem var(--mono); color: var(--dov); }
+.pd-fot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.pd-fot .status { margin: 0; }
+.pd-spela[hidden] { display: none; }
+
+/* ============================================================
+   SERVERHALLEN 3D
+   ============================================================ */
+.pv-filter { display: flex; flex-wrap: wrap; gap: 10px; }
+.hall-filter { margin-bottom: 16px; }
+.hall-filter button { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; font: .72rem var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--dov); background: transparent; border: 1px solid var(--kant); border-radius: 4px; }
+.hall-filter .pv-uttag { width: 8px; height: 8px; border-radius: 50%; background: var(--f); opacity: .5; }
+.hall-filter button.vald { color: var(--text); border-color: var(--f); background: color-mix(in srgb, var(--f) 12%, transparent); }
+.hall-filter button.vald .pv-uttag { opacity: 1; box-shadow: 0 0 8px var(--f); }
+
+.hall-omslag { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 22px; align-items: center; }
+.hall-rull { min-width: 0; }
+.hall-scen { position: relative; width: 100%; }
+.hall-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.golv-yta { fill: rgba(10, 30, 38, .55); stroke: rgba(63,230,255,.25); }
+.golv-linje { stroke: rgba(63,230,255,.09); stroke-width: 1; }
+.golv-list { stroke: rgba(63,230,255,.35); stroke-width: 2; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(63,230,255,.8)); }
+.golv-list.fram { stroke: var(--accent); }
+.golv-text { fill: rgba(63,230,255,.6); font: 700 11px var(--mono); letter-spacing: .14em; }
+.spok-text { transition: opacity .5s; }
+.allt-tant .spok-text { opacity: 0; }
+
+.fotavtryck { fill: rgba(63,230,255,.04); stroke: rgba(63,230,255,.35); stroke-dasharray: 3 3; }
+.skap { --f: var(--accent); cursor: pointer; outline: none; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s, filter .35s; }
+.skap .topp { fill: #1d2d35; stroke: rgba(63,230,255,.5); stroke-width: 1; }
+.skap .front { fill: #0f1a20; stroke: rgba(63,230,255,.5); stroke-width: 1; }
+.skap .sidan { fill: #081015; stroke: rgba(63,230,255,.4); stroke-width: 1; }
+.skap .list { fill: var(--f); }
+.skap .fack { stroke: rgba(63,230,255,.18); stroke-width: 1; }
+.skap .led { fill: var(--accent); }
+@keyframes led-blink { 50% { opacity: .15; } }      /* lamporna på servrarna blinkar */
+.skap .led.aktiv { animation: led-blink 1s steps(2) infinite; }
+.skap .led.klar { fill: var(--gron); }
+.skap .led.pagar { fill: var(--gul); animation: led-blink 1.6s steps(2) infinite; }
+.skap-nr { fill: #e6fbff; font: 700 12px var(--mono); pointer-events: none; }
+.utvald .skap .front { fill: #11232b; }
+.skap:hover, .skap.vald, .skap:focus-visible { transform: translateY(-10px); }
+.skap.vald .topp { fill: color-mix(in srgb, var(--f) 45%, #1d2d35); stroke: var(--f); }
+.skap.vald .front, .skap.vald .sidan { stroke: var(--f); }
+.skap.vald { filter: drop-shadow(0 0 10px var(--f)); }
+.skap:focus-visible .front { stroke: var(--gron); stroke-width: 2; }
+.skap.slackt { opacity: .2; }
+
+/* De bakre skåpen är släckta tills man tänder hallen: de "reser sig" ur golvet */
+.skap-plats.bak .skap { opacity: 0; transform: translateY(30px); pointer-events: none; }
+.allt-tant .skap-plats.bak .skap { opacity: 1; transform: none; pointer-events: auto; transition-delay: var(--d, 0s); }
+.allt-tant .skap-plats.bak .skap.slackt { opacity: .2; }
+.allt-tant .skap-plats.bak .skap:hover, .allt-tant .skap-plats.bak .skap.vald { transform: translateY(-10px); transition-delay: 0s; }
+.allt-tant .fotavtryck { stroke-opacity: 0; }
+
+.hall-tips { position: absolute; transform: translate(-50%, calc(-100% - 22px)); padding: 4px 10px; font: 700 .76rem var(--mono); white-space: nowrap; color: #071015; background: var(--accent); border-radius: 4px; box-shadow: 0 0 18px rgba(63,230,255,.5); pointer-events: none; }
+.hall-tips::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
+.hall-tips[hidden] { display: none; }
+.hall-konsol { padding: 18px 20px; background: var(--yta); border: 1px solid var(--kant); border-left: 3px solid var(--accent); border-radius: 4px; }
+
+/* ---------- Mobil ---------- */
+@media (max-width: 860px) {
+  .hall-omslag { grid-template-columns: 1fr; }
+  .hall-rull { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }   /* dra hallen i sidled */
+  .hall-scen { min-width: 640px; }
+}

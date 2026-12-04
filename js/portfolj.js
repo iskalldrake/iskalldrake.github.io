@@ -22,25 +22,24 @@
   var lugn = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var P = window.PORTFOLJ = { lugn: lugn };
 
-  /* ---------- 1. Uppstarten ---------- */
+  /* ---------- 1. Uppstarten ----------
+     Kort låtsas-BIOS (ca 1 sekund). Visas bara första gången i den här webbläsaren,
+     och aldrig om man kommer tillbaka från ett spel (då finns ett #-ankare i adressen).
+     Klick, tryck, scroll eller valfri tangent hoppar över direkt. */
   (function uppstart() {
     var ruta = document.getElementById("uppstart");
     var text = document.getElementById("uppstart-text");
+    if (!ruta || !text) return;
     var settFörut = false;
-    try { settFörut = sessionStorage.getItem("portfolj-uppstart") === "ja"; } catch (e) { /* inget minne, visa ändå */ }
-    if (lugn || settFörut) return;
-    try { sessionStorage.setItem("portfolj-uppstart", "ja"); } catch (e) { }
+    try { settFörut = localStorage.getItem("portfolj-uppstart") === "ja" || sessionStorage.getItem("portfolj-uppstart") === "ja"; } catch (e) { /* inget minne, visa ändå */ }
+    if (lugn || settFörut || location.hash) return;
+    try { localStorage.setItem("portfolj-uppstart", "ja"); } catch (e) { }
 
     var rader = [
-      '<span class="rubrik-bios">IskallBIOS v2.6 · Driftcentralen</span>',
-      "Copyright (C) 2026 Hannes",
-      "",
-      "CPU: Nyfiken Core i9 @ 4.2 GHz ......... <span class=\"ok\">OK</span>",
-      "Minnestest: 16384 MB ................... <span class=\"ok\">OK</span>",
-      "Hittar enheter: Windows 11, Ubuntu ..... <span class=\"ok\">OK</span>",
-      "Nätverk: DHCP ger 10.0.0.42 ............ <span class=\"ok\">OK</span>",
-      "Laddar felsökning.sys, ad-labbet.dll ... <span class=\"ok\">OK</span>",
-      "",
+      '<span class="rubrik-bios">IskallBIOS v2.7 · Driftcentralen</span>',
+      "CPU: Nyfiken Core i9 .............. <span class=\"ok\">OK</span>",
+      "Hittar enheter: Windows 11, Ubuntu  <span class=\"ok\">OK</span>",
+      "Nätverk: DHCP ger 10.0.0.42 ....... <span class=\"ok\">OK</span>",
       "Startar hannes.os …"
     ];
     ruta.hidden = false;
@@ -52,21 +51,21 @@
       if (i < rader.length) {
         text.innerHTML += rader[i] + "\n";
         i++;
-        setTimeout(nasta, i < 3 ? 120 : 160);
+        setTimeout(nasta, 110);
       } else {
-        setTimeout(stang, 450);
+        setTimeout(stang, 220);
       }
     }
     function stang() {
       if (klar) return;
       klar = true;
       document.body.style.overflow = "";
+      ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (t) { window.removeEventListener(t, stang); });
       // element.animate + display none efteråt: ingen blinkning i Firefox
-      var anim = ruta.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" });
+      var anim = ruta.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" });
       anim.onfinish = function () { ruta.hidden = true; ruta.remove(); };
     }
-    ruta.addEventListener("click", stang);
-    document.addEventListener("keydown", stang, { once: true });
+    ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (t) { window.addEventListener(t, stang, { passive: true }); });
     nasta();
   })();
 

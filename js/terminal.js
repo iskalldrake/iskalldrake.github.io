@@ -200,5 +200,5 @@
       kommandon.whoami();
       skrivKommando(auto[1], status);
     });
-  }, document.getElementById("uppstart") && !document.getElementById("uppstart").hidden ? 2600 : 500);
+  }, document.getElementById("uppstart") && !document.getElementById("uppstart").hidden ? 1100 : 500);
 })();

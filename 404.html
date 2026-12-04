@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <!-- 404.html – GitHub Pages visar den här sidan när en adress inte finns.
+       Den kan visas på VILKEN adress som helst (t.ex. /fel/sida/), därför börjar alla länkar med / -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 – Hannes Driftcentralen</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" sizes="32x32" href="/bilder/ikon-32.png">
+  <meta name="theme-color" content="#050b10">
+  <style>
+    /* Allt utseende ligger här, så sidan fungerar även om CSS-filerna inte hittas */
+    :root { --bg: #050b10; --text: #e6fbff; --dov: #8fb3bd; --accent: #3fe6ff; --gron: #4dffa6; --rod: #ff5f6d; --mono: Consolas, "JetBrains Mono", monospace; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+      background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", system-ui, sans-serif;
+      background-image: radial-gradient(rgba(63,230,255,.12) 1px, transparent 1.4px), radial-gradient(ellipse at 50% 40%, rgba(63,230,255,.12), transparent 60%);
+      background-size: 26px 26px, 100% 100%;
+    }
+    .terminal { width: 100%; max-width: 680px; border: 1px solid rgba(63,230,255,.3); border-radius: 8px; background: rgba(5,15,20,.9); box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 40px rgba(63,230,255,.08); overflow: hidden; }
+    .rad { display: flex; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 1px solid rgba(63,230,255,.2); font: 12px var(--mono); color: var(--dov); }
+    .rad i { width: 10px; height: 10px; border-radius: 50%; background: #2a3943; } .rad i:first-child { background: var(--rod); }
+    pre { margin: 0; padding: 20px 22px 6px; font: 14px/1.7 var(--mono); white-space: pre-wrap; word-break: break-word; }
+    .p { color: var(--gron); } .fel { color: var(--rod); } .dov { color: var(--dov); } .c { color: var(--accent); }
+    h1 { margin: 4px 22px 4px; font: 700 clamp(2.4rem, 9vw, 4.2rem)/1 "Segoe UI", system-ui, sans-serif; letter-spacing: -.02em; text-shadow: 0 0 30px rgba(63,230,255,.35); }
+    p { margin: 0 22px; color: var(--dov); }
+    .knappar { display: flex; flex-wrap: wrap; gap: 10px; padding: 20px 22px 24px; }
+    a.knapp { text-decoration: none; padding: 10px 16px; font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--text); border: 1px solid rgba(63,230,255,.35); border-radius: 4px; }
+    a.knapp.fylld { background: var(--accent); color: #021015; border-color: var(--accent); box-shadow: 0 0 20px rgba(63,230,255,.4); }
+    a.knapp:hover, a.knapp:focus-visible { transform: translateY(-1px); }
+    .markor { display: inline-block; width: .6em; height: 1.1em; vertical-align: -.2em; background: var(--gron); animation: blink 1s steps(2) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .markor { animation: none; } }
+  </style>
+</head>
+<body>
+  <main class="terminal">
+    <div class="rad" aria-hidden="true"><i></i><i></i><i></i><span>hannes@supporten: ~</span></div>
+    <pre><span class="p">PS&gt;</span> Test-Connection <span id="adress">den här sidan</span>
+<span class="fel">Ping request could not find host. Please check the name and try again.</span>
+<span class="dov">Felsökning, steg 1: identifiera problemet …</span>
+<span class="dov">→ Adressen finns inte. Kanske ett stavfel, eller en gammal länk.</span></pre>
+    <h1>404</h1>
+    <p>Sidan hittades inte. Ingen fara, nätverket fungerar. Det är bara den här adressen som saknas.</p>
+    <div class="knappar">
+      <a class="knapp fylld" href="/">← Till startsidan</a>
+      <a class="knapp" href="/#spelhallen">Spelhallen</a>
+      <a class="knapp" href="/#projekt">Alla projekt</a>
+    </div>
+    <pre class="dov" style="padding-top:0;padding-bottom:18px"><span class="p">PS&gt;</span> <span class="markor"></span></pre>
+  </main>
+  <script>
+    // Visa adressen som saknades (bara som text, aldrig som HTML)
+    document.getElementById("adress").textContent = location.pathname;
+  </script>
+</body>
+</html>
