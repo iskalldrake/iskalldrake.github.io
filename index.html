@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
 
-  <!-- ?v=4: byt siffran när du ändrar CSS, så hämtar webbläsaren den nya filen -->
-  <link rel="stylesheet" href="css/stil.css?v=4">
+  <!-- ?v=5: byt siffran när du ändrar CSS, så hämtar webbläsaren den nya filen -->
+  <link rel="stylesheet" href="css/stil.css?v=5">
 </head>
 <body>
 
@@ -121,8 +121,27 @@ Skriv help för att se vad du kan göra.</pre>
       <header class="sektion-huvud">
         <p class="sektion-nr">MODUL 02 · SPELHALLEN</p>
         <h2>Spela direkt</h2>
-        <p class="under">Mina simulatorer och appar körs i webbläsaren. Inget att installera, och allt du gör sparas bara hos dig.</p>
+        <p class="under">Mina simulatorer och appar körs i webbläsaren. Inget att installera, och allt du gör sparas bara hos dig. Håll musen över en låda och klicka för att spela. På mobilen: tryck en gång för att markera, två gånger för att öppna.</p>
       </header>
+
+      <!-- ===== SCENEN I 1-PUNKTSPERSPEKTIV =====
+           js/perspektiv.js ritar spelen som lådor som hänger i luften runt en flyktpunkt (FP).
+           Den läser titlar, texter och länkar från korten i .hall här under,
+           så om du ändrar ett kort ändras lådan också. Utan JavaScript visas korten som vanligt. -->
+      <div class="scen" id="scen" hidden>
+        <svg class="scen-svg" id="scen-svg" aria-hidden="true"></svg>
+        <div class="scen-ytor" id="scen-ytor"></div>
+        <p class="scen-etikett">1-punktsperspektiv · alla djuplinjer går mot flyktpunkten FP</p>
+      </div>
+      <!-- Rutan under scenen som visar spelet man pekar på -->
+      <div class="scen-info" id="scen-info" hidden aria-live="polite">
+        <div>
+          <p class="nummer" id="si-nummer">SPELHALLEN</p>
+          <h3 id="si-titel">Välj ett spel</h3>
+          <p id="si-text">Håll musen över en låda för att markera den. Klicka för att öppna spelet.</p>
+        </div>
+        <a class="knapp knapp-fylld" id="si-lank" href="#spelhallen" hidden>Spela →</a>
+      </div>
 
       <div class="hall">
 
@@ -390,8 +409,9 @@ Skriv help för att se vad du kan göra.</pre>
   </footer>
 
   <!-- Skripten. De är vanliga script-taggar (inga moduler), så sidan fungerar även om du dubbelklickar på index.html. -->
-  <script src="js/portfolj.js?v=4"></script>
-  <script src="js/terminal.js?v=4"></script>
-  <script src="js/natverkskarta.js?v=4"></script>
+  <script src="js/portfolj.js?v=5"></script>
+  <script src="js/terminal.js?v=5"></script>
+  <script src="js/natverkskarta.js?v=5"></script>
+  <script src="js/perspektiv.js?v=5"></script>
 </body>
 </html>
