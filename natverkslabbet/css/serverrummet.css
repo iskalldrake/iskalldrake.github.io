@@ -1,0 +1,165 @@
+/* ============================================================
+   serverrummet.css  –  designen SERVERRUMMET (vald 2026-12-04)
+   ============================================================
+   Mörkt serverrum. Uppdragen är frontpaneler i ett rack med
+   skruvar och små lysdioder, kartan ligger på perforerad plåt och
+   kablarna har riktiga nätverkskabelfärger.
+
+   Läses in EFTER stil.css och skriver bara över utseendet.
+   Ser likadant ut oavsett om datorn har ljust eller mörkt tema.
+   ============================================================ */
+
+:root {
+  --bg: #0d0f12;
+  --panel: #16191e;
+  --panel2: #1d2128;
+  --kant: #2c323c;
+  --text: #e4e8ee;
+  --svag: #8b94a3;
+  --accent: #3ddc84;       /* länklampans gröna */
+  --accent-text: #04140a;
+  --bra: #3ddc84;
+  --varning: #ff5a4f;
+  --lank: #6cb6ff;
+  --karta: #111419;
+  --rutnat: #1a1e25;
+  --skugga: 0 12px 30px rgba(0, 0, 0, .5);
+  --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  --sans: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --rubrik: "Barlow Condensed", "Barlow", sans-serif;
+  --aktivitet: #ffb020;    /* den orange lampan som blinkar vid trafik */
+  --p-arp: #ffcb3d; --p-icmp: #3ddc84; --p-dhcp: #b48cff; --p-dns: #4aa8ff; --p-tcp: #ff8f3d; --p-udp: #2fd6c8;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); }
+/* Svagt ljus uppifrån, som lysrören i taket */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(1200px 500px at 50% -15%, rgba(120, 160, 200, .10), transparent 70%);
+}
+h1, h2, h3 { font-family: var(--rubrik); font-weight: 700; letter-spacing: .01em; text-transform: uppercase; }
+h1 { letter-spacing: .02em; }
+
+/* ---- Knappar som metalliska knappar ---- */
+.knapp {
+  background: linear-gradient(180deg, #262b33, #1b1f26); border-color: #353c48; border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 2px rgba(0, 0, 0, .5);
+}
+.knapp:hover:not(:disabled) { border-color: var(--accent); }
+.knapp.primar { background: linear-gradient(180deg, #4ce892, #2fc070); border-color: #2fc070; color: var(--accent-text); box-shadow: 0 0 16px -4px rgba(61, 220, 132, .6); }
+.knapp.vald { color: var(--accent); }
+input[type="text"], input[type="number"], select, textarea { background: #0b0d10; border-color: #353c48; }
+
+/* ============================================================
+   STARTSIDAN
+   ============================================================ */
+.overrad { color: var(--accent); font-family: var(--mono); letter-spacing: .1em; }
+.overrad::before { content: "● "; color: var(--accent); text-shadow: 0 0 8px var(--accent); }
+.hero h1 { font-size: clamp(2.6rem, 6vw, 4.2rem); line-height: 1; }
+.ingress { color: #aab3c1; }
+
+/* Minnesregeln som en switch-panel: en port per bokstav */
+.regelkort {
+  position: relative; border-radius: 8px; padding: 1.1em 1.2em 1em;
+  background: linear-gradient(180deg, #20252d, #181b21); border: 1px solid #353c48;
+  box-shadow: var(--skugga), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+.regelkort li { border-bottom: 1px dashed #2c323c; padding: .25em 0; }
+.regelkort li:last-child { border-bottom: 0; }
+.regelkort .bokstav {
+  display: inline-grid; place-items: center; width: 1.6em; height: 1.35em; border-radius: 3px;
+  background: #0b0d10; border: 1px solid #3a414d; color: var(--accent); font-size: .85rem; position: relative;
+}
+/* En liten länklampa vid varje port */
+.regelkort .bokstav::after { content: ""; position: absolute; top: -4px; right: -4px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+.niva h2, .temarubrik { font-size: 1.5rem; }
+.niva h2 .chip { font-family: var(--mono); }
+.temarubrik { border-top-color: var(--kant); }
+
+/* ---- Uppdragen som 2U-frontpaneler i ett rack ---- */
+.kortgaller {
+  gap: 10px; padding: 14px 34px; border-radius: 6px;
+  background:
+    /* rackets skenor med skruvhål på båda sidor */
+    radial-gradient(circle, #050608 2.2px, transparent 2.8px) 9px 8px / 18px 22px repeat-y,
+    radial-gradient(circle, #050608 2.2px, transparent 2.8px) calc(100% - 9px) 8px / 18px 22px repeat-y,
+    linear-gradient(90deg, #2a2f38 0 26px, #0a0c0f 26px calc(100% - 26px), #2a2f38 calc(100% - 26px));
+  box-shadow: inset 0 0 0 1px #3a414d, var(--skugga);
+}
+.uppdragskort {
+  position: relative; border-radius: 4px; border: 1px solid #3a414d; border-left: 1px solid #3a414d;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .018) 0 2px, transparent 2px 4px),
+    linear-gradient(180deg, #23282f, #1a1e24);
+  padding: .9em 1em .8em 1.5em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 2px 4px rgba(0, 0, 0, .5);
+}
+/* Två skruvar i vänsterkanten */
+.uppdragskort::before {
+  content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 7px;
+  background:
+    radial-gradient(circle, #9aa3b1 0 1.5px, #4b525e 2px, #2a2f37 3.3px, transparent 3.6px) top / 7px 7px no-repeat,
+    radial-gradient(circle, #9aa3b1 0 1.5px, #4b525e 2px, #2a2f37 3.3px, transparent 3.6px) bottom / 7px 7px no-repeat;
+}
+/* Statuslampan uppe till höger: grön när uppdraget är löst, annars av */
+.uppdragskort::after {
+  content: ""; position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 50%;
+  background: #3a2a14; box-shadow: inset 0 0 0 1px #000;
+}
+.uppdragskort.klar::after { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.uppdragskort.klar { border-left-color: #3a414d; }
+.uppdragskort:hover { transform: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 22px -6px rgba(61, 220, 132, .55); }
+.uppdragskort .titel { font-family: var(--rubrik); font-size: 1.2rem; font-weight: 600; letter-spacing: .01em; padding-right: 14px; }
+.uppdragskort .fran { font-family: var(--mono); font-size: .72rem; letter-spacing: .02em; }
+.uppdragskort .fot { font-family: var(--mono); font-size: .74rem; border-top: 1px solid #2c323c; padding-top: .45em; }
+.tema .uppdragskort { border-top: 2px solid var(--tema); }
+.tema h2 { color: var(--tema); }
+
+/* ============================================================
+   LABBET
+   ============================================================ */
+.toppen { background: linear-gradient(180deg, #1d2128, #16191e); border-bottom: 1px solid #353c48; }
+.topptitel b { font-family: var(--rubrik); font-size: 1.25rem; text-transform: uppercase; letter-spacing: .02em; }
+.spelare .klocka { color: var(--accent); background: #07090b; border: 1px solid #2c323c; border-radius: 4px; padding: .1em .5em; text-shadow: 0 0 6px rgba(61, 220, 132, .6); }
+.kolumner > aside { background: #121519; }
+.arende { background: #1a1e24; border-color: #2c323c; border-left: 3px solid var(--aktivitet); border-radius: 4px; }
+.regel .ruta { border-radius: 3px; background: #0b0d10; border-color: #3a414d; }
+.regel li.bockad .ruta { box-shadow: 0 0 8px rgba(61, 220, 132, .6); }
+.rubrik { font-family: var(--mono); color: #6f7886; }
+.losta { border-radius: 4px; }
+
+/* Kartan på perforerad plåt */
+.kartruta {
+  background-color: #101318;
+  background-image: radial-gradient(circle, #1c2129 1.6px, transparent 2.2px);
+  background-size: 14px 14px;
+}
+.kabel { stroke: #3b8cff; stroke-width: 4; opacity: .9; }       /* blå patchkabel */
+.kabel.nere { stroke: var(--varning); }
+.lampa { fill: #3a2a14; stroke: #0a0c0f; }
+.lampa.pa { fill: var(--accent); }
+.enhet .platta { fill: #1e232a; stroke: #3a414d; rx: 6; }
+.enhet:hover .platta, .enhet.vald .platta { stroke: var(--accent); }
+.enhet .ikon { stroke: #dfe5ee; }
+.enhet .namn { font-family: var(--rubrik); font-size: 14px; letter-spacing: .03em; text-transform: uppercase; }
+.zon { fill: rgba(74, 168, 255, .05); stroke: #2c323c; }
+
+.flikar { background: #121519; }
+.flik.vald { border-bottom-color: var(--accent); color: var(--accent); }
+.handelse.vald { border-left-color: var(--accent); }
+.lagerruta { border-radius: 4px; }
+.inspektor { background: #121519; }
+
+/* Räknaren och portarna */
+.resultat .ruta, .binar, .tabellruta { background: #16191e; border-color: #2c323c; border-radius: 6px; }
+.binar .natdel { text-shadow: 0 0 6px rgba(61, 220, 132, .5); }
+.porttabell .portnr { color: var(--aktivitet); }
+
+/* Belöningen i rackets stil: alla länklampor blinkar */
+.losta-stampel { font-family: var(--mono); }
+
+@media (max-width: 700px) {
+  .kortgaller { padding: 12px 28px; }
+}

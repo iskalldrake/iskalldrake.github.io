@@ -82,6 +82,13 @@
     visaStart();
   }
 
+  /* Skickar ett meddelande till beloning.js ("nl:vy", "nl:klar" ...).
+     Belöningen och animationerna ligger i en egen fil, så att uppdragen
+     och det som sparas aldrig påverkas av dem. */
+  function meddela(namn, detalj) {
+    document.dispatchEvent(new CustomEvent(namn, { detail: detalj || {} }));
+  }
+
   function stang() {
     A.v = null; A.karta = null; A.panel = null; A.handelser = null; A.uppdrag = null; A.vald = null;
     spel.anim = null;
@@ -94,6 +101,7 @@
   function visaStart() {
     stang();
     document.title = 'Nätverkslabbet';
+    meddela('nl:vy', { namn: 'start' });
     var k = klara();
     var antalKlara = LABB.uppdrag.filter(function (u) { return k[u.id]; }).length;
 
@@ -104,7 +112,7 @@
     var sida = el('div', { class: 'start' }, [
       el('div', { class: 'hero' }, [
         el('div', [
-          el('div', { class: 'overrad', text: 'Projekt 24 · CompTIA A+ nätverk · version 2' }),
+          el('div', { class: 'overrad', text: 'CompTIA A+ nätverk · version 2' }),
           el('h1', { text: 'Nätverkslabbet' }),
           el('p', { class: 'ingress', text: 'Ett litet nätverk i webbläsaren där du ser paketen åka: ARP, ping, DHCP, DNS, NAT och TCP. Varje uppdrag är ett trasigt nät. Hitta felet med riktiga Windows-kommandon och laga det.' })
         ]),
@@ -119,7 +127,6 @@
         el('a', { class: 'knapp', href: '#/bygg', text: '🛠 Bygg eget nätverk' }),
         el('a', { class: 'knapp', href: '#/raknare', text: '🧮 Subnät-räknaren' }),
         el('a', { class: 'knapp', href: '#/portar', text: '🔌 Portarna' }),
-        el('a', { class: 'knapp', href: 'test.html', text: '✓ Självtest' }),
         el('span', { class: 'svag liten', style: 'margin-left:auto', text: antalKlara + ' av ' + LABB.uppdrag.length + ' uppdrag lösta' })
       ])
     ]);
@@ -278,6 +285,7 @@
   function visaUppdrag(u) {
     stang();
     document.title = u.titel + ' · Nätverkslabbet';
+    meddela('nl:vy', { namn: 'uppdrag' });
     A.bygg = false;
     A.uppdrag = u;
     A.historik = [];
@@ -335,6 +343,7 @@
             el('span', { class: 'ruta', text: klart ? '✓' : String(nr + 1) }), el('span', { class: 'namn', text: steg.text })
           ]));
         });
+        meddela('nl:guide', {});
         if (alla && !A.klar) { bliKlar(u, losta); }
       };
       A.ritaGuide();
@@ -429,6 +438,7 @@
       ])
     ]));
     ruta.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    meddela('nl:klar', { antal: Object.keys(k).length, alla: LABB.uppdrag.length });
   }
 
   function besked(ruta, text, bra) {
@@ -443,6 +453,7 @@
   function visaBygg(mall) {
     stang();
     document.title = 'Bygg eget · Nätverkslabbet';
+    meddela('nl:vy', { namn: 'bygg' });
     A.bygg = true;
     A.historik = [];
     var sparat = mall ? null : LABB.minne.las(SPARNYCKEL, null);
@@ -576,6 +587,7 @@
   function visaPortar() {
     stang();
     document.title = 'Portarna · Nätverkslabbet';
+    meddela('nl:vy', { namn: 'portar' });
     var ruta = el('div', { class: 'raknare portsida' });
     appRuta.appendChild(ruta);
     LABB.portsida(ruta);
@@ -586,6 +598,7 @@
   function visaRaknare() {
     stang();
     document.title = 'Subnät-räknaren · Nätverkslabbet';
+    meddela('nl:vy', { namn: 'raknare' });
     var ruta = el('div', { class: 'raknare' });
     appRuta.appendChild(ruta);
     LABB.raknare(ruta);

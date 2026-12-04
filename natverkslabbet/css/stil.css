@@ -1,7 +1,7 @@
 /* ============================================================
    stil.css  –  utseendet för Nätverkslabbet
    ============================================================
-   Samma upplägg som Helpdesk-simulatorn (projekt 21): alla färger
+   Samma upplägg som Helpdesk-simulatorn: alla färger
    finns som variabler överst. Mörkt tema är standard, och har
    datorn ljust tema byts färgerna automatiskt (se @media nedan).
    ============================================================ */
@@ -82,6 +82,7 @@ code, .mono { font-family: var(--mono); font-size: .9em; }
 .knapp:disabled { opacity: .45; cursor: not-allowed; }
 .knapp.primar { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
 .knapp.primar:hover:not(:disabled) { filter: brightness(1.08); }
+a.knapp { text-decoration: none; }
 .knapp.liten { padding: .15em .55em; font-size: .85rem; }
 .knapp.fara { border-color: var(--varning); color: var(--varning); }
 .knapp.vald { border-color: var(--accent); color: var(--accent); }
@@ -373,4 +374,43 @@ textarea.mono { font-family: var(--mono); }
 @media (prefers-reduced-motion: reduce) {
   .blink { animation: none; opacity: 0; }
   .uppdragskort { transition: none; }
+}
+
+/* ============================================================
+   VERSION 3: BELÖNING (js/beloning.js)
+   ============================================================
+   Gäller alla designer. Färgerna kommer från variablerna överst. */
+
+/* Ett steg i rundturen som just blev klart */
+.regel li.nyklar { animation: stegPop .8s ease; }
+.regel li.nyklar .ruta { animation: rutaPop .8s ease; }
+@keyframes stegPop { 30% { background: color-mix(in srgb, var(--bra) 22%, transparent); } }
+@keyframes rutaPop { 35% { transform: scale(1.5) rotate(-12deg); } 70% { transform: scale(.95); } }
+
+/* Uppdraget löst: hela nätet lyser upp en gång */
+.kartruta.firar .lampa { animation: lampFest .45s ease-in-out 4 alternate; }
+.kartruta.firar .kabel:not(.nere) { animation: kabelFest 1.6s ease; }
+@keyframes lampFest { from { fill: var(--bra); } to { fill: #ffffff; } }
+@keyframes kabelFest { 30% { stroke: var(--bra); opacity: 1; stroke-width: 5; } }
+
+/* Rutan "Uppdraget är löst!" landar med en stämpel */
+.losta { position: relative; }
+.losta.landar { animation: landar .6s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes landar { from { transform: translateY(14px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.losta-stampel {
+  position: absolute; top: .55em; right: .6em; padding: .1em .5em; border: 2px solid var(--bra); border-radius: 6px;
+  color: var(--bra); font: 800 .8rem var(--mono); transform: rotate(6deg);
+  animation: stampla .5s .35s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+@keyframes stampla { from { transform: scale(2.4) rotate(-10deg); opacity: 0; } to { transform: rotate(6deg); opacity: 1; } }
+
+/* Konfetti */
+.konfetti { position: absolute; left: 50%; top: 30%; width: 0; height: 0; pointer-events: none; }
+.konfetti i { position: absolute; width: 7px; height: 11px; border-radius: 2px; background: var(--accent); animation: konfetti 1.3s cubic-bezier(.15, .7, .3, 1) both; }
+.konfetti i:nth-child(3n) { background: var(--bra); }
+.konfetti i:nth-child(3n+1) { background: var(--p-dns); }
+@keyframes konfetti { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(var(--v)); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .losta-stampel { animation: none; }
 }
