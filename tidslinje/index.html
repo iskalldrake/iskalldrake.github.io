@@ -39,11 +39,11 @@
   </header>
 
   <!-- ===== Själva resan ===== -->
-  <!-- .resa är hög (en skärmhöjd per händelse) så att man kan scrolla.
-       .scen sitter fast på skärmen medan man scrollar, och kameran
-       flyttar .varld åt vänster. -->
+  <!-- .resa fyller fönstret under listen. Sidan scrollar inte:
+       kameran flyttar .varld åt vänster en händelse i taget. -->
   <main class="resa" id="resa">
-    <div class="scen e0" id="scen">
+    <div class="scen" id="scen">
+      <div class="bakgrund e0" id="bakgrund"></div>
       <div class="himmel" id="himmel"></div>
 
       <div class="klocka">

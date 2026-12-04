@@ -64,6 +64,7 @@
     <nav class="meny" aria-label="Innehåll">
       <a href="#natet">Kan</a>
       <a href="#spelhallen">Spelhallen</a>
+      <a href="#tidslinjen">AI</a>
       <a href="#projekt">Projekt</a>
       <a href="#aplus">A+</a>
       <a href="#logg">Logg</a>
@@ -284,6 +285,33 @@ Skriv help för att se vad du kan göra.</pre>
       </div>
     </section>
 
+    <!-- ===== TIDSLINJEN: AI-historien som en flod, direkt på sidan =====
+         Rutan (iframe) visar tidslinje/index.html. loading="lazy" = den laddas
+         först när man scrollar nära, så resten av sidan blir inte långsammare.
+         Inne i rutan: klicka en gång, sedan styr hjulet och piltangenterna floden.
+         Musen utanför rutan = hjulet scrollar portföljen som vanligt. -->
+    <section id="tidslinjen" class="sektion">
+      <header class="sektion-huvud">
+        <p class="sektion-nr">MODUL 02.1 · TIDSLINJEN</p>
+        <h2>Historien om AI</h2>
+        <p class="under">Från Turingtestet 1950 till Claude Opus 5.5, Gemini 4 och Amazon Ergo. Klicka i rutan och res längs floden med mushjulet eller piltangenterna. Vid många händelser finns 💡 Testa själv, en sak du kan prova i Claude direkt. Byt till IT, League of Legends eller dystopier uppe i rutan.</p>
+      </header>
+      <div class="tl-ram">
+        <iframe src="tidslinje/index.html?inbaddad#ai/huvud" title="Tidslinjen: historien om AI" loading="lazy"></iframe>
+      </div>
+      <p class="tl-fot"><a class="knapp knapp-liten" href="tidslinje/index.html#ai/huvud">⤢ Öppna i helskärm</a></p>
+      <style>
+        /* Bara för Tidslinjen-delen. Använder sidans egna färger (CSS-variabler). */
+        .tl-ram {
+          height: min(78vh, 760px); min-height: 520px; border: 1px solid var(--kant); border-radius: 16px; overflow: hidden;
+          background: #08051a; box-shadow: 0 0 40px rgba(182, 124, 255, .15);
+        }
+        .tl-ram iframe { display: block; width: 100%; height: 100%; border: 0; }
+        .tl-fot { margin-top: 14px; }
+        @media (max-width: 700px) { .tl-ram { height: 82vh; } }
+      </style>
+    </section>
+
     <!-- ===== ALLA PROJEKT =====
          Nytt projekt? Kopiera ett helt <article> och ändra texten.
          data-typ = vilka filter kortet hör till.
@@ -325,7 +353,7 @@ Skriv help för att se vad du kan göra.</pre>
         <article class="kort" data-typ="webb data python"><p class="nummer">11</p><h3>Hur mår världen?</h3><p class="besk">Öppen data från Världsbanken som karta och diagram. Byter till en reservkälla om API:t inte svarar.</p><p class="rontgen">Lärde mig: failover, alltså en plan B när en tjänst ligger nere.</p><p class="taggar">Python · API · d3</p><p class="status pagar">Testas</p></article>
         <article class="kort" data-typ="python data"><p class="nummer">12</p><h3>Träningslogg</h3><p class="besk">Mina pass i en CSV-fil blir statistik och grafer i SVG.</p><p class="rontgen">Lärde mig: att rita grafer själv med SVG utan bibliotek.</p><p class="taggar">Python · CSV · SVG</p><p class="status pagar">Testas</p></article>
         <article class="kort" data-typ="webb data python spel"><p class="nummer">13</p><h3>Sportstatistik</h3><p class="besk">Statistik från LoL-esport (LEC, LCK och Worlds): tabeller, spelare, champions och blå mot röd sida, med grafer.</p><p class="rontgen">Lärde mig: att hämta data snällt från ett API utan att bli blockerad, och att rita diagram med Chart.js.</p><p class="taggar">Python · JavaScript · Chart.js</p><p class="status pagar">Testas</p></article>
-        <article class="kort" data-typ="webb data"><p class="nummer">14</p><h3>Tidslinje</h3><p class="besk">Datorhistorien som en flod man scrollar längs, från IBM PC till AI, med sidogrenar för LoL och dystopier.</p><p class="rontgen">Lärde mig: att styra animationer med scroll och att hålla all data i en egen fil.</p><p class="taggar">JavaScript · CSS · SVG</p><p class="status pagar">Testas</p></article>
+        <article class="kort" data-typ="webb data spela"><p class="nummer">14</p><h3>Tidslinje</h3><p class="besk">Historien om AI, IT, LoL och dystopier som en flod man reser längs. Ett hack på hjulet eller en piltangent tar en händelse i taget.</p><p class="rontgen">Lärde mig: att styra animationer utan att sidan laggar, RSS-flöden i Python och att hålla all data i en egen fil.</p><p class="taggar">JavaScript · Python · SVG</p><p class="status pagar">Testas</p><a class="spela-lank" href="tidslinje/index.html">Res →</a></article>
         <article class="kort" data-typ="python spel"><p class="nummer">20</p><h3>LoL Replay</h3><p class="besk">Windows-app som spelar in mina matcher med OBS, döper filerna och gör YouTube-kapitel och miniatyrer.</p><p class="rontgen">Lärde mig: API:er, WebSocket, trådar och Pillow.</p><p class="taggar">Python · OBS · API</p><p class="status klar">Används</p></article>
         <article class="kort" data-typ="webb it spel spela" data-utvald="1"><p class="nummer">21</p><h3>Helpdesk-simulatorn</h3><p class="besk">Felsökningsspel med över 40 supportärenden och poäng efter CompTIA:s sex steg.</p><p class="rontgen">Lärde mig: att ett fel ofta bara är en inställning som ändrats.</p><p class="taggar">JavaScript · felsökning</p><p class="status pagar">Testas</p><a class="spela-lank" href="helpdesk/index.html">Spela →</a></article>
         <article class="kort" data-typ="python"><p class="nummer">22</p><h3>E-bokshyllan</h3><p class="besk">Läser titel och författare ur e-böcker, hittar dubbletter och bygger en bokhylla som webbsida.</p><p class="rontgen">Lärde mig: hur epub och pdf ser ut på insidan.</p><p class="taggar">Python · filformat</p><p class="status klar">Klar</p></article>
@@ -388,6 +416,7 @@ Skriv help för att se vad du kan göra.</pre>
       </header>
       <!-- Hashen (7 tecken) räknas ut av JavaScript från texten, som en riktig commit -->
       <ol class="gitlogg">
+        <li class="gren"><time datetime="2026-12-04">4 dec</time> Sju projekt blev klara, och Tidslinjen med AI-historien kom upp här.</li>
         <li><time datetime="2026-12-03">3 dec</time> Portföljen blev Driftcentralen, och fem av mina simulatorer går att spela här.</li>
         <li class="gren"><time datetime="2026-12-02">2 dec</time> Ritsidan fick 3D-former att öva vinklar på.</li>
         <li><time datetime="2026-11-30">30 nov</time> Byggde Promptmagikern, ett spel som lär mig AI på djupet.</li>

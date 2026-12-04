@@ -2,9 +2,8 @@
 // app.js – Tidslinjen (Flodresan)
 // -------------------------------------------------------------
 // Så funkar det:
-//   - Sidan är hög, en bit scroll per händelse.
-//   - Scenen sitter fast på skärmen (position: sticky).
-//   - Scrollen bestämmer ett MÅL för kameran. Kameran glider mjukt
+//   - Sidan scrollar inte. Hjulet, pilarna och svep bestämmer ett
+//     MÅL för kameran (en händelse i taget). Kameran glider mjukt
 //     mot målet, och det enda som flyttas varje bildruta är hela
 //     "världen" (ett element) med transform. Därför flyter det.
 //   - Två floder: 🌊 Huvudfloden (de stora händelserna) och
@@ -29,10 +28,14 @@
 
 // ---------- 1. Hjälpfunktioner och läge ----------
 const $ = valjare => document.querySelector(valjare);
+const varldEl = $("#varld"), himmelEl = $("#himmel");   // hämtas en gång, används varje bildruta
 
 const AVSTAND = 460;       // pixlar mellan två händelser på floden
-const SCROLL_PER = 0.45;   // hur många skärmhöjder man scrollar per händelse (lägre = mindre scroll)
 const PUBLIK = !!window.TIDSLINJE_PUBLIK;    // true på den publika hemsidan
+// Inbäddad = sidan visas i en ruta (iframe) inne på portföljen.
+// Då tar hjulet bara över när man klickat i rutan, annars scrollar portföljen som vanligt.
+const PEKSKARM = window.matchMedia?.("(pointer: coarse)").matches;   // mobil/surfplatta
+const INBADDAD = window.self !== window.top || new URLSearchParams(location.search).has("inbaddad");
 
 // Ordningen på ämnesknapparna. AI först (standard).
 const ORDNING = ["ai", "it", "lol", "bok", "resa"];
@@ -173,29 +176,48 @@ function bygg() {
   });
 
   // Sidans höjd: en skärmhöjd plus en bit per händelse
-  $("#resa").style.height = `${(lista.length - 1) * SCROLL_PER * window.innerHeight + window.innerHeight}px`;
+  ritaHimmel();
 
   aktiv = -1;
-  kamera = mal = scrollTillIndex();
+  kamera = mal = 0;
   flyttaKamera();
-  visaAktiv(Math.round(kamera), true);
+  visaAktiv(0, true);
+}
+
+// Stjärnhimlen ritas EN gång som en liten bild (260 x 220 px) som upprepas.
+// En färdig bild är mycket billigare att flytta än fyra CSS-gradienter
+// (det var det som kostade mest när floden rörde sig).
+function ritaHimmel() {
+  const stil = getComputedStyle(document.body);
+  const farg = namn => stil.getPropertyValue(namn).trim() || "#fff";
+  const skala = Math.min(2, window.devicePixelRatio || 1);
+  const c = document.createElement("canvas");
+  c.width = 260 * skala; c.height = 220 * skala;
+  const g = c.getContext("2d");
+  g.scale(skala, skala);
+  // Genomskinligheten ritas in i bilden direkt (billigare än CSS-opacity på ett stort lager)
+  g.globalAlpha = document.body.dataset.amne === "bok" ? 0.15 : 0.4;
+  // [x, y, radie, färg] – samma fyra stjärnor som förut
+  [[20, 30, 1.5, "--text"], [90, 120, 1, "--dim"], [160, 60, 1.5, "--accent"], [230, 170, 1, "--text"]].forEach(([x, y, r, f]) => {
+    g.fillStyle = farg(f);
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  });
+  $("#himmel").style.backgroundImage = `url(${c.toDataURL()})`;
 }
 
 
-// ---------- 4. Kameran och scrollen ----------
+// ---------- 4. Kameran ----------
 let kamera = 0;     // var kameran står (i "händelser", med decimaler)
-let mal = 0;        // vart scrollen vill att kameran ska
+let mal = 0;        // vart kameran ska (hel händelse)
 let loopar = false, senasteTid = 0;
-
-const steg = () => window.innerHeight * SCROLL_PER;
-const scrollTillIndex = () => Math.max(0, Math.min(lista.length - 1, window.scrollY / steg()));
 
 // Flytta världen och himlen. Det här är det ENDA som görs varje bildruta.
 function flyttaKamera() {
   const px = kamera * AVSTAND;
-  $("#varld").style.transform = `translate3d(${(-px).toFixed(1)}px, 0, 0)`;
+  // Hela pixlar: då behöver webbläsaren aldrig rita om kanterna "mellan" två pixlar
+  varldEl.style.transform = `translate3d(${-Math.round(px)}px, 0, 0)`;
   // Himlen rör sig långsammare (parallax). % 260 = mönstret upprepar sig var 260:e pixel.
-  $("#himmel").style.transform = `translate3d(${(-(px * 0.15) % 260).toFixed(1)}px, 0, 0)`;
+  himmelEl.style.transform = `translate3d(${-Math.round((px * 0.15) % 260)}px, 0, 0)`;
 }
 
 // Kameran glider mot målet. Lite av avståndet varje bildruta = mjuk inbromsning.
@@ -215,28 +237,19 @@ function startaLoop() {
   if (!loopar) { loopar = true; requestAnimationFrame(loop); }
 }
 
-// Snäpp: när man slutat scrolla glider sidan till närmaste händelse
-let snappTimer;
-function efterScroll() {
-  mal = scrollTillIndex();
-  startaLoop();
-  clearTimeout(snappTimer);
-  snappTimer = setTimeout(() => {
-    const narmast = Math.round(mal);
-    if (Math.abs(mal - narmast) > 0.02) hoppaTill(narmast);
-  }, 260);
-}
-let senasteHopp = 0, senasteHoppTid = 0;
+// Åk till händelse i. mjukt = false hoppar direkt (t.ex. efter storleksbyte).
 function hoppaTill(i, mjukt = true) {
   i = Math.max(0, Math.min(lista.length - 1, i));
-  senasteHopp = i; senasteHoppTid = performance.now();
-  window.scrollTo({ top: i * steg(), behavior: mjukt ? "smooth" : "instant" });
+  mal = i;
+  if (mjukt) return startaLoop();
+  kamera = i;
+  flyttaKamera();
+  visaAktiv(i, true);
 }
-// Ett steg framåt (1) eller bakåt (-1). Om man trycker snabbt flera
-// gånger räknas från förra målet, inte från där kameran råkar vara.
+// Ett steg framåt (1) eller bakåt (-1). mal är alltid en hel händelse,
+// så snabba tryck i rad räknas från förra målet.
 function stega(riktning) {
-  const fran = performance.now() - senasteHoppTid < 900 ? senasteHopp : Math.round(mal);
-  hoppaTill(fran + riktning);
+  hoppaTill(mal + riktning);
 }
 
 
@@ -260,12 +273,12 @@ let epokNu = -1;
 function bytBakgrund(e, direkt) {
   if (e === epokNu) return;
   epokNu = e;
-  const scen = $("#scen"), klass = "e" + (e % 4);
+  const scen = $("#bakgrund"), klass = "e" + (e % 4);   // eget lager bakom allt
   scen.querySelector(".epok-ny")?.remove();
   if (direkt) { scen.classList.remove("e0", "e1", "e2", "e3"); scen.classList.add(klass); return; }
   const ny = document.createElement("div");
   ny.className = "epok-ny " + klass;
-  scen.prepend(ny);                                // längst bak, bakom floden
+  scen.append(ny);                                 // tonas in ovanpå den gamla bakgrunden
   ny.addEventListener("animationend", () => {
     scen.classList.remove("e0", "e1", "e2", "e3");
     scen.classList.add(klass);
@@ -291,7 +304,8 @@ function visaAktiv(i, direkt = false) {
   document.querySelectorAll("#spar button").forEach((p, j) => { p.classList.toggle("forbi", j <= i); p.classList.toggle("har", j === i); });
   $("#tips").textContent = i === lista.length - 1
     ? (lage === "huvud" && harFors(amne) ? "Slut på huvudfloden. Prova ⚡ Forsen!" : "Slut på resan. Tryck 🎯 för quiz")
-    : "Scrolla, tryck → eller klicka på pilen";
+    : PEKSKARM ? "Svep åt sidan eller tryck på pilarna"
+    : INBADDAD && !styr ? "Klicka här, sedan hjul eller ← →" : "Hjulet, ← → eller pilknapparna";
   $("#pil-bak").disabled = i === 0;
   $("#pil-fram").disabled = i === lista.length - 1;
 
@@ -342,7 +356,6 @@ async function byt(nyttAmne, nyttLage) {
   amne = nyttAmne; lage = nyttLage;
   document.body.dataset.amne = amne;             // nu byts färgerna, bakom ridån
   document.body.dataset.lage = lage;
-  window.scrollTo({ top: 0, behavior: "instant" });
   bygg();
   sparaVal();
   await nastaBild();
@@ -353,6 +366,7 @@ async function byt(nyttAmne, nyttLage) {
 function sparaVal() {
   try { history.replaceState(null, "", `#${amne}/${lage}`); } catch { /* file:// kan neka */ }
   sparaMinne("tidslinje-val", { amne, lage });
+  if (INBADDAD && $(".logga")?.tagName === "A") $(".logga").href = `index.html#${amne}/${lage}`;
 }
 
 
@@ -668,7 +682,6 @@ $("#scen").addEventListener("click", ev => {
   }
 });
 
-window.addEventListener("scroll", efterScroll, { passive: true });
 // Säkerhetsnät: scenen får aldrig scrollas i sidled (t.ex. när en knapp får fokus)
 $("#scen").addEventListener("scroll", () => { $("#scen").scrollLeft = 0; $("#scen").scrollTop = 0; });
 
@@ -705,6 +718,7 @@ document.addEventListener("keydown", ev => {
 let hjulSumma = 0, hjulLas = 0, hjulNoll;
 window.addEventListener("wheel", ev => {
   if (ev.ctrlKey || ev.target.closest(".inkorg, .morker")) return;   // Ctrl+hjul = zoom, rutor scrollar själva
+  if (INBADDAD && !styr) return;                                      // låt portföljen scrolla
   ev.preventDefault();
   const nu = performance.now();
   clearTimeout(hjulNoll);
@@ -729,7 +743,31 @@ $("#scen").addEventListener("touchend", ev => {
   const dx = ev.changedTouches[0].clientX - svepX, dy = ev.changedTouches[0].clientY - svepY;
   svepX = null;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) stega(dx < 0 ? 1 : -1);
+  // Uppåt/nedåt-svep bara på den egna sidan (inbäddad ska portföljen kunna scrollas)
+  else if (!INBADDAD && Math.abs(dy) > 50) stega(dy < 0 ? 1 : -1);
 }, { passive: true });
+
+// Inbäddad: klicka i rutan för att styra med hjulet, musen ut = släpp
+let styr = false;
+function sattStyr(pa) {
+  if (!INBADDAD || styr === pa) return;
+  styr = pa;
+  document.body.classList.toggle("styr", pa);
+  if (lista[aktiv]) visaAktiv(aktiv, true);       // uppdatera tipsraden
+}
+if (INBADDAD) {
+  document.body.dataset.inbaddad = "ja";
+  document.addEventListener("pointerdown", () => sattStyr(true));
+  document.documentElement.addEventListener("mouseleave", () => sattStyr(false));
+  window.addEventListener("blur", () => sattStyr(false));
+  // Loggan blir en länk till helskärm (öppnas i hela fönstret, inte i rutan)
+  const logga = $(".logga");
+  if (logga && logga.tagName === "A") {
+    logga.target = "_top";
+    logga.innerHTML = "⤢ <span>Helskärm</span>";
+    logga.title = "Öppna Tidslinjen i hela fönstret";
+  }
+}
 
 // Detaljruta och quiz
 $("#d-forra").addEventListener("click", () => stegaDetalj(-1));
@@ -762,7 +800,6 @@ if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   const borjan = performance.now();
   // Vänta in typsnitten (max 2,5 s) så att inget hoppar när de laddats
   await Promise.race([document.fonts?.ready ?? Promise.resolve(), vanta(2500)]);
-  window.scrollTo(0, 0);
   bygg();
   sparaVal();
   await nastaBild();
