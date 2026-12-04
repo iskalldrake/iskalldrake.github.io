@@ -203,7 +203,7 @@
       $('uppdragBalte').innerHTML = '';
       $('uppdragSpar').textContent = 'Fri träning';
       $('uppdragTitel').textContent = L.v.skal === 'powershell' ? 'Fritt i Windows' : 'Fritt i Ubuntu';
-      $('uppdragText').textContent = 'Inga uppdrag, inga regler. Datorn har dina två repon (claude-ovningar och iskalldrake.github.io) och en zip i Downloads. Prova vad du vill.';
+      $('uppdragText').textContent = 'Inga uppdrag, inga regler. Datorn har dina två repon (mina-ovningar och alex.github.io) och en zip i Downloads. Prova vad du vill.';
       var ideer = L.v.skal === 'powershell'
         ? ['Gå till D:\\ och lista med ls', 'Packa upp $HOME\\Downloads\\exempel.zip', 'Gå in i ett repo och kör git status och git log', 'Prova ls | Where-Object { $_.Length -gt 10 }', 'Gör ett misstag med flit och läs felet']
         : ['Kör ls -la i hemmappen', 'Packa upp ~/Downloads/exempel.zip', 'Gå in i ett repo och kör git status och git log', 'Prova ls | wc -l', 'Gör ett misstag med flit och läs felet'];

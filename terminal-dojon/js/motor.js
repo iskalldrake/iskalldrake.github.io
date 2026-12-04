@@ -64,23 +64,23 @@
 
   /* Skapar en ny, tom låtsasdator.
      skal = 'bash' (Ubuntu) eller 'powershell' (Windows).
-     Datorerna liknar Hannes riktiga: användaren hannes på Ubuntu,
+     Datorerna liknar en vanlig hemdator: användaren alex på Ubuntu,
      och repon på D:\ i Windows. */
   D.varld.ny = function (skal) {
     var win = skal === 'powershell';
     var v = {
       skal: win ? 'powershell' : 'bash',
       os: win ? 'windows' : 'linux',
-      anvandare: win ? 'hannes' : 'hannes',
+      anvandare: win ? 'alex' : 'alex',
       dator: win ? 'DESKTOP-DOJO' : 'ubuntu',
-      hem: win ? ['C:', 'Users', 'hannes'] : ['home', 'hannes'],
+      hem: win ? ['C:', 'Users', 'alex'] : ['home', 'alex'],
       cwd: [],
       forraCwd: null,
       rot: { typ: 'mapp', barn: {}, andrad: 0 },
       repon: {},          // alla git-repon på datorn
       commits: {},        // alla commits (delas av datorn och "GitHub")
       fjarr: {},          // "GitHub": adress -> { grenar }
-      gitGlobal: { 'user.name': 'Hannes', 'user.email': 'hannes@example.com' },
+      gitGlobal: { 'user.name': 'Alex', 'user.email': 'alex@example.com' },
       klocka: Date.UTC(2026, 10, 13, 17, 0, 0),
       raknare: 0,
       historik: [],
@@ -88,8 +88,8 @@
       miljo: {}
     };
     var mappar = win
-      ? ['C:', 'D:', 'C:/Users/hannes/Desktop', 'C:/Users/hannes/Documents', 'C:/Users/hannes/Downloads', 'C:/Users/hannes/Pictures', 'C:/Windows/System32', 'C:/Program Files/Git']
-      : ['home/hannes/Desktop', 'home/hannes/Documents', 'home/hannes/Downloads', 'home/hannes/Pictures', 'home/hannes/Videos', 'etc', 'tmp', 'usr/bin', 'var/log'];
+      ? ['C:', 'D:', 'C:/Users/alex/Desktop', 'C:/Users/alex/Documents', 'C:/Users/alex/Downloads', 'C:/Users/alex/Pictures', 'C:/Windows/System32', 'C:/Program Files/Git']
+      : ['home/alex/Desktop', 'home/alex/Documents', 'home/alex/Downloads', 'home/alex/Pictures', 'home/alex/Videos', 'etc', 'tmp', 'usr/bin', 'var/log'];
     mappar.forEach(function (m) {
       var nod = v.rot;
       m.split('/').forEach(function (del) {
@@ -99,7 +99,7 @@
     });
     if (!win) {
       v.rot.barn.etc.barn.hostname = FS.nyFil(v, 'ubuntu\n');
-      v.rot.barn.home.barn.hannes.barn['.bashrc'] = FS.nyFil(v, '# ~/.bashrc: körs varje gång du öppnar en terminal\nalias ll=\'ls -alF\'\n');
+      v.rot.barn.home.barn.alex.barn['.bashrc'] = FS.nyFil(v, '# ~/.bashrc: körs varje gång du öppnar en terminal\nalias ll=\'ls -alF\'\n');
     }
     v.cwd = v.hem.slice();
     return v;
@@ -110,7 +110,7 @@
   D.varld.bas = function (v) { return v.os === 'windows' ? ['D:'] : v.hem.slice(); };
 
   /* Gör om en uppdrags-sökväg till en riktig sökväg i världen.
-       'claude-ovningar/README.md'  ->  under basen
+       'mina-ovningar/README.md'  ->  under basen
        '~/Downloads/x.zip'          ->  under hemmappen
      Uppdragen skriver alltid med / och slipper bry sig om Windows. */
   D.varld.seg = function (v, p) {
@@ -168,7 +168,7 @@
       var trad = foralder ? JSON.parse(JSON.stringify(v.commits[foralder].trad)) : {};
       Object.keys(filer).forEach(function (p) { if (filer[p] === null) delete trad[p]; else trad[p] = filer[p]; });
       v.klocka += 60000;
-      f.grenar[gren] = G.skapaCommit(v, { trad: trad, foraldrar: foralder ? [foralder] : [], medd: medd, namn: val.namn || 'Hannes', epost: 'hannes@example.com' });
+      f.grenar[gren] = G.skapaCommit(v, { trad: trad, foraldrar: foralder ? [foralder] : [], medd: medd, namn: val.namn || 'Alex', epost: 'alex@example.com' });
       return B;
     };
     return B;

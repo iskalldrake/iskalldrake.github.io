@@ -59,8 +59,8 @@
   };
 
   // Ett par vanliga GitHub-adresser
-  var PRIVAT = 'git@github.com:iskalldrake/claude-ovningar.git';
-  var PUBLIK = 'git@github.com:iskalldrake/iskalldrake.github.io.git';
+  var PRIVAT = 'git@github.com:alex/mina-ovningar.git';
+  var PUBLIK = 'git@github.com:alex/alex.github.io.git';
 
   var BALTEN = U.balten = [
     { namn: 'Vitt bälte', farg: '#f4efe4' },
@@ -89,7 +89,7 @@
     titel: 'Var är jag?',
     berattelse: 'Välkommen till dojon! Första lektionen är den viktigaste: en terminal står alltid i en mapp. Innan du gör något, ta reda på var du är och vad som finns omkring dig.',
     bygg: function (v, B) {
-      B.fil('~/Downloads/03-textaventyr.zip', '').fil('~/Documents/att-gora.txt', 'Plugga A+\nRinga pappa\n');
+      B.fil('~/Downloads/textaventyr.zip', '').fil('~/Documents/att-gora.txt', 'Plugga A+\nRinga pappa\n');
     },
     steg: [
       { text: 'Ta reda på vilken mapp du står i.', tips: ['Kommandot heter "print working directory".', 'Tre bokstäver: p, w, d.', 'pwd'],
@@ -166,25 +166,25 @@
   L.push({
     id: 'b5', spar: 'bash', balte: 2, skal: 'bash',
     titel: 'Zippen från tråden',
-    berattelse: 'Du har fått 03-textaventyr.zip och den ligger i ~/Downloads. Zippen har en claude-ovningar-mapp överst, så den ska packas upp i mappen OVANFÖR repot, alltså i hemmappen. Precis som du gör på riktigt.',
+    berattelse: 'Du har fått textaventyr.zip och den ligger i ~/Downloads. Zippen har en mina-ovningar-mapp överst, så den ska packas upp i mappen OVANFÖR repot, alltså i hemmappen. Precis som du gör på riktigt.',
     bygg: function (v, B) {
-      B.fil('claude-ovningar/README.md', '# Claude Övningar\n').fil('claude-ovningar/projekt/03-textaventyr/README.md', '# Textäventyr (gammal)\n');
-      B.zip('~/Downloads/03-textaventyr.zip', {
-        'claude-ovningar/': '', 'claude-ovningar/projekt/': '', 'claude-ovningar/projekt/03-textaventyr/': '',
-        'claude-ovningar/projekt/03-textaventyr/README.md': '# Textäventyr\nNy version med fler rum.\n',
-        'claude-ovningar/projekt/03-textaventyr/aventyr.py': '# Felsökningsäventyret\nprint("Välkommen till serverrummet!")\n'
+      B.fil('mina-ovningar/README.md', '# Mina övningar\n').fil('mina-ovningar/projekt/textaventyr/README.md', '# Textäventyr (gammal)\n');
+      B.zip('~/Downloads/textaventyr.zip', {
+        'mina-ovningar/': '', 'mina-ovningar/projekt/': '', 'mina-ovningar/projekt/textaventyr/': '',
+        'mina-ovningar/projekt/textaventyr/README.md': '# Textäventyr\nNy version med fler rum.\n',
+        'mina-ovningar/projekt/textaventyr/aventyr.py': '# Felsökningsäventyret\nprint("Välkommen till serverrummet!")\n'
       });
       B.cd('~/Downloads');
     },
     steg: [
-      { text: 'Gå till hemmappen (mappen ovanför repot claude-ovningar).', tips: ['Mappen ovanför repot är där claude-ovningar ligger.', 'Hemmappen heter ~', 'cd ~'],
+      { text: 'Gå till hemmappen (mappen ovanför repot mina-ovningar).', tips: ['Mappen ovanför repot är där mina-ovningar ligger.', 'Hemmappen heter ~', 'cd ~'],
         klar: function (v) { return H.cwdAr(v, '~'); } },
-      { text: 'Packa upp zippen här, så att filerna hamnar i ~/claude-ovningar/projekt/03-textaventyr.', tips: ['Kommandot heter unzip. Zippen ligger i ~/Downloads.', 'Filerna finns redan, så unzip vill fråga om den får skriva över. Lägg till -o (overwrite).', 'unzip -o ~/Downloads/03-textaventyr.zip'],
-        klar: function (v) { var t = H.las(v, 'claude-ovningar/projekt/03-textaventyr/aventyr.py'); return t !== null && /serverrummet/.test(t) && !H.finns(v, 'claude-ovningar/claude-ovningar'); } },
-      { text: 'Kolla att filerna kom rätt: lista innehållet i projektmappen.', tips: ['ls kan få en sökväg.', 'ls claude-ovningar/projekt/03-textaventyr', 'ls claude-ovningar/projekt/03-textaventyr'],
+      { text: 'Packa upp zippen här, så att filerna hamnar i ~/mina-ovningar/projekt/textaventyr.', tips: ['Kommandot heter unzip. Zippen ligger i ~/Downloads.', 'Filerna finns redan, så unzip vill fråga om den får skriva över. Lägg till -o (overwrite).', 'unzip -o ~/Downloads/textaventyr.zip'],
+        klar: function (v) { var t = H.las(v, 'mina-ovningar/projekt/textaventyr/aventyr.py'); return t !== null && /serverrummet/.test(t) && !H.finns(v, 'mina-ovningar/mina-ovningar'); } },
+      { text: 'Kolla att filerna kom rätt: lista innehållet i projektmappen.', tips: ['ls kan få en sökväg.', 'ls mina-ovningar/projekt/textaventyr', 'ls mina-ovningar/projekt/textaventyr'],
         klar: function (v, k) { return H.korde(k, 'ls', 'll', 'tree', 'find') && /aventyr\.py/.test(H.utskrift(k)); } }
     ],
-    lardom: 'Zippar från tråden har claude-ovningar överst. Stå i mappen ovanför (cd ~) och kör unzip -o ~/Downloads/X.zip. Kolla med ls efteråt.'
+    lardom: 'Zippar från tråden har mina-ovningar överst. Stå i mappen ovanför (cd ~) och kör unzip -o ~/Downloads/X.zip. Kolla med ls efteråt.'
   });
 
   var SYSLOG = [
@@ -193,7 +193,7 @@
     'Nov 13 08:05:03 ubuntu kernel: ERROR usb 1-3: device descriptor read/64, error -71',
     'Nov 13 08:05:04 ubuntu kernel: usb 1-3: new high-speed USB device number 5',
     'Nov 13 09:14:55 ubuntu gnome-shell[1402]: Error: could not load extension',
-    'Nov 13 09:30:00 ubuntu CRON[2201]: (hannes) CMD (backup.sh)',
+    'Nov 13 09:30:00 ubuntu CRON[2201]: (alex) CMD (backup.sh)',
     'Nov 13 10:11:21 ubuntu NetworkManager[812]: <warn> wlp99s0: DHCP timeout',
     'Nov 13 10:11:25 ubuntu NetworkManager[812]: error: wlp99s0 lost connection',
     'Nov 13 10:12:02 ubuntu NetworkManager[812]: <info> wlp99s0: connected',
@@ -246,7 +246,7 @@
     id: 'p1', spar: 'powershell', balte: 0, skal: 'powershell',
     titel: 'Var är jag?',
     berattelse: 'Samma första lektion, men i Windows. PowerShell startar i din hemmapp på C:. Dina repon ligger på D:. Hitta dit.',
-    bygg: function (v, B) { B.fil('claude-ovningar/README.md', '# Claude Övningar\n').fil('iskalldrake.github.io/index.html', '<h1>Hannes</h1>\n'); },
+    bygg: function (v, B) { B.fil('mina-ovningar/README.md', '# Mina övningar\n').fil('alex.github.io/index.html', '<h1>Alex</h1>\n'); },
     steg: [
       { text: 'Ta reda på vilken mapp du står i.', tips: ['Det fullständiga namnet är Get-Location.', 'pwd fungerar också (det är en förkortning, ett alias).', 'Get-Location'],
         klar: function (v, k) { return H.korde(k, 'Get-Location'); } },
@@ -254,8 +254,8 @@
         klar: function (v, k) { return H.korde(k, 'Get-ChildItem'); } },
       { text: 'Byt till enheten D:', tips: ['cd fungerar med enheter också.', 'cd D:\\  (eller bara skriv D: och Enter)', 'cd D:\\'],
         klar: function (v) { return v.cwd.length === 1 && v.cwd[0] === 'D:'; } },
-      { text: 'Gå in i mappen claude-ovningar.', tips: ['Skriv cd cl och tryck Tab, så fylls resten i.', 'cd och mappens namn.', 'cd claude-ovningar'],
-        klar: function (v) { return H.cwdAr(v, 'claude-ovningar'); } }
+      { text: 'Gå in i mappen mina-ovningar.', tips: ['Skriv cd cl och tryck Tab, så fylls resten i.', 'cd och mappens namn.', 'cd mina-ovningar'],
+        klar: function (v) { return H.cwdAr(v, 'mina-ovningar'); } }
     ],
     lardom: 'Get-Location (pwd), Get-ChildItem (ls), Set-Location (cd). Byt enhet med cd D:\\. Tab fyller i namn åt dig.'
   });
@@ -285,17 +285,17 @@
     titel: 'Säkerhetskopian',
     berattelse: 'Innan du ändrar i filsorteraren vill du ha en säkerhetskopia av hela projektmappen. Men akta dig: Copy-Item har en fälla för mappar.',
     bygg: function (v, B) {
-      B.fil('claude-ovningar/projekt/01-filsorterare/sortera.py', 'import os\n# sorterar filer\n')
-        .fil('claude-ovningar/projekt/01-filsorterare/README.md', '# Filsorterare\n')
-        .fil('claude-ovningar/projekt/01-filsorterare/skapa_testfiler.py', 'print("testfiler")\n')
+      B.fil('mina-ovningar/projekt/filsorterare/sortera.py', 'import os\n# sorterar filer\n')
+        .fil('mina-ovningar/projekt/filsorterare/README.md', '# Filsorterare\n')
+        .fil('mina-ovningar/projekt/filsorterare/skapa_testfiler.py', 'print("testfiler")\n')
         .mapp('backup').cd('.');
     },
     steg: [
-      { text: 'Kopiera hela mappen claude-ovningar\\projekt\\01-filsorterare till D:\\backup, med alla filer i.', tips: ['Copy-Item kopierar. Första ordet vad, andra vart.', 'Utan -Recurse kopieras bara en tom mapp!', 'Copy-Item claude-ovningar\\projekt\\01-filsorterare backup -Recurse'],
-        klar: function (v) { return H.finns(v, 'backup/01-filsorterare/sortera.py') && H.finns(v, 'backup/01-filsorterare/README.md'); } },
-      { text: 'Döp om kopian av sortera.py i backup-mappen till sortera-gammal.py.', tips: ['Rename-Item byter namn.', 'Rename-Item sökväg nyttnamn (bara namnet, ingen mapp i det nya).', 'Rename-Item backup\\01-filsorterare\\sortera.py sortera-gammal.py'],
-        klar: function (v) { return H.finns(v, 'backup/01-filsorterare/sortera-gammal.py') && !H.finns(v, 'backup/01-filsorterare/sortera.py') && H.finns(v, 'claude-ovningar/projekt/01-filsorterare/sortera.py'); } },
-      { text: 'Kolla att originalet är orört: finns sortera.py kvar i projektet? Fråga med Test-Path.', tips: ['Test-Path svarar True eller False.', 'Test-Path och sökvägen.', 'Test-Path claude-ovningar\\projekt\\01-filsorterare\\sortera.py'],
+      { text: 'Kopiera hela mappen mina-ovningar\\projekt\\filsorterare till D:\\backup, med alla filer i.', tips: ['Copy-Item kopierar. Första ordet vad, andra vart.', 'Utan -Recurse kopieras bara en tom mapp!', 'Copy-Item mina-ovningar\\projekt\\filsorterare backup -Recurse'],
+        klar: function (v) { return H.finns(v, 'backup/filsorterare/sortera.py') && H.finns(v, 'backup/filsorterare/README.md'); } },
+      { text: 'Döp om kopian av sortera.py i backup-mappen till sortera-gammal.py.', tips: ['Rename-Item byter namn.', 'Rename-Item sökväg nyttnamn (bara namnet, ingen mapp i det nya).', 'Rename-Item backup\\filsorterare\\sortera.py sortera-gammal.py'],
+        klar: function (v) { return H.finns(v, 'backup/filsorterare/sortera-gammal.py') && !H.finns(v, 'backup/filsorterare/sortera.py') && H.finns(v, 'mina-ovningar/projekt/filsorterare/sortera.py'); } },
+      { text: 'Kolla att originalet är orört: finns sortera.py kvar i projektet? Fråga med Test-Path.', tips: ['Test-Path svarar True eller False.', 'Test-Path och sökvägen.', 'Test-Path mina-ovningar\\projekt\\filsorterare\\sortera.py'],
         klar: function (v, k) { return H.korde(k, 'Test-Path') && /True/.test(H.utskrift(k)); } }
     ],
     lardom: 'Copy-Item mapp mål -Recurse. Utan -Recurse blir det en tom mapp. Rename-Item byter bara namn, Move-Item flyttar.'
@@ -304,22 +304,22 @@
   L.push({
     id: 'p4', spar: 'powershell', balte: 2, skal: 'powershell',
     titel: 'Zippen hamnar rätt',
-    berattelse: 'Du har fått 24-natverkslabbet.zip. Den ligger i $HOME\\Downloads och har claude-ovningar överst. Den ska packas upp från D:\\ så att filerna hamnar i ditt repo. Det är lätt att råka få en extra mapp, D:\\24-natverkslabbet\\claude-ovningar\\... Undvik det!',
+    berattelse: 'Du har fått natverkslabbet.zip. Den ligger i $HOME\\Downloads och har mina-ovningar överst. Den ska packas upp från D:\\ så att filerna hamnar i ditt repo. Det är lätt att råka få en extra mapp, D:\\natverkslabbet\\mina-ovningar\\... Undvik det!',
     bygg: function (v, B) {
-      B.fil('claude-ovningar/README.md', '# Claude Övningar\n').fil('claude-ovningar/projekt/24-natverkslabbet/README.md', '# Nätverkslabbet (gammal)\n');
-      B.zip('~/Downloads/24-natverkslabbet.zip', {
-        'claude-ovningar/': '', 'claude-ovningar/projekt/': '', 'claude-ovningar/projekt/24-natverkslabbet/': '',
-        'claude-ovningar/projekt/24-natverkslabbet/README.md': '# Nätverkslabbet\nNy version.\n',
-        'claude-ovningar/projekt/24-natverkslabbet/index.html': '<h1>Nätverkslabbet</h1>\n'
+      B.fil('mina-ovningar/README.md', '# Mina övningar\n').fil('mina-ovningar/projekt/natverkslabbet/README.md', '# Nätverkslabbet (gammal)\n');
+      B.zip('~/Downloads/natverkslabbet.zip', {
+        'mina-ovningar/': '', 'mina-ovningar/projekt/': '', 'mina-ovningar/projekt/natverkslabbet/': '',
+        'mina-ovningar/projekt/natverkslabbet/README.md': '# Nätverkslabbet\nNy version.\n',
+        'mina-ovningar/projekt/natverkslabbet/index.html': '<h1>Nätverkslabbet</h1>\n'
       });
     },
     steg: [
-      { text: 'Gå till D:\\ (mappen ovanför repot).', tips: ['Repot är D:\\claude-ovningar, och mappen ovanför är D:\\', 'cd och enheten.', 'cd D:\\'],
+      { text: 'Gå till D:\\ (mappen ovanför repot).', tips: ['Repot är D:\\mina-ovningar, och mappen ovanför är D:\\', 'cd och enheten.', 'cd D:\\'],
         klar: function (v) { return v.cwd.length === 1 && v.cwd[0] === 'D:'; } },
-      { text: 'Packa upp zippen HÄR (punkt betyder här), och skriv över filerna som redan finns.', tips: ['Expand-Archive -Path ... Kom ihåg att $HOME är C:\\Users\\hannes.', 'Med -DestinationPath . hamnar det här, och -Force skriver över.', 'Expand-Archive -Path $HOME\\Downloads\\24-natverkslabbet.zip -DestinationPath . -Force'],
-        klar: function (v) { var t = H.las(v, 'claude-ovningar/projekt/24-natverkslabbet/index.html'); return t !== null && /Nätverkslabbet/.test(t); } },
-      { text: 'Se till att det inte finns någon felplacerad extra mapp, D:\\24-natverkslabbet eller D:\\claude-ovningar\\claude-ovningar. (Ta bort den om den finns.) Lista sedan D:\\ för att kontrollera.', tips: ['ls visar vad som finns på D:\\', 'Om något hamnade fel: rm mappen -Recurse', 'ls'],
-        klar: function (v, k) { return !H.finns(v, '24-natverkslabbet') && !H.finns(v, 'claude-ovningar/claude-ovningar') && H.korde(k, 'Get-ChildItem'); } }
+      { text: 'Packa upp zippen HÄR (punkt betyder här), och skriv över filerna som redan finns.', tips: ['Expand-Archive -Path ... Kom ihåg att $HOME är C:\\Users\\alex.', 'Med -DestinationPath . hamnar det här, och -Force skriver över.', 'Expand-Archive -Path $HOME\\Downloads\\natverkslabbet.zip -DestinationPath . -Force'],
+        klar: function (v) { var t = H.las(v, 'mina-ovningar/projekt/natverkslabbet/index.html'); return t !== null && /Nätverkslabbet/.test(t); } },
+      { text: 'Se till att det inte finns någon felplacerad extra mapp, D:\\natverkslabbet eller D:\\mina-ovningar\\mina-ovningar. (Ta bort den om den finns.) Lista sedan D:\\ för att kontrollera.', tips: ['ls visar vad som finns på D:\\', 'Om något hamnade fel: rm mappen -Recurse', 'ls'],
+        klar: function (v, k) { return !H.finns(v, 'natverkslabbet') && !H.finns(v, 'mina-ovningar/mina-ovningar') && H.korde(k, 'Get-ChildItem'); } }
     ],
     lardom: 'Stå på D:\\ och kör  Expand-Archive -Path $HOME\\Downloads\\X.zip -DestinationPath . -Force  med namngivna parametrar. Utan -DestinationPath blir det en extra mapp.'
   });
@@ -329,16 +329,16 @@
     titel: 'Leta i anteckningarna',
     berattelse: 'Någonstans i anteckningarna har du skrivit ordet HEMLIGT. Var? Get-ChildItem kan leta i alla undermappar, och Select-String kan leta i filerna.',
     bygg: function (v, B) {
-      B.fil('claude-ovningar/anteckningar/git.md', '# Git\ngit add\ngit commit\n')
-        .fil('claude-ovningar/anteckningar/terminal.md', '# Terminal\nls och cd\n')
-        .fil('claude-ovningar/anteckningar/aplus/framsteg.md', '# Framsteg\nKapitel 1 klart\n')
-        .fil('claude-ovningar/anteckningar/aplus/fragebank.md', '# Frågebank\nVad är DHCP?\nHEMLIGT: wifi-lösenordet står på routern\n')
-        .fil('claude-ovningar/projekt/01-filsorterare/README.md', '# Filsorterare\n')
-        .fil('claude-ovningar/projekt/01-filsorterare/sortera.py', 'import os\n')
-        .cd('claude-ovningar');
+      B.fil('mina-ovningar/anteckningar/git.md', '# Git\ngit add\ngit commit\n')
+        .fil('mina-ovningar/anteckningar/terminal.md', '# Terminal\nls och cd\n')
+        .fil('mina-ovningar/anteckningar/aplus/framsteg.md', '# Framsteg\nKapitel 1 klart\n')
+        .fil('mina-ovningar/anteckningar/aplus/fragebank.md', '# Frågebank\nVad är DHCP?\nHEMLIGT: wifi-lösenordet står på routern\n')
+        .fil('mina-ovningar/projekt/filsorterare/README.md', '# Filsorterare\n')
+        .fil('mina-ovningar/projekt/filsorterare/sortera.py', 'import os\n')
+        .cd('mina-ovningar');
     },
     steg: [
-      { text: 'Lista alla .md-filer i claude-ovningar och alla undermappar.', tips: ['Get-ChildItem har -Recurse (leta nedåt) och -Filter.', 'ls -Recurse -Filter ...', 'Get-ChildItem -Recurse -Filter *.md'],
+      { text: 'Lista alla .md-filer i mina-ovningar och alla undermappar.', tips: ['Get-ChildItem har -Recurse (leta nedåt) och -Filter.', 'ls -Recurse -Filter ...', 'Get-ChildItem -Recurse -Filter *.md'],
         klar: function (v, k) { return H.korde(k, 'Get-ChildItem') && /fragebank\.md/.test(H.utskrift(k)) && /git\.md/.test(H.utskrift(k)); } },
       { text: 'Räkna hur många .md-filer det är.', tips: ['Skicka listan vidare till Measure-Object.', '... | Measure-Object', 'Get-ChildItem -Recurse -Filter *.md | Measure-Object'],
         klar: function (v, k) { return H.korde(k, 'Measure-Object') && /Count\s*:\s*5/.test(H.utskrift(k)); } },
@@ -451,25 +451,25 @@
   L.push({
     id: 'g4', spar: 'git', balte: 1,
     titel: 'Vilket repo står jag i?',
-    berattelse: 'Du har två repon bredvid varandra: claude-ovningar (PRIVAT, all övningskod) och iskalldrake.github.io (PUBLIKT, din hemsida som alla kan se). Du har ändrat index.html på hemsidan och vill pusha det. Men terminalen står just nu i det privata repot. Kolla innan du pushar!',
+    berattelse: 'Du har två repon bredvid varandra: mina-ovningar (PRIVAT, all övningskod) och alex.github.io (PUBLIKT, din hemsida som alla kan se). Du har ändrat index.html på hemsidan och vill pusha det. Men terminalen står just nu i det privata repot. Kolla innan du pushar!',
     bygg: function (v, B) {
-      klonat(B, PUBLIK, 'iskalldrake.github.io', { 'index.html': '<h1>Hannes</h1>\n<p>Portfölj</p>\n', 'style.css': 'body { color: black; }\n' });
-      klonat(B, PRIVAT, 'claude-ovningar', { 'README.md': '# Claude Övningar\n', 'anteckningar/hemligt.md': 'Privat anteckning\n' });
-      B.fil('iskalldrake.github.io/index.html', '<h1>Hannes</h1>\n<p>Portfölj</p>\n<p>Nytt projekt: Terminal-dojon!</p>\n');
-      B.fil('claude-ovningar/projekt/25-terminal-dojo/README.md', '# Terminal-dojon\n');
-      B.cd('claude-ovningar');
+      klonat(B, PUBLIK, 'alex.github.io', { 'index.html': '<h1>Alex</h1>\n<p>Portfölj</p>\n', 'style.css': 'body { color: black; }\n' });
+      klonat(B, PRIVAT, 'mina-ovningar', { 'README.md': '# Mina övningar\n', 'anteckningar/hemligt.md': 'Privat anteckning\n' });
+      B.fil('alex.github.io/index.html', '<h1>Alex</h1>\n<p>Portfölj</p>\n<p>Nytt projekt: Terminal-dojon!</p>\n');
+      B.fil('mina-ovningar/projekt/terminal-dojo/README.md', '# Terminal-dojon\n');
+      B.cd('mina-ovningar');
     },
     steg: [
       { text: 'Kolla vilken mapp du står i.', tips: [{ bash: 'pwd', powershell: 'Get-Location (eller pwd)' }, 'Samma som första uppdraget.', { bash: 'pwd', powershell: 'pwd' }],
         klar: function (v, k) { return H.korde(k, 'pwd', 'Get-Location'); } },
       { text: 'Kolla vart repot pushar (vilken GitHub-adress det är kopplat till).', tips: ['git remote visar kopplingen. -v visar adressen.', 'git remote -v', 'git remote -v'],
         klar: function (v, k) { return H.kordeGit(k, 'remote'); } },
-      { text: 'Det här var fel repo! Gå till iskalldrake.github.io (som ligger bredvid).', tips: ['Bredvid = gå upp ett steg och sedan in i den andra mappen.', 'cd ../iskalldrake.github.io', { bash: 'cd ../iskalldrake.github.io', powershell: 'cd ..\\iskalldrake.github.io' }],
-        klar: function (v) { return H.cwdI(v, 'iskalldrake.github.io'); } },
+      { text: 'Det här var fel repo! Gå till alex.github.io (som ligger bredvid).', tips: ['Bredvid = gå upp ett steg och sedan in i den andra mappen.', 'cd ../alex.github.io', { bash: 'cd ../alex.github.io', powershell: 'cd ..\\alex.github.io' }],
+        klar: function (v) { return H.cwdI(v, 'alex.github.io'); } },
       { text: 'Kolla igen med git remote -v att det är det publika repot.', tips: ['Samma kommando som nyss.', 'git remote -v', 'git remote -v'],
-        klar: function (v, k) { return H.kordeGit(k, 'remote') && H.cwdI(v, 'iskalldrake.github.io'); } },
+        klar: function (v, k) { return H.kordeGit(k, 'remote') && H.cwdI(v, 'alex.github.io'); } },
       { text: 'Committa ändringen i index.html och pusha den till GitHub.', tips: ['Tre steg: add, commit, push.', 'git add index.html, git commit -m "...", git push', 'git add index.html && git commit -m "Nytt projekt på hemsidan" && git push'],
-        klar: function (v) { var g = H.git(v, 'iskalldrake.github.io'), p = H.git(v, 'claude-ovningar'); return g && g.pushat && g.antalCommits >= 2 && /dojon/i.test(g.trad['index.html'] || '') && p.antalCommits === 1; } }
+        klar: function (v) { var g = H.git(v, 'alex.github.io'), p = H.git(v, 'mina-ovningar'); return g && g.pushat && g.antalCommits >= 2 && /dojon/i.test(g.trad['index.html'] || '') && p.antalCommits === 1; } }
     ],
     lardom: 'Före varje push: pwd och git remote -v. Då vet du vilket repo du står i och vart det går. Det privata ska aldrig till det publika.'
   });
@@ -480,10 +480,10 @@
     berattelse: 'Du har ett repo med commits på datorn, och du har skapat ett tomt repo på GitHub. Nu ska de kopplas ihop, så att dina commits hamnar på GitHub.',
     bygg: function (v, B) {
       repoMedCommit(B, 'terminal-dojo', { 'README.md': '# Terminal-dojon\n', 'index.html': '<h1>Dojo</h1>\n' });
-      B.github('git@github.com:iskalldrake/terminal-dojo.git');
+      B.github('git@github.com:alex/terminal-dojo.git');
     },
     steg: [
-      { text: 'Koppla repot till GitHub. Adressen är git@github.com:iskalldrake/terminal-dojo.git och kopplingen ska heta origin.', tips: ['git remote add <namn> <adress>', 'Namnet är origin.', 'git remote add origin git@github.com:iskalldrake/terminal-dojo.git'],
+      { text: 'Koppla repot till GitHub. Adressen är git@github.com:alex/terminal-dojo.git och kopplingen ska heta origin.', tips: ['git remote add <namn> <adress>', 'Namnet är origin.', 'git remote add origin git@github.com:alex/terminal-dojo.git'],
         klar: function (v) { var g = H.git(v, 'terminal-dojo'); return g && g.fjarrFinns; } },
       { text: 'Pusha grenen main och säg åt git att komma ihåg vart den ska.', tips: ['Prova bara git push först, och läs felmeddelandet!', '-u betyder "kom ihåg" (set upstream).', 'git push -u origin main'],
         klar: function (v) { var g = H.git(v, 'terminal-dojo'); return g && g.pushat && g.uppstrom === 'origin/main'; } },
@@ -498,17 +498,17 @@
     titel: 'Två datorer, ett repo',
     berattelse: 'Igår pushade du från Windows-datorn. Idag sitter du vid den andra datorn och har gjort en commit utan att först köra git pull. Nu kommer GitHub att vägra. Lugn, det här händer alla.',
     bygg: function (v, B) {
-      klonat(B, PRIVAT, 'claude-ovningar', { 'README.md': '# Claude Övningar\n', 'anteckningar/git.md': '# Git\ngit add\n' });
+      klonat(B, PRIVAT, 'mina-ovningar', { 'README.md': '# Mina övningar\n', 'anteckningar/git.md': '# Git\ngit add\n' });
       B.githubCommit(PRIVAT, 'Anteckningar från andra datorn', { 'anteckningar/git.md': '# Git\ngit add\ngit commit\ngit push\n' });
-      B.fil('claude-ovningar/anteckningar/terminal.md', '# Terminal\npwd, ls, cd\n').kor('git add .').kor('git commit -m "Terminalanteckningar"');
+      B.fil('mina-ovningar/anteckningar/terminal.md', '# Terminal\npwd, ls, cd\n').kor('git add .').kor('git commit -m "Terminalanteckningar"');
     },
     steg: [
       { text: 'Försök pusha din commit.', tips: ['git push', 'git push', 'git push'],
         klar: function (v, k) { return H.kordeGit(k, 'push') && k.res.kod !== 0; } },
       { text: 'Hämta det som finns på GitHub och slå ihop det med ditt (som en vanlig merge).', tips: ['git pull hämtar. Men git vill veta HUR det ska slås ihop.', 'git pull --no-rebase gör en vanlig merge.', 'git pull --no-rebase'],
-        klar: function (v) { var g = H.git(v, 'claude-ovningar'); return g && g.meddelanden.indexOf('Anteckningar från andra datorn') >= 0 && !g.slarSamman; } },
+        klar: function (v) { var g = H.git(v, 'mina-ovningar'); return g && g.meddelanden.indexOf('Anteckningar från andra datorn') >= 0 && !g.slarSamman; } },
       { text: 'Pusha igen.', tips: ['Nu har du allt som GitHub har, plus ditt.', 'git push', 'git push'],
-        klar: function (v) { var g = H.git(v, 'claude-ovningar'); return g && g.pushat; } },
+        klar: function (v) { var g = H.git(v, 'mina-ovningar'); return g && g.pushat; } },
       { text: 'Titta på historiken som en graf, så ser du hur de två datorernas commits gick ihop.', tips: ['git log har en flagga för graf.', 'git log --oneline --graph', 'git log --oneline --graph'],
         klar: function (v, k) { return H.kordeGit(k, 'log') && /--graph/.test(k.info.rad); } }
     ],
@@ -519,7 +519,7 @@
     id: 'g7', spar: 'git', balte: 3,
     titel: 'Grenar',
     berattelse: 'Du vill testa en ny design på hemsidan utan att förstöra den som fungerar. Då gör man en gren (branch): en egen linje i historiken. Blir det bra slår du ihop den med main.',
-    bygg: function (v, B) { repoMedCommit(B, 'hemsida', { 'index.html': '<h1>Hannes</h1>\n', 'style.css': 'body { background: white; }\n' }); },
+    bygg: function (v, B) { repoMedCommit(B, 'hemsida', { 'index.html': '<h1>Alex</h1>\n', 'style.css': 'body { background: white; }\n' }); },
     steg: [
       { text: 'Skapa en ny gren som heter ny-design och byt till den.', tips: ['git switch byter gren. -c skapar en ny.', 'git switch -c namn', 'git switch -c ny-design'],
         klar: function (v) { var g = H.git(v, 'hemsida'); return g && g.grenar.indexOf('ny-design') >= 0; } },
@@ -540,14 +540,14 @@
     titel: 'Merge-konflikt',
     berattelse: 'Två grenar har ändrat SAMMA rad i index.html. När du slår ihop dem kan git inte veta vilken som ska gälla, så det blir en konflikt. Då får du bestämma. Det är inte farligt, bara lite pyssel.',
     bygg: function (v, B) {
-      repoMedCommit(B, 'hemsida', { 'index.html': '<h1>Hannes</h1>\n<p>Välkommen!</p>\n' });
-      B.kor('git switch -c rubrik').fil('hemsida/index.html', '<h1>Hannes, IT-tekniker</h1>\n<p>Välkommen!</p>\n').kor('git commit -am "Ny rubrik"')
-        .kor('git switch main').fil('hemsida/index.html', '<h1>Hannes portfölj</h1>\n<p>Välkommen!</p>\n').kor('git commit -am "Annan rubrik"');
+      repoMedCommit(B, 'hemsida', { 'index.html': '<h1>Alex</h1>\n<p>Välkommen!</p>\n' });
+      B.kor('git switch -c rubrik').fil('hemsida/index.html', '<h1>Alex, IT-tekniker</h1>\n<p>Välkommen!</p>\n').kor('git commit -am "Ny rubrik"')
+        .kor('git switch main').fil('hemsida/index.html', '<h1>Alex portfölj</h1>\n<p>Välkommen!</p>\n').kor('git commit -am "Annan rubrik"');
     },
     steg: [
       { text: 'Slå ihop grenen rubrik med main.', tips: ['git merge', 'git merge rubrik', 'git merge rubrik'],
         klar: function (v) { var g = H.git(v, 'hemsida'); return g && (g.slarSamman || g.antalCommits >= 4); } },
-      { text: 'Öppna index.html. Bestäm vilken rubrik som ska stå kvar (eller skriv en ny) och ta bort raderna <<<<<<<, ======= och >>>>>>>. Spara.', tips: [{ bash: 'Öppna filen i redigeraren: nano index.html', powershell: 'Öppna filen i redigeraren: notepad index.html (eller code index.html)' }, 'Allt mellan <<<<<<< HEAD och ======= är ditt (main). Mellan ======= och >>>>>>> är den andra grenens.', 'Låt bara en <h1>-rad stå kvar, t.ex. <h1>Hannes, IT-tekniker</h1>. Spara med Ctrl+S.'],
+      { text: 'Öppna index.html. Bestäm vilken rubrik som ska stå kvar (eller skriv en ny) och ta bort raderna <<<<<<<, ======= och >>>>>>>. Spara.', tips: [{ bash: 'Öppna filen i redigeraren: nano index.html', powershell: 'Öppna filen i redigeraren: notepad index.html (eller code index.html)' }, 'Allt mellan <<<<<<< HEAD och ======= är ditt (main). Mellan ======= och >>>>>>> är den andra grenens.', 'Låt bara en <h1>-rad stå kvar, t.ex. <h1>Alex, IT-tekniker</h1>. Spara med Ctrl+S.'],
         klar: function (v) { var t = H.las(v, 'hemsida/index.html'); return t !== null && !/^(<{7}|={7}|>{7})/m.test(t) && /<h1>/.test(t); } },
       { text: 'Berätta för git att konflikten är löst.', tips: ['Samma kommando som när du lägger i staging.', 'git add index.html', 'git add index.html'],
         klar: function (v) { var g = H.git(v, 'hemsida'); return g && g.konflikter.length === 0; } },
@@ -562,13 +562,13 @@
     titel: 'Lägg undan (stash)',
     berattelse: 'Du är mitt i en stor ändring av README.md när du upptäcker ett stavfel i index.html som måste fixas NU. Du vill inte committa din halvfärdiga README. Lägg undan den med git stash, fixa felet, och ta sedan fram den igen.',
     bygg: function (v, B) {
-      repoMedCommit(B, 'hemsida', { 'README.md': '# Hemsida\n', 'index.html': '<h1>Hannes protfölj</h1>\n' });
+      repoMedCommit(B, 'hemsida', { 'README.md': '# Hemsida\n', 'index.html': '<h1>Alex protfölj</h1>\n' });
       B.fil('hemsida/README.md', '# Hemsida\nHalvfärdig text om\n');
     },
     steg: [
       { text: 'Lägg undan dina ändringar.', tips: ['git stash', 'git stash', 'git stash'],
         klar: function (v) { var g = H.git(v, 'hemsida'); return g && g.stash >= 1 && g.rent; } },
-      { text: 'Rätta stavfelet "protfölj" till "portfölj" i index.html och committa.', tips: [{ bash: 'Öppna med nano index.html, eller skriv om filen med echo.', powershell: 'Öppna med notepad index.html, eller skriv om filen med Set-Content.' }, { bash: 'echo "<h1>Hannes portfölj</h1>" > index.html', powershell: 'Set-Content index.html "<h1>Hannes portfölj</h1>"' }, 'git commit -am "Rättat stavfel"'],
+      { text: 'Rätta stavfelet "protfölj" till "portfölj" i index.html och committa.', tips: [{ bash: 'Öppna med nano index.html, eller skriv om filen med echo.', powershell: 'Öppna med notepad index.html, eller skriv om filen med Set-Content.' }, { bash: 'echo "<h1>Alex portfölj</h1>" > index.html', powershell: 'Set-Content index.html "<h1>Alex portfölj</h1>"' }, 'git commit -am "Rättat stavfel"'],
         klar: function (v) { var g = H.git(v, 'hemsida'); return g && /portfölj/.test(g.trad['index.html'] || '') && g.antalCommits >= 2; } },
       { text: 'Ta fram dina undanlagda ändringar igen.', tips: ['git stash ... ?', 'pop tar fram och tar bort ur stash-listan.', 'git stash pop'],
         klar: function (v) { var g = H.git(v, 'hemsida'); var t = H.las(v, 'hemsida/README.md'); return g && g.stash === 0 && /Halvfärdig/.test(t || ''); } }
@@ -579,27 +579,27 @@
   L.push({
     id: 'g10', spar: 'git', balte: 6,
     titel: 'Slutprovet: en hel vardag',
-    berattelse: 'Allt på en gång, precis som en riktig kväll. Du har fått 25-terminal-dojo.zip från en tråd. Packa upp den i repot, kolla att du står i rätt repo, committa och pusha. Men du pushade från den andra datorn i morse...',
+    berattelse: 'Allt på en gång, precis som en riktig kväll. Du har fått terminal-dojo.zip från en tråd. Packa upp den i repot, kolla att du står i rätt repo, committa och pusha. Men du pushade från den andra datorn i morse...',
     bygg: function (v, B) {
-      klonat(B, PRIVAT, 'claude-ovningar', { 'README.md': '# Claude Övningar\n', 'anteckningar/plan.md': '# Plan\n' });
+      klonat(B, PRIVAT, 'mina-ovningar', { 'README.md': '# Mina övningar\n', 'anteckningar/plan.md': '# Plan\n' });
       B.githubCommit(PRIVAT, 'Plan uppdaterad från andra datorn', { 'anteckningar/plan.md': '# Plan\n- Bygga klart dojon\n' });
-      B.zip('~/Downloads/25-terminal-dojo.zip', {
-        'claude-ovningar/': '', 'claude-ovningar/projekt/': '', 'claude-ovningar/projekt/25-terminal-dojo/': '',
-        'claude-ovningar/projekt/25-terminal-dojo/README.md': '# Terminal-dojon\nKlar!\n',
-        'claude-ovningar/projekt/25-terminal-dojo/index.html': '<h1>Terminal-dojon</h1>\n'
+      B.zip('~/Downloads/terminal-dojo.zip', {
+        'mina-ovningar/': '', 'mina-ovningar/projekt/': '', 'mina-ovningar/projekt/terminal-dojo/': '',
+        'mina-ovningar/projekt/terminal-dojo/README.md': '# Terminal-dojon\nKlar!\n',
+        'mina-ovningar/projekt/terminal-dojo/index.html': '<h1>Terminal-dojon</h1>\n'
       });
       B.cd('~');
     },
     steg: [
-      { text: { bash: 'Packa upp ~/Downloads/25-terminal-dojo.zip i mappen ovanför repot, så att filerna hamnar i claude-ovningar/projekt/25-terminal-dojo.', powershell: 'Packa upp $HOME\\Downloads\\25-terminal-dojo.zip i mappen ovanför repot (D:\\), så att filerna hamnar i D:\\claude-ovningar\\projekt\\25-terminal-dojo.' },
-        tips: ['Först: gå till rätt mapp. Mappen ovanför repot.', { bash: 'cd ~  och sedan  unzip -o ...', powershell: 'cd D:\\  och sedan  Expand-Archive -Path ... -DestinationPath . -Force' }, { bash: 'cd ~ && unzip -o ~/Downloads/25-terminal-dojo.zip', powershell: 'cd D:\\; Expand-Archive -Path $HOME\\Downloads\\25-terminal-dojo.zip -DestinationPath . -Force' }],
-        klar: function (v) { return H.finns(v, 'claude-ovningar/projekt/25-terminal-dojo/index.html') && !H.finns(v, 'claude-ovningar/claude-ovningar') && !H.finns(v, '25-terminal-dojo'); } },
-      { text: 'Gå in i repot och kolla att det är rätt repo (vart det pushar).', tips: ['cd claude-ovningar', 'git remote -v', 'cd claude-ovningar  och sedan  git remote -v'],
-        klar: function (v, k) { return H.cwdI(v, 'claude-ovningar') && H.kordeGit(k, 'remote'); } },
+      { text: { bash: 'Packa upp ~/Downloads/terminal-dojo.zip i mappen ovanför repot, så att filerna hamnar i mina-ovningar/projekt/terminal-dojo.', powershell: 'Packa upp $HOME\\Downloads\\terminal-dojo.zip i mappen ovanför repot (D:\\), så att filerna hamnar i D:\\mina-ovningar\\projekt\\terminal-dojo.' },
+        tips: ['Först: gå till rätt mapp. Mappen ovanför repot.', { bash: 'cd ~  och sedan  unzip -o ...', powershell: 'cd D:\\  och sedan  Expand-Archive -Path ... -DestinationPath . -Force' }, { bash: 'cd ~ && unzip -o ~/Downloads/terminal-dojo.zip', powershell: 'cd D:\\; Expand-Archive -Path $HOME\\Downloads\\terminal-dojo.zip -DestinationPath . -Force' }],
+        klar: function (v) { return H.finns(v, 'mina-ovningar/projekt/terminal-dojo/index.html') && !H.finns(v, 'mina-ovningar/mina-ovningar') && !H.finns(v, 'terminal-dojo'); } },
+      { text: 'Gå in i repot och kolla att det är rätt repo (vart det pushar).', tips: ['cd mina-ovningar', 'git remote -v', 'cd mina-ovningar  och sedan  git remote -v'],
+        klar: function (v, k) { return H.cwdI(v, 'mina-ovningar') && H.kordeGit(k, 'remote'); } },
       { text: 'Lägg de nya filerna i staging och committa.', tips: ['git status först, så ser du vad som är nytt.', 'git add . och git commit -m "..."', 'git add . && git commit -m "Terminal-dojon klar"'],
-        klar: function (v) { var g = H.git(v, 'claude-ovningar'); return g && g.trad['projekt/25-terminal-dojo/index.html'] !== undefined; } },
+        klar: function (v) { var g = H.git(v, 'mina-ovningar'); return g && g.trad['projekt/terminal-dojo/index.html'] !== undefined; } },
       { text: 'Få upp din commit på GitHub.', tips: ['Prova git push. Vad säger git?', 'Den andra datorn har pushat. git pull --no-rebase först.', 'git pull --no-rebase && git push'],
-        klar: function (v) { var g = H.git(v, 'claude-ovningar'); return g && g.pushat && g.meddelanden.indexOf('Plan uppdaterad från andra datorn') >= 0 && g.trad['projekt/25-terminal-dojo/index.html'] !== undefined; } }
+        klar: function (v) { var g = H.git(v, 'mina-ovningar'); return g && g.pushat && g.meddelanden.indexOf('Plan uppdaterad från andra datorn') >= 0 && g.trad['projekt/terminal-dojo/index.html'] !== undefined; } }
     ],
     lardom: 'Hela vardagen: packa upp i mappen ovanför, cd in, git remote -v, git add, git commit, git pull, git push. Du kan det här nu!'
   });
@@ -628,14 +628,14 @@
   U.friTraning = function (skal) {
     var v = D.varld.ny(skal);
     var B = D.byggare(v);
-    klonat(B, PRIVAT, 'claude-ovningar', {
-      'README.md': '# Claude Övningar\nAll min övningskod.\n',
+    klonat(B, PRIVAT, 'mina-ovningar', {
+      'README.md': '# Mina övningar\nAll min övningskod.\n',
       'anteckningar/git.md': '# Git\ngit pull, git add, git commit, git push\n',
-      'projekt/01-filsorterare/sortera.py': 'import os\n# sorterar filer\n',
-      'projekt/01-filsorterare/README.md': '# Filsorterare\n'
+      'projekt/filsorterare/sortera.py': 'import os\n# sorterar filer\n',
+      'projekt/filsorterare/README.md': '# Filsorterare\n'
     });
-    klonat(B, PUBLIK, 'iskalldrake.github.io', { 'index.html': '<h1>Hannes</h1>\n', 'style.css': 'body { color: black; }\n' });
-    B.zip('~/Downloads/exempel.zip', { 'claude-ovningar/': '', 'claude-ovningar/projekt/': '', 'claude-ovningar/projekt/99-exempel/': '', 'claude-ovningar/projekt/99-exempel/README.md': '# Exempel\n' });
+    klonat(B, PUBLIK, 'alex.github.io', { 'index.html': '<h1>Alex</h1>\n', 'style.css': 'body { color: black; }\n' });
+    B.zip('~/Downloads/exempel.zip', { 'mina-ovningar/': '', 'mina-ovningar/projekt/': '', 'mina-ovningar/projekt/99-exempel/': '', 'mina-ovningar/projekt/99-exempel/README.md': '# Exempel\n' });
     B.cd('.');
     if (v.os !== 'windows') v.cwd = v.hem.slice();
     v.historik = [];

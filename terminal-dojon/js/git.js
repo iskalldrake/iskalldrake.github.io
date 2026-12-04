@@ -147,8 +147,8 @@
       trad: data.trad,
       foraldrar: data.foraldrar || [],
       medd: data.medd,
-      namn: data.namn || 'Hannes',
-      epost: data.epost || 'hannes@example.com',
+      namn: data.namn || 'Alex',
+      epost: data.epost || 'alex@example.com',
       tid: data.tid || v.klocka,
       nr: ++v.raknare          // löpnummer: en nyare commit har alltid högre nummer
     };
@@ -1516,7 +1516,7 @@
       c.tips('Konflikt! Båda sidor har ändrat samma rader, och git vet inte vilken som ska gälla. Öppna filen, välj det som ska stå kvar, ta bort raderna med <<<<<<< ======= >>>>>>>, kör git add på filen och sedan git commit.');
       return;
     }
-    var namn = installning(v, repo, 'user.name') || 'Hannes', epost = installning(v, repo, 'user.email') || 'hannes@example.com';
+    var namn = installning(v, repo, 'user.name') || 'Alex', epost = installning(v, repo, 'user.email') || 'alex@example.com';
     var ny = G.skapaCommit(v, { trad: kopia(repo.index), foraldrar: [hh, deras], medd: medd, namn: namn, epost: epost });
     if (repo.HEAD.gren) repo.grenar[repo.HEAD.gren] = ny; else repo.HEAD.hash = ny;
     c.ut("Merge made by the 'ort' strategy.");

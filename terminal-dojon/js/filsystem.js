@@ -10,8 +10,8 @@
    "Börja om" väldigt enkelt.
 
    En sökväg sparas som en lista med delar (kallas "seg"):
-     Linux:    /home/hannes/dojo   ->  ['home', 'hannes', 'dojo']
-     Windows:  D:\claude-ovningar  ->  ['D:', 'claude-ovningar']
+     Linux:    /home/alex/dojo   ->  ['home', 'alex', 'dojo']
+     Windows:  D:\mina-ovningar  ->  ['D:', 'mina-ovningar']
    ============================================================ */
 (function (rot) {
   'use strict';

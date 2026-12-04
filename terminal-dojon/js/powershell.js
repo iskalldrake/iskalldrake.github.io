@@ -624,9 +624,9 @@
   });
 
   def({
-    namn: 'Set-Location', alias: ['cd', 'sl', 'chdir'], param: [{ n: 'Path', pos: 0, exempel: 'D:\\claude-ovningar' }],
+    namn: 'Set-Location', alias: ['cd', 'sl', 'chdir'], param: [{ n: 'Path', pos: 0, exempel: 'D:\\mina-ovningar' }],
     hjalp: 'Byter mapp. cd .. går upp ett steg, cd ~ går hem, cd - går tillbaka.',
-    exempel: ['cd D:\\claude-ovningar', 'cd ..', 'cd ~\\Downloads', 'cd -'],
+    exempel: ['cd D:\\mina-ovningar', 'cd ..', 'cd ~\\Downloads', 'cd -'],
     kor: function (v, p, inn, c, cmd) {
       var mal = p.Path === undefined ? '~' : text(p.Path);
       var seg;
@@ -738,7 +738,7 @@
   def({
     namn: 'mkdir', alias: ['md'], param: [{ n: 'Path', pos: 0 }, { n: 'Name' }, { n: 'Force', sw: true }],
     hjalp: 'Skapar en mapp. (En förkortning för New-Item -ItemType Directory.) Mapparna på vägen skapas också.',
-    exempel: ['mkdir bilder', 'mkdir projekt\\25-dojo'],
+    exempel: ['mkdir bilder', 'mkdir projekt\\dojo'],
     kor: function (v, p, inn, c, cmd) { return nyttItem(v, p, c, { namn: 'New-Item' }, 'mapp'); }
   });
 
@@ -969,7 +969,7 @@
   def({
     namn: 'Test-Path', alias: [], param: [{ n: 'Path', pos: 0 }, { n: 'PathType', exempel: 'Leaf' }],
     hjalp: 'Svarar True om sökvägen finns, annars False. -PathType Leaf = fil, Container = mapp.',
-    exempel: ['Test-Path D:\\claude-ovningar', 'Test-Path README.md -PathType Leaf'],
+    exempel: ['Test-Path D:\\mina-ovningar', 'Test-Path README.md -PathType Leaf'],
     kor: function (v, p, inn, c, cmd) {
       var vagar = p.Path !== undefined ? lista(p.Path) : inn.map(function (o) { return o && o._t === 'item' ? o.full : text(o); });
       return vagar.map(function (vag) {
@@ -1432,7 +1432,7 @@
     if (bunden.fel) { c.fel(cmd.namn + ': ' + bunden.fel, bunden.tips); return []; }
     if (bunden.p.Path !== undefined && cmd.param.some(function (x) { return x.n === 'Path'; })) {
       var vagar = lista(bunden.p.Path);
-      if (vagar.some(function (x) { return /^\/(home|usr|etc|tmp|var)\b/.test(x); })) c.tips('Obs: det där ser ut som en Linux-sökväg. I Windows ser sökvägar ut som D:\\claude-ovningar.');
+      if (vagar.some(function (x) { return /^\/(home|usr|etc|tmp|var)\b/.test(x); })) c.tips('Obs: det där ser ut som en Linux-sökväg. I Windows ser sökvägar ut som D:\\mina-ovningar.');
     }
     try {
       return cmd.kor(v, bunden.p, inn || [], c, cmd) || [];
