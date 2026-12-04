@@ -1,0 +1,71 @@
+/* ============================================================
+   spelram.css – utseendet för den gemensamma toppremsan i spelen.
+   Samma färger som Driftcentralen (css/stil.css): nästan svart med cyan kant.
+   Remsan är tunn och lugn, så att varje spel under den får synas med sin egen stil.
+
+   Allt börjar med "spelram-" så att det inte krockar med spelens
+   egna klasser (flera spel har t.ex. redan klasser som heter "logga" och "topp").
+   ============================================================ */
+
+/* Remsans höjd. Spelens CSS använder var(--spelram-h, 0px).
+   Den sätts bara när remsan finns (klassen har-spelram läggs på av spelram.js). */
+html.har-spelram { --spelram-h: 42px; }
+
+.spelram {
+  /* sticky = remsan följer med när man scrollar, så knappen tillbaka syns alltid */
+  position: sticky; top: 0; z-index: 9000;
+  display: flex; align-items: center; gap: 14px;
+  height: var(--spelram-h); padding: 0 14px;
+  box-sizing: border-box;
+  background: #050b10;
+  border-bottom: 1px solid rgba(63, 230, 255, .22);
+  /* En tunn cyan glöd i underkanten, som på startsidan */
+  box-shadow: 0 1px 0 rgba(63, 230, 255, .06), 0 6px 18px rgba(0, 0, 0, .35);
+  font: 500 12px/1 "JetBrains Mono", ui-monospace, Consolas, "DejaVu Sans Mono", monospace;
+  color: #8fb3bd;
+  /* Spelens egna regler (t.ex. "* { font-family: ... }") ska inte ändra remsan */
+  letter-spacing: 0; text-transform: none;
+}
+.spelram * { box-sizing: border-box; font: inherit; }
+
+/* Knappen tillbaka: tydligast av allt i remsan */
+.spelram-tillbaka {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 28px; padding: 0 12px;
+  color: #3fe6ff; text-decoration: none;
+  font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 11px;
+  border: 1px solid rgba(63, 230, 255, .45); border-radius: 4px;
+  background: rgba(63, 230, 255, .06);
+  transition: background .15s, box-shadow .15s, color .15s;
+}
+.spelram-tillbaka:hover, .spelram-tillbaka:focus-visible {
+  background: #3fe6ff; color: #021015;
+  box-shadow: 0 0 18px rgba(63, 230, 255, .55);
+  outline: none;
+}
+/* Pilen glider lite åt vänster när man pekar på knappen */
+.spelram-pil { display: inline-block; transition: transform .15s; }
+.spelram-tillbaka:hover .spelram-pil { transform: translateX(-3px); }
+
+/* Ett kort lodrätt streck mellan knappen och spelets namn */
+.spelram-streck { width: 1px; height: 18px; background: rgba(63, 230, 255, .22); }
+
+/* Spelets namn */
+.spelram-namn {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  color: #e6fbff; font-weight: 700; letter-spacing: .04em;
+}
+
+/* Mobil: lite tätare */
+@media (max-width: 560px) {
+  .spelram { gap: 10px; padding: 0 10px; }
+  .spelram-tillbaka { padding: 0 10px; }
+}
+
+/* Den som valt "minska rörelse" i datorn får inga övergångar */
+@media (prefers-reduced-motion: reduce) {
+  .spelram-tillbaka, .spelram-pil { transition: none; }
+}
+
+/* Utskrift: remsan behövs inte på papper */
+@media print { .spelram { display: none; } }

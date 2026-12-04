@@ -113,7 +113,7 @@
 
   /* ----- Huvudlayout: klotet till vänster, panelen till höger ----- */
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px;
-            padding: 16px; height: calc(100vh - 62px); min-height: 520px; }
+            padding: 16px; height: calc(100vh - 62px - var(--spelram-h, 0px)); min-height: 520px; }
   .globruta { position: relative; border-radius: var(--rund); overflow: hidden;
               background: var(--globbg); box-shadow: var(--skugga); border: 1px solid var(--ytaKant); }
   #glob { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; user-select: none; }
@@ -243,14 +243,17 @@
               border-radius: 999px; border: 1px solid var(--ytaKant); background: var(--yta); }
   .tillbaka:hover { background: var(--knappHover); }
 </style>
+  <!-- Gemensam toppremsa med knapp tillbaka till Spelhallen (samma i alla spel) -->
+  <link rel="stylesheet" href="../css/spelram.css">
 </head>
 <body>
+  <!-- Toppremsan "← Spelhallen". Ligger först i body så att den syns direkt. Se js/spelram.js -->
+  <script src="../js/spelram.js" data-spel="Världskartan"></script>
   <!-- ================================================================
        DEL 2: INNEHÅLL (HTML)
        ================================================================ -->
   <header class="topp">
     <!-- Tillbaka till portföljen (startsidan på iskalldrake.github.io) -->
-    <a class="tillbaka" href="../index.html">← Portfölj</a>
     <div class="logga">🌍 Världskartan</div>
     <nav class="flikar">
       <button id="flikQuiz" class="aktiv">🎯 Quiz</button>

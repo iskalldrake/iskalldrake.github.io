@@ -181,7 +181,7 @@ textarea { width: 100%; resize: vertical; }
 /* ============================================================
    ARBETSPLATSEN
    ============================================================ */
-.arbetsplats { height: 100vh; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+.arbetsplats { height: calc(100vh - var(--spelram-h, 0px)); display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
 .toppen {
   display: flex; align-items: center; gap: 1em;
   padding: .55em 1em; background: var(--panel); border-bottom: 1px solid var(--kant);

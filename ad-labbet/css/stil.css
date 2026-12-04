@@ -82,7 +82,7 @@ h1, h2, h3 { line-height: 1.25; }
 /* ---------------- Toppen ---------------- */
 .topp {
   display: flex; align-items: center; gap: 18px; padding: 10px 20px; border-bottom: 1px solid var(--kant);
-  background: var(--panel); position: sticky; top: 0; z-index: 20; flex-wrap: wrap;
+  background: var(--panel); position: sticky; top: var(--spelram-h, 0px); z-index: 20; flex-wrap: wrap;
 }
 .logga { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: var(--text); text-decoration: none; letter-spacing: .2px; }
 .logga-ikon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #fff; }
@@ -132,7 +132,7 @@ a.uppdragskort:hover { transform: translateY(-2px); border-color: var(--accent);
 .labb { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 16px; padding: 16px; align-items: start; }
 .arende {
   background: var(--panel); border: 1px solid var(--kant); border-radius: 14px; padding: 16px 18px;
-  position: sticky; top: 70px; max-height: calc(100vh - 86px); overflow: auto;
+  position: sticky; top: calc(70px + var(--spelram-h, 0px)); max-height: calc(100vh - 86px - var(--spelram-h, 0px)); overflow: auto;
 }
 .arende-meta { display: flex; justify-content: space-between; font-size: 13px; }
 .arende-meta a { text-decoration: none; }
@@ -190,7 +190,7 @@ a.uppdragskort:hover { transform: translateY(-2px); border-color: var(--accent);
 .server-flik.vald { background: var(--w-bg); border-color: var(--w-kant); color: #000; font-weight: 600; }
 .flik-kort { display: none; }
 
-.win { background: var(--w-bg); color: var(--w-text); font: 13px/1.4 "Segoe UI", Tahoma, "Ubuntu", Arial, sans-serif; height: calc(100vh - 160px); min-height: 520px; display: flex; flex-direction: column; }
+.win { background: var(--w-bg); color: var(--w-text); font: 13px/1.4 "Segoe UI", Tahoma, "Ubuntu", Arial, sans-serif; height: calc(100vh - 160px - var(--spelram-h, 0px)); min-height: 520px; display: flex; flex-direction: column; }
 .win .svag, .win-dialog .svag { color: var(--w-svag); }
 .win-verktyg { display: flex; align-items: center; gap: 2px; padding: 4px 6px; border-bottom: 1px solid var(--w-kant); background: var(--w-yta); flex-wrap: wrap; }
 .win-vknapp { display: flex; align-items: center; gap: 5px; border: 1px solid transparent; background: transparent; padding: 4px 8px; border-radius: 3px; font: inherit; color: var(--w-text); cursor: pointer; }

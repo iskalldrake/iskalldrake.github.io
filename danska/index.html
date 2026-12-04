@@ -389,9 +389,13 @@
     .kors-lodratt, .kors-vagratt { transform:none; }
   }
 </style>
+  <!-- Gemensam toppremsa med knapp tillbaka till Spelhallen (samma i alla spel) -->
+  <link rel="stylesheet" href="../css/spelram.css">
 </head>
 
 <body>
+  <!-- Toppremsan "← Spelhallen". Ligger först i body så att den syns direkt. Se js/spelram.js -->
+  <script src="../js/spelram.js" data-spel="Danska ord"></script>
 <!-- INTRON. Den här rutan täcker sidan från första stund, så att du aldrig ser
      sidan "hoppa" medan typsnitten laddas. Koden längst ner fyller den med en
      liten animation och tar sedan bort den. Klicka eller tryck en tangent för att hoppa över. -->
@@ -2096,21 +2100,5 @@ korIntro();
 // Inloggad? Hämta det senaste från molnet när sidan öppnas
 if (SYNK_AUTO && MOLN_PA && konto()) setTimeout(() => synka(true), 1500);
 </script>
-  <!-- "← Portfölj": liten länk tillbaka till portföljen (lagt till när appen kom upp på iskalldrake.github.io).
-       Den visas inte när sidan ligger inuti en annan sida (iframe), t.ex. AD-labbet inne i Helpdesk-simulatorn. -->
-  <script>
-    (function () {
-      if (window.top !== window) return;
-      var a = document.createElement("a");
-      a.href = "../index.html#spelhallen";
-      a.textContent = "← Portfölj";
-      a.setAttribute("style", "position:fixed;left:10px;bottom:10px;z-index:99999;padding:5px 11px;border-radius:99px;" +
-        "font:600 12px/1.4 system-ui,sans-serif;text-decoration:none;color:#e6fbff;background:rgba(5,11,16,.78);" +
-        "border:1px solid rgba(63,230,255,.45);opacity:.75;transition:opacity .2s");
-      a.onmouseenter = function () { a.style.opacity = "1"; };
-      a.onmouseleave = function () { a.style.opacity = ".75"; };
-      document.body.appendChild(a);
-    })();
-  </script>
 </body>
 </html>
