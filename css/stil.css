@@ -166,6 +166,36 @@ h1 .punkt { color: var(--gron); animation: blink 1.1s steps(2) infinite; }
   flex: 1; min-width: 0; background: transparent; border: 0; outline: 0;
   color: var(--text); font: inherit; caret-color: var(--accent);
 }
+.terminal-rad input:disabled { opacity: .4; }       /* låst medan ping/htop körs */
+.terminal-ut .dov { color: var(--dov); }             /* grå hjälptext */
+.terminal-ut .htop { color: #bff6ff; }                /* htop ritar om sig själv */
+.terminal-ut .htop-rubrik { background: var(--gron); color: #03120b; }
+/* Tåget i "sl": får inte radbrytas, åker från höger till vänster */
+.terminal-ut pre.tag { margin: 0; white-space: pre; font: .7rem/1.25 var(--mono); color: var(--accent); }
+.terminal-kropp:has(pre.tag) { overflow-x: hidden; }
+
+/* Gröna pricken är en knapp: fullskärm */
+.terminal-topp span[role="button"] { cursor: pointer; }
+.terminal-topp span[role="button"]:hover, .terminal-topp span[role="button"]:focus-visible { box-shadow: 0 0 0 3px rgba(40,200,64,.35); outline: 0; }
+
+/* Snabbknappar under terminalen (sparar skrivande på mobilen) */
+.terminal-knappar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--kant); background: rgba(63,230,255,.03); }
+.terminal-knappar button {
+  font: .74rem var(--mono); color: var(--accent); background: transparent;
+  border: 1px solid var(--kant); border-radius: 999px; padding: 4px 10px; cursor: pointer;
+}
+.terminal-knappar button:hover, .terminal-knappar button:focus-visible { background: rgba(63,230,255,.12); border-color: var(--accent); outline: 0; }
+
+/* Fullskärm: terminalen läggs över hela sidan (klassen .max sätts av terminal.js) */
+.terminal.max {
+  position: fixed; inset: 3vh 3vw; z-index: 1000; max-width: none; width: auto;
+  display: flex; flex-direction: column;
+  background: #030c10;                                /* helt täckande, sidan syns inte igenom */
+  box-shadow: 0 0 0 100vmax rgba(2,8,11,.9), 0 0 60px rgba(63,230,255,.2);
+}
+.terminal.max .terminal-kropp { height: auto; flex: 1; }
+.terminal.max .terminal-ut, .terminal.max .terminal-rad { font-size: .95rem; }
+html.terminal-max { overflow: hidden; }               /* sidan bakom ska inte rulla */
 
 /* Siffrorna under starten */
 .siffror { grid-column: 1 / -1; list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -517,6 +547,9 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 @media (max-width: 600px) {
   .hall { grid-template-columns: 1fr; }
   .terminal-kropp { height: 280px; }
+  .terminal.max { inset: 0; border-radius: 0; }
+  .terminal-topp em { display: none; }             /* tipset får inte plats på mobilen */
+  .terminal-knappar button { padding: 6px 10px; }   /* lite större att träffa med tummen */
   .status-topp { margin-left: auto; }
   .gitlogg li { grid-template-columns: 1fr; gap: 0; }
   .arende-falt { grid-template-columns: 1fr; gap: 4px; }

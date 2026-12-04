@@ -1,0 +1,315 @@
+/* =============================================================
+   stil.css – utseendet för Tidslinjen (Flodresan)
+   -------------------------------------------------------------
+   1. Teman per ämne
+   2. Grund och övre listen
+   3. Laddningsskärm / ridå
+   4. Scenen: bakgrund, himmel, klocka
+   5. Världen: floden, stjärnor, skyltar, forsgrenen
+   6. Fokusbubblan
+   7. Detaljruta, quiz, inkorg, notis
+   8. Mobil och "minska rörelse"
+
+   PRESTANDA-REGLER (därför flyter det):
+   - Det som rör sig flyttas bara med transform och opacity.
+     Det klarar grafikkortet själv utan att sidan ritas om.
+   - Inga filter, backdrop-filter eller mix-blend-mode på saker
+     som ligger över något som rör sig.
+   - Oändliga animationer bara där de syns (aktiv stjärna, laddning).
+   ============================================================= */
+
+/* ---------- 1. Teman ---------- */
+:root { --topp-h: 64px; --radie: 16px; }
+
+body[data-amne="it"] {
+  --bg: #07110b; --bg2: #0d1f15; --yta: #10251a; --kant: rgba(76, 255, 138, 0.22);
+  --text: #d8f5e1; --dim: #86a893; --accent: #4cff8a; --accent2: #ffb347; --glod: rgba(76, 255, 138, 0.5);
+  --rubrik: "VT323", "Consolas", monospace; --rubrik-skala: 1.35; --brod: "IBM Plex Sans", system-ui, sans-serif;
+}
+body[data-amne="lol"] {
+  --bg: #050b16; --bg2: #0b1a2e; --yta: #0e2036; --kant: rgba(200, 170, 110, 0.35);
+  --text: #f0e6d2; --dim: #a09b8c; --accent: #c8aa6e; --accent2: #0ac8b9; --glod: rgba(200, 170, 110, 0.5);
+  --rubrik: "Cinzel", Georgia, serif; --rubrik-skala: 1; --brod: "IBM Plex Sans", system-ui, sans-serif;
+}
+body[data-amne="ai"] {
+  --bg: #08051a; --bg2: #150c33; --yta: #1c1240; --kant: rgba(182, 124, 255, 0.3);
+  --text: #ece6ff; --dim: #9d93c4; --accent: #b67cff; --accent2: #2de2e6; --glod: rgba(182, 124, 255, 0.55);
+  --rubrik: "Space Grotesk", system-ui, sans-serif; --rubrik-skala: 1; --brod: "IBM Plex Sans", system-ui, sans-serif;
+}
+body[data-amne="bok"] {
+  --bg: #efe5d0; --bg2: #e6d8bb; --yta: #f6eedd; --kant: rgba(60, 40, 20, 0.22);
+  --text: #2a1f14; --dim: #6e5c47; --accent: #9b2c1f; --accent2: #2f5466; --glod: rgba(155, 44, 31, 0.3);
+  --rubrik: "Lora", Georgia, serif; --rubrik-skala: 1; --brod: "Lora", Georgia, serif;
+}
+/* Min resa: varm kompassfärg, egen stil */
+body[data-amne="resa"] {
+  --bg: #0f0d0a; --bg2: #1d1812; --yta: #241e16; --kant: rgba(255, 196, 120, 0.25);
+  --text: #f6ecdd; --dim: #b5a58e; --accent: #ffb454; --accent2: #6fd3a5; --glod: rgba(255, 180, 84, 0.45);
+  --rubrik: "Space Grotesk", system-ui, sans-serif; --rubrik-skala: 1; --brod: "IBM Plex Sans", system-ui, sans-serif;
+}
+/* I Forsen byter accentfärgerna plats, så att man ser direkt vilken flod man är i */
+body[data-lage="fors"] { --flod: var(--accent2); --flod2: var(--accent); }
+body[data-lage="huvud"] { --flod: var(--accent); --flod2: var(--accent2); }
+
+/* ---------- 2. Grund och övre listen ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--text); font-family: var(--brod); line-height: 1.6;
+  overflow-x: hidden; transition: background 0.5s, color 0.5s;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.topp {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--topp-h); z-index: 50;
+  display: flex; align-items: center; gap: 10px; padding: 0 16px;
+  background: var(--bg); border-bottom: 1px solid var(--kant);     /* helt täckande = inget att räkna om */
+}
+.logga { font-family: var(--rubrik); font-size: calc(1.3rem * var(--rubrik-skala)); font-weight: 700; white-space: nowrap; }
+.logga span { color: var(--accent); }
+a.logga { color: inherit; text-decoration: none; }   /* på publika sidan är loggan en länk tillbaka */
+.amnen, .lagen { display: flex; gap: 6px; }
+.lagen { margin-left: auto; background: var(--yta); border: 1px solid var(--kant); border-radius: 999px; padding: 4px; }
+.amnen button, .lagen button {
+  border: 1px solid var(--kant); background: transparent; border-radius: 999px; padding: 6px 12px; font-size: 0.9rem; white-space: nowrap;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.lagen button { border-color: transparent; }
+.amnen button:hover, .lagen button:hover { border-color: var(--accent); }
+.amnen button.vald, .lagen button.vald { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.lagen button[data-lage="fors"].vald { background: var(--accent2); border-color: var(--accent2); }
+.lagen button:disabled { opacity: 0.35; cursor: not-allowed; }
+.ikonknapp { border: 1px solid var(--kant); background: var(--yta); border-radius: 999px; padding: 6px 12px; }
+.ikonknapp:hover { border-color: var(--accent); }
+.inkorg-knapp span { background: var(--accent2); color: #000; border-radius: 999px; padding: 0 7px; font-size: 0.8rem; font-weight: 700; }
+
+/* ---------- 3. Laddningsskärm / ridå ---------- */
+.laddning {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 10px;
+  background: var(--bg); transition: opacity 0.45s ease, visibility 0.45s;
+}
+.laddning.borta { opacity: 0; visibility: hidden; pointer-events: none; }
+.laddning-ikon { font-size: 4rem; animation: snurra 1.6s ease-in-out infinite; }
+@keyframes snurra { 50% { transform: rotate(180deg) scale(1.1); } 100% { transform: rotate(360deg); } }
+.laddning-titel { font-family: var(--rubrik); font-size: calc(2.6rem * var(--rubrik-skala)); font-weight: 700; color: var(--accent); }
+.laddning-text { color: var(--dim); min-height: 1.6em; }
+.laddning-bar { width: 220px; height: 4px; border-radius: 999px; background: var(--kant); overflow: hidden; }
+.laddning-bar div { width: 100%; height: 100%; background: var(--accent); transform-origin: left; animation: fyll 1.1s ease-in-out infinite; }
+@keyframes fyll { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: 0; } }
+
+/* ---------- 4. Scenen ---------- */
+.resa { position: relative; }       /* höjden sätts av JavaScript */
+/* overflow: clip (inte hidden) = webbläsaren kan inte råka scrolla scenen i sidled när en knapp får fokus */
+.scen { position: sticky; top: var(--topp-h); height: calc(100vh - var(--topp-h)); overflow: hidden; overflow: clip; }
+
+/* Bakgrundens färgskimmer byts för varje kapitel. Skimret ligger direkt
+   som bakgrund på scenen (inget extra lager = mindre att rita varje bildruta).
+   Bara under själva bytet tonas ett tillfälligt lager fram (.epok-ny). */
+.e0 { background: radial-gradient(circle at 15% 30%, color-mix(in srgb, var(--flod) 20%, transparent), transparent 55%), var(--bg); }
+.e1 { background: radial-gradient(circle at 80% 20%, color-mix(in srgb, var(--flod2) 20%, transparent), transparent 55%), radial-gradient(circle at 10% 90%, color-mix(in srgb, var(--flod) 12%, transparent), transparent 50%), var(--bg); }
+.e2 { background: radial-gradient(circle at 50% 110%, color-mix(in srgb, var(--flod) 26%, transparent), transparent 60%), radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--flod2) 16%, transparent), transparent 50%), var(--bg); }
+.e3 { background: radial-gradient(circle at 30% 100%, color-mix(in srgb, var(--flod2) 22%, transparent), transparent 55%), radial-gradient(circle at 85% 30%, color-mix(in srgb, var(--flod) 14%, transparent), transparent 50%), var(--bg); }
+.epok-ny { position: absolute; inset: 0; animation: tonaIn 1s ease forwards; pointer-events: none; }
+@keyframes tonaIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Stjärnhimmel som glider långsammare än floden (parallax) */
+.himmel {
+  position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% + 520px); will-change: transform; pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px, var(--text), transparent),
+    radial-gradient(1px 1px at 90px 120px, var(--dim), transparent),
+    radial-gradient(1.5px 1.5px at 160px 60px, var(--accent), transparent),
+    radial-gradient(1px 1px at 230px 170px, var(--text), transparent);
+  background-size: 260px 220px; opacity: 0.4;
+}
+body[data-amne="bok"] .himmel { opacity: 0.15; }
+
+/* Klockan: stort årtal och kapitel */
+.klocka { position: absolute; left: 5vw; top: 9%; z-index: 3; contain: layout style; max-width: 40vw; }
+.klocka-ar {
+  font-family: var(--rubrik); font-size: calc(clamp(4rem, 10vw, 9.5rem) * var(--rubrik-skala)); line-height: 0.9; font-weight: 700;
+  color: var(--flod); text-shadow: 0 0 40px var(--glod); font-variant-numeric: tabular-nums;
+}
+.klocka-datum { color: var(--flod2); font-weight: 600; letter-spacing: 0.05em; margin-top: 8px; min-height: 1.6em; }
+.klocka-epok { color: var(--dim); font-size: 1.05rem; }
+.klocka-epok b { color: var(--text); }
+.spar { display: flex; gap: 6px; margin-top: 18px; flex-wrap: wrap; max-width: 340px; }
+.spar button { width: 13px; height: 13px; padding: 0; border-radius: 50%; border: 1px solid var(--flod); background: transparent; transition: background 0.3s, transform 0.2s; }
+.spar button.liten-prick { width: 9px; height: 9px; margin: 2px; }
+.spar button.forbi { background: var(--flod); }
+.spar button.har { transform: scale(1.5); }
+.spar button:hover { transform: scale(1.6); }
+
+/* ---------- 5. Världen ---------- */
+/* Allt i världen ligger stilla i "världskoordinater". Kameran flyttar
+   bara hela .varld med transform, en gång per bildruta. */
+.varld { position: absolute; top: 0; left: 0; height: 100%; will-change: transform; }
+.varld svg { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+.vatten { fill: none; stroke-linecap: round; }
+.skum { fill: none; stroke-linecap: round; stroke-dasharray: 2 26; }
+body[data-lage="fors"] .skum { stroke-dasharray: 1 11; }          /* forsen skummar tätare */
+
+.stjarna {
+  position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 0; padding: 0;
+  background: var(--flod); box-shadow: 0 0 0 4px color-mix(in srgb, var(--flod) 25%, transparent), 0 0 18px var(--flod);
+  transition: transform 0.45s cubic-bezier(.2,1.4,.4,1), background 0.3s;
+}
+.stjarna.liten { width: 12px; height: 12px; margin: -6px 0 0 -6px; }
+.stjarna:hover { transform: scale(1.4); }
+.stjarna.aktiv { transform: scale(2.1); background: var(--text); }
+/* Pulsringen finns bara på den aktiva stjärnan */
+.stjarna.aktiv::before {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--flod);
+  animation: puls 2.4s ease-out infinite; pointer-events: none;
+}
+@keyframes puls { from { transform: scale(0.8); opacity: 0.9; } to { transform: scale(2.2); opacity: 0; } }
+.stjarna .ar-etikett { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: var(--dim); white-space: nowrap; }
+.stjarna.aktiv .ar-etikett { font-size: 0.45rem; color: var(--flod); font-weight: 700; }   /* blir lagom stor när stjärnan skalas upp */
+
+.hopp {
+  position: absolute; width: 180px; margin-left: -90px; text-align: center; font-size: 0.8rem; color: var(--flod2);
+  background: var(--bg2); border: 1px dashed var(--kant); border-radius: 999px; padding: 2px 8px;
+}
+
+/* Grenen till forsen (i huvudfloden) och skylten tillbaka (i forsen) */
+.gren-skylt {
+  position: absolute; transform: translate(-50%, -50%); border: 1px solid var(--accent2); background: var(--bg2); color: var(--text);
+  border-radius: 14px; padding: 8px 14px; font-size: 0.85rem; text-align: left; white-space: nowrap;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent2) 35%, transparent); transition: transform 0.2s;
+}
+.gren-skylt:hover { transform: translate(-50%, -50%) scale(1.05); }
+.gren-skylt b { color: var(--accent2); display: block; }
+body[data-lage="fors"] .gren-skylt { border-color: var(--accent); box-shadow: 0 0 22px var(--glod); }
+body[data-lage="fors"] .gren-skylt b { color: var(--accent); }
+
+/* Pilknapparna på sidorna av scenen */
+.pil {
+  position: absolute; top: 50%; z-index: 5; width: 46px; height: 46px; margin-top: -23px; border-radius: 50%;
+  border: 1px solid var(--kant); background: var(--bg2); color: var(--flod); font-size: 1.9rem; line-height: 1;
+  display: grid; place-items: center; padding: 0 0 4px; transition: transform 0.2s, border-color 0.2s, opacity 0.2s;
+}
+.pil:hover:not(:disabled) { border-color: var(--flod); transform: scale(1.1); }
+.pil:disabled { opacity: 0.2; cursor: default; }
+#pil-bak { left: 14px; }
+#pil-fram { right: 14px; }
+
+.tips { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); color: var(--flod); z-index: 4; cursor: pointer; animation: guppa 1.6s ease-in-out infinite; }
+@keyframes guppa { 50% { transform: translate(-50%, 8px); } }
+
+/* ---------- 6. Fokusbubblan ---------- */
+.bubbla {
+  position: absolute; left: 62%; top: 7%; width: min(580px, 54vw); z-index: 4;
+  background: var(--bg2); border: 1px solid var(--kant); border-radius: 26px; padding: 24px 28px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.35), 0 0 46px var(--glod);
+  opacity: 0; transform: translate3d(-50%, 18px, 0) scale(0.96); will-change: transform, opacity;
+  transition: opacity 0.3s, transform 0.45s cubic-bezier(.2,1.3,.4,1);
+}
+.bubbla.syns { opacity: 1; transform: translate3d(-50%, 0, 0); }
+/* Lysande tråd ner till stjärnan */
+.bubbla::after { content: ""; position: absolute; top: 100%; left: 50%; width: 2px; height: var(--trad, 22vh); background: linear-gradient(var(--flod), transparent); }
+.bubbla-datum { color: var(--flod); font-weight: 600; letter-spacing: 0.04em; }
+.bubbla h3 { font-family: var(--rubrik); font-size: calc(clamp(1.5rem, 2.5vw, 2.2rem) * var(--rubrik-skala)); line-height: 1.15; margin: 4px 0 10px; }
+.bubbla p { margin: 0; }
+.bubbla-fot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; color: var(--dim); font-size: 0.9rem; }
+.liten-bricka { display: inline-block; font-size: 0.72rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; margin-left: 8px; vertical-align: middle;
+  border: 1px solid var(--accent2); color: var(--accent2); font-family: var(--brod); }
+.testa-bricka { display: inline-block; font-size: 0.72rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; margin-left: 8px; vertical-align: middle;
+  background: color-mix(in srgb, var(--accent2) 22%, transparent); color: var(--text); font-family: var(--brod); }
+.nyhet-bricka { display: inline-block; background: var(--accent2); color: #000; font-size: 0.72rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; margin-left: 8px; vertical-align: middle; font-family: var(--brod); }
+
+/* ---------- 7. Detaljruta, quiz, inkorg, notis ---------- */
+.knapp, .detalj-nav button { border: 1px solid var(--kant); background: var(--yta); border-radius: 999px; padding: 8px 16px; transition: border-color 0.2s; }
+.knapp:hover, .detalj-nav button:hover { border-color: var(--accent); }
+.morker { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,0.6); animation: tona 0.2s ease-out; }
+.morker[hidden] { display: none; }
+@keyframes tona { from { opacity: 0; } }
+.detalj-kort, .quiz-kort {
+  position: relative; width: min(640px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+  background: var(--bg2); border: 1px solid var(--kant); border-radius: 22px; padding: 28px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 60px var(--glod); animation: hoppa 0.35s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes hoppa { from { transform: translateY(20px) scale(0.96); opacity: 0; } }
+.stang { position: absolute; top: 12px; right: 12px; border: 0; background: transparent; font-size: 1.2rem; opacity: 0.7; }
+.stang:hover { opacity: 1; }
+.detalj-ikon { font-size: 3.2rem; line-height: 1; }
+.detalj-datum { color: var(--accent); font-weight: 600; margin-top: 10px; }
+.detalj-kort h2, .quiz-kort h2 { font-family: var(--rubrik); font-size: calc(1.9rem * var(--rubrik-skala)); line-height: 1.15; margin: 4px 0 12px; }
+.ruta { border-radius: 12px; padding: 12px 14px; margin-top: 14px; border: 1px solid var(--kant); background: var(--yta); }
+.ruta h4 { margin: 0 0 4px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+.ruta p { margin: 0; }
+.aplus { background: color-mix(in srgb, var(--accent2) 12%, var(--bg2)); border-color: color-mix(in srgb, var(--accent2) 45%, transparent); }
+.aplus h4 { color: var(--accent2); }
+.testa { background: color-mix(in srgb, var(--accent) 12%, var(--bg2)); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.detalj-lankar { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; }
+.detalj-lankar:not(:has(:not([hidden]))) { display: none; }
+.detalj-lankar a { color: inherit; text-decoration: none; }
+.knapp.tabort:hover { border-color: #ff5c5c; }
+.knapp.fylld { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+
+/* Formuläret i Min resa */
+.formular { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.formular label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--dim); }
+.formular .hel { grid-column: 1 / -1; }
+.formular input, .formular textarea, .formular select {
+  font: inherit; color: var(--text); background: var(--yta); border: 1px solid var(--kant); border-radius: 10px; padding: 8px 10px;
+}
+.formular input:focus, .formular textarea:focus, .formular select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.formular-knappar { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+.detalj-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; color: var(--dim); }
+.liten { font-size: 0.85rem; color: var(--dim); margin: 4px 0; }
+
+.quiz-val { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.quiz-val button { border: 1px solid var(--kant); background: var(--yta); border-radius: 14px; padding: 18px 12px; display: grid; gap: 6px; justify-items: center; text-align: center; transition: transform 0.2s, border-color 0.2s; }
+.quiz-val button span { font-size: 2.2rem; }
+.quiz-val button:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--accent); }
+.quiz-val button.ratt { border-color: #3ddc84; background: rgba(61,220,132,0.15); }
+.quiz-val button.fel { border-color: #ff5c5c; background: rgba(255,92,92,0.12); }
+.quiz-val button small { color: var(--dim); }
+.quiz-svar { min-height: 1.6em; font-weight: 600; }
+
+.inkorg {
+  position: fixed; top: calc(var(--topp-h) + 8px); right: 16px; z-index: 60; width: min(420px, calc(100% - 32px));
+  background: var(--bg2); border: 1px solid var(--kant); border-radius: var(--radie); padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+}
+.inkorg h3 { margin: 0; font-family: var(--rubrik); font-size: calc(1.2rem * var(--rubrik-skala)); }
+.inkorg ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.inkorg li { background: var(--yta); border: 1px solid var(--kant); border-radius: 10px; padding: 8px 10px; }
+.inkorg li small { display: block; color: var(--dim); }
+.inkorg .val { display: flex; gap: 6px; margin-top: 6px; }
+.inkorg .val button { border: 1px solid var(--kant); background: transparent; border-radius: 8px; padding: 2px 8px; font-size: 0.85rem; }
+.inkorg .val button:hover { border-color: var(--accent); }
+
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 30px); opacity: 0; z-index: 95;
+  background: var(--accent); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 600; transition: transform 0.3s, opacity 0.3s; pointer-events: none; }
+.toast.syns { opacity: 1; transform: translate(-50%, 0); }
+
+/* IT-temat: scanlinjer (stilla, ingen blandning = billigt) */
+body[data-amne="it"]::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 90;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0 1px, transparent 1px 3px);
+}
+
+/* ---------- 8. Mellanstora skärmar, mobil och minska rörelse ---------- */
+@media (max-width: 1280px) {
+  .logga span { display: none; }
+  .amnen button, .lagen button { padding: 6px 9px; font-size: 0.85rem; }
+}
+@media (max-width: 980px) {
+  .topp { flex-wrap: wrap; height: auto; padding: 8px 16px; row-gap: 6px; }
+  .amnen { order: 2; width: 100%; overflow-x: auto; }
+  .lagen { order: 3; margin-left: 0; }
+  .ikonknapp { order: 1; }
+  .ikonknapp#quiz-knapp { margin-left: auto; }
+  .klocka { top: 2%; left: 16px; max-width: none; }
+  .klocka-ar { font-size: calc(3rem * var(--rubrik-skala)); }
+  .spar { display: none; }
+  .bubbla { left: 16px; right: 16px; width: auto; top: 22%; transform: translate3d(0, 18px, 0); padding: 18px; }
+  .bubbla.syns { transform: none; }
+  .bubbla::after { display: none; }
+  .pil { top: auto; bottom: 10px; margin-top: 0; width: 40px; height: 40px; }
+  .formular { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

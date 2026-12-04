@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tidslinjen</title>
+  <meta name="description" content="Historien om AI, datorer, League of Legends och dystopier som en flod man reser längs.">
+
+  <!-- Typsnitt från Google Fonts (gratis). Utan internet används reservtypsnitt. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=Lora:ital,wght@0,500;0,700;1,500&family=Space+Grotesk:wght@400;600;700&family=VT323&display=swap">
+
+  <link rel="stylesheet" href="stil.css">
+</head>
+
+<!-- data-amne styr färgtemat (ai, it, lol, bok, resa), data-lage om vi är i huvudfloden eller forsen -->
+<body data-amne="ai" data-lage="huvud">
+<!-- Publika versionen: ingen nyhetsinkorg och ingen Min resa -->
+<script>window.TIDSLINJE_PUBLIK = true;</script>
+
+  <!-- ===== Laddningsskärmen (visas först, och som "ridå" när man byter ämne) ===== -->
+  <div class="laddning" id="laddning">
+    <div class="laddning-ikon" id="l-ikon">⏳</div>
+    <div class="laddning-titel" id="l-titel">Tidslinjen</div>
+    <div class="laddning-text" id="l-text">Fyller floden …</div>
+    <div class="laddning-bar"><div></div></div>
+  </div>
+
+  <!-- ===== Övre listen ===== -->
+  <header class="topp">
+    <a class="logga" href="../index.html#tidslinjen" title="Tillbaka till portföljen">← ⏳ <span>Tidslinjen</span></a>
+    <nav class="amnen" id="amnen" aria-label="Välj ämne"></nav>
+    <nav class="lagen" id="lagen" aria-label="Välj tidslinje">
+      <button data-lage="huvud" title="De stora händelserna genom hela historien">🌊 Huvudfloden</button>
+      <button data-lage="fors" title="Kort och intensivt: även de mindre händelserna">⚡ Forsen</button>
+    </nav>
+    <button class="ikonknapp" id="quiz-knapp" title="Quiz: vilket hände först?">🎯</button>
+  </header>
+
+  <!-- ===== Själva resan ===== -->
+  <!-- .resa är hög (en skärmhöjd per händelse) så att man kan scrolla.
+       .scen sitter fast på skärmen medan man scrollar, och kameran
+       flyttar .varld åt vänster. -->
+  <main class="resa" id="resa">
+    <div class="scen e0" id="scen">
+      <div class="himmel" id="himmel"></div>
+
+      <div class="klocka">
+        <div class="klocka-ar" id="k-ar">0</div>
+        <div class="klocka-datum" id="k-datum"></div>
+        <div class="klocka-epok" id="k-epok"></div>
+        <nav class="spar" id="spar" aria-label="Hoppa till händelse"></nav>
+      </div>
+
+      <div class="varld" id="varld"></div>
+
+      <!-- Pilknappar: en händelse bakåt eller framåt -->
+      <button class="pil" id="pil-bak" title="Förra händelsen (←)" aria-label="Förra händelsen">‹</button>
+      <button class="pil" id="pil-fram" title="Nästa händelse (→)" aria-label="Nästa händelse">›</button>
+
+      <article class="bubbla" id="bubbla"></article>
+      <div class="tips" id="tips">Scrolla för att resa ↓</div>
+    </div>
+  </main>
+
+  <!-- Detaljrutan -->
+  <div class="morker" id="detalj" hidden>
+    <article class="detalj-kort" role="dialog" aria-modal="true">
+      <button class="stang" data-stang title="Stäng (Esc)">✕</button>
+      <div class="detalj-ikon" id="d-ikon"></div>
+      <div class="detalj-datum" id="d-datum"></div>
+      <h2 id="d-titel"></h2>
+      <p id="d-text"></p>
+      <div class="ruta varfor"><h4 id="d-varfor-rubrik">Varför spelar det roll?</h4><p id="d-varfor"></p></div>
+      <div class="ruta aplus" id="d-aplus-ruta"><h4>A+-fakta</h4><p id="d-aplus"></p></div>
+      <div class="ruta testa" id="d-testa-ruta"><h4>💡 Testa själv</h4><p id="d-testa"></p></div>
+      <p class="detalj-lankar">
+        <a id="d-lank" class="knapp" href="#" target="_blank" rel="noopener" hidden>Läs hela nyheten →</a>
+        <button id="d-tabort" class="knapp tabort" hidden>🗑 Ta bort</button>
+      </p>
+      <div class="detalj-nav">
+        <button id="d-forra">← Förra</button>
+        <span id="d-nummer"></span>
+        <button id="d-nasta">Nästa →</button>
+      </div>
+    </article>
+  </div>
+
+  <!-- Quizet -->
+  <div class="morker" id="quiz" hidden>
+    <article class="quiz-kort" role="dialog" aria-modal="true">
+      <button class="stang" data-stang title="Stäng (Esc)">✕</button>
+      <h2>Vilket hände först?</h2>
+      <p class="liten" id="q-status"></p>
+      <div class="quiz-val" id="q-val"></div>
+      <p class="quiz-svar" id="q-svar"></p>
+      <button class="knapp" id="q-nasta" hidden>Nästa fråga →</button>
+    </article>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
