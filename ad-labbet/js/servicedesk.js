@@ -1,7 +1,7 @@
 /* ============================================================
    servicedesk.js  –  AD-delen av ärendena i Helpdesk-simulatorn
    ============================================================
-   Helpdesk-simulatorn (projekt 21) har en "Servicedesk-dag" där
+   Helpdesk-simulatorn har en "Servicedesk-dag" där
    en del ärenden måste lösas i Active Directory. Då öppnar
    simulatorn det här labbet i en ruta (en iframe) på adressen
 

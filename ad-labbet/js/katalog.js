@@ -87,7 +87,7 @@
   }
 
   /* Bygger låtsasföretaget Öresundskontoret AB (samma företag som i
-     Helpdesk-simulatorn, projekt 21). Varje uppdrag börjar med en ny
+     Helpdesk-simulatorn). Varje uppdrag börjar med en ny
      kopia av den här världen och ändrar sedan lite i den. */
   AD.nyVarld = function () {
     var k = {

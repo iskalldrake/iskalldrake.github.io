@@ -1,0 +1,125 @@
+/* ============================================================
+   organisationstradet.css  –  AD-labbets utseende: ORGANISATIONSTRÄDET
+   ============================================================
+   Active Directory är ett träd: domänen överst, sedan OU:er,
+   grupper och konton. Här är hela sidan ritad som ett sådant träd.
+   Nivåerna hänger på en stam med noder, och varje ärende är en
+   gren med en liten mapp-flik, som OU-mapparna i ADUC.
+
+   Läses in EFTER stil.css och skriver bara över sidan runt
+   serverfönstret. Själva Windows-fönstret ser ut som förut.
+   ============================================================ */
+
+:root {
+  --bg: #f1f5ef;
+  --panel: #ffffff;
+  --panel2: #eaf1e7;
+  --kant: #d3dfcf;
+  --text: #17261c;
+  --svag: #5b6d60;
+  --accent: #2f7d4f;        /* skogsgrön */
+  --accent-text: #ffffff;
+  --bra: #23935a;
+  --varning: #c2452f;
+  --gul: #c98a12;
+  --skugga: 0 1px 2px rgba(20, 50, 30, .06), 0 10px 26px rgba(20, 50, 30, .09);
+  --sans: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "DM Mono", Consolas, monospace;
+  --stam: #9fbea8;          /* trädets linjer */
+  color-scheme: light;
+}
+
+body { background: var(--bg); }
+h1, h2, h3 { letter-spacing: -.02em; }
+
+.knapp { border-radius: 10px; background: #fff; }
+.knapp.primar { box-shadow: 0 2px 0 #1f5a37; }
+
+/* ---- Toppen ---- */
+.topp { background: rgba(255, 255, 255, .92); border-bottom-color: var(--kant); }
+.logga-ikon { background: var(--panel2); }
+.toppnav a.aktiv { background: var(--panel2); color: var(--accent); }
+.toppoang .poang { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ---- Startsidan ---- */
+.hero { position: relative; }
+.hero h1 { font-size: 46px; font-weight: 800; }
+.hero h1::first-letter { color: var(--accent); }
+/* Rangkortet som domänens rotnod: oresund.local överst */
+.rangkort { position: relative; border: 2px solid var(--accent); border-radius: 16px; padding-top: 34px; }
+.rangkort::before {
+  content: "oresund.local"; position: absolute; top: 0; left: 0; right: 0; padding: 6px 20px;
+  background: var(--accent); color: #fff; font: 500 12px var(--mono); border-radius: 13px 13px 0 0; letter-spacing: .04em;
+}
+.rangnamn { color: var(--accent); }
+.stapel { background: var(--panel2); }
+.stapel-fyll { background: var(--accent); }
+.sahar ol { counter-reset: steg; list-style: none; padding-left: 0; }
+.sahar li { counter-increment: steg; position: relative; padding-left: 32px; margin: 6px 0; }
+.sahar li::before { content: counter(steg); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 12px; }
+
+/* Stammen: en lodrät linje genom alla nivåer, med en nod per nivå */
+.niva { position: relative; padding-left: 64px; margin-top: 0; padding-top: 26px; }
+.niva::before { content: ""; position: absolute; left: 39px; top: 0; bottom: -26px; width: 3px; background: var(--stam); border-radius: 2px; }
+.niva:last-of-type::before { bottom: auto; height: 46px; }
+.niva-huvud { position: relative; }
+.niva-huvud::before {
+  content: ""; position: absolute; left: -34px; top: 4px; width: 22px; height: 22px; border-radius: 6px;
+  background: var(--accent); box-shadow: 0 0 0 4px var(--bg);
+}
+.niva.last .niva-huvud::before { background: var(--stam); }
+.niva-huvud h2 { font-size: 22px; font-weight: 800; }
+/* En gren från stammen in till korten */
+.kortrad { position: relative; gap: 14px; }
+.kortrad::before { content: ""; position: absolute; left: -25px; top: 28px; width: 20px; height: 3px; background: var(--stam); }
+
+/* Varje ärende: ett kort med en liten mapp-flik överst */
+.uppdragskort {
+  position: relative; border-radius: 4px 12px 12px 12px; border: 1px solid var(--kant); box-shadow: var(--skugga); margin-top: 10px; padding: 14px 16px;
+}
+.uppdragskort::before {
+  content: ""; position: absolute; top: -9px; left: -1px; width: 58px; height: 10px; border-radius: 6px 6px 0 0;
+  background: #fff; border: 1px solid var(--kant); border-bottom: 0;
+}
+a.uppdragskort:hover { transform: translateY(-3px); border-color: var(--accent); }
+a.uppdragskort:hover::before { border-color: var(--accent); }
+.uppdragskort.klar { border-color: color-mix(in srgb, var(--bra) 50%, var(--kant)); background: linear-gradient(180deg, #f3faf5, #fff 45%); }
+.verktygsmark { background: var(--panel2); color: var(--accent); font-family: var(--mono); font-weight: 500; letter-spacing: .02em; }
+.kort-titel { font-size: 16px; }
+.niva.last .uppdragskort { opacity: .5; }
+
+/* ---- Ett ärende ---- */
+.arende { border-radius: 16px; box-shadow: var(--skugga); border-color: var(--kant); }
+.arende-titel { font-weight: 800; }
+.biljett { background: var(--panel2); border-color: var(--kant); border-radius: 14px; }
+.avatar { background: var(--accent); }
+.mal { border-left-color: var(--accent); }
+.litenrubrik { font-family: var(--mono); font-weight: 500; letter-spacing: .04em; }
+.kravlista li { border-bottom: 1px dashed var(--kant); padding: 6px 0; }
+.kravlista .bocken { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--stam); font-size: 11px; color: transparent; }
+.kravlista li.ok .bocken { background: var(--bra); border-color: var(--bra); color: #fff; }
+.kravlista li.ok { color: var(--text); }
+
+/* Serverfönstrets ram (insidan är Windows som förut) */
+.server { border-radius: 14px; border-color: var(--kant); box-shadow: var(--skugga); }
+.server-titel { background: #1f4f33; color: #d7eadc; }
+.prick { background: #9fd8b3; }
+.prick:nth-child(2) { background: #7fc296; }
+.prick:nth-child(3) { background: #5fab79; }
+
+/* ---- Resultatet ---- */
+.resultatbak { background: rgba(20, 40, 28, .45); }
+.resultat { border: 2px solid var(--accent); border-radius: 18px; }
+.stor-poang { color: var(--accent); }
+.aplus { background: var(--panel2); }
+
+/* ---- Lathunden ---- */
+.lathund-kort { border-radius: 16px; box-shadow: var(--skugga); border-color: var(--kant); }
+.lathund-kort h2 { color: var(--accent); }
+
+@media (max-width: 760px) {
+  .niva { padding-left: 46px; }
+  .niva::before { left: 22px; }
+  .niva-huvud::before { left: -35px; }
+  .kortrad::before { left: -22px; width: 18px; }
+}

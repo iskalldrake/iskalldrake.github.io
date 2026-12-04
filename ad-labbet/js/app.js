@@ -38,6 +38,13 @@
 
   /* ---------------- Framsteg ---------------- */
 
+  /* Skickar ett meddelande till beloning.js ("ad:vy", "ad:klar" ...).
+     Belöningen och animationerna ligger i en egen fil, så att ärendena,
+     poängen och det som sparas aldrig påverkas av dem. */
+  function meddela(namn, detalj) {
+    rot.document.dispatchEvent(new CustomEvent(namn, { detail: detalj || {} }));
+  }
+
   function klara() { return AD.minne.las('klara', {}); }
   function summa() { var x = klara(); return Object.keys(x).reduce(function (s, id) { return s + (x[id].poang || 0); }, 0); }
   function antalKlara() { return Object.keys(klara()).length; }
@@ -98,6 +105,7 @@
   function visaStart() {
     A = null;
     AD.tom(appRuta);
+    meddela('ad:vy', { namn: 'start' });
     var x = klara(), p = summa(), r = rang(p), nasta = nastaRang(p);
     appRuta.appendChild(topp('start'));
     var hero = el('section', { class: 'hero' }, [
@@ -148,7 +156,6 @@
     });
 
     appRuta.appendChild(el('footer', { class: 'fot' }, [
-      el('a', { href: 'test.html', text: 'Självtest' }),
       el('button', { class: 'lank', onclick: function () { AD.minne.spara('allaUpplasta', !AD.minne.las('allaUpplasta', false)); visaStart(); } }, [AD.minne.las('allaUpplasta', false) ? 'Lås nivåerna igen' : 'Lås upp alla nivåer']),
       el('button', { class: 'lank', onclick: function () {
         if (rot.confirm('Nollställa alla poäng och klarade ärenden? Det går inte att ångra.')) { AD.minne.glom('klara'); visaStart(); }
@@ -173,6 +180,7 @@
   function visaUppdrag(u) {
     nyttA(AD.startaUppdrag(u), u);
     AD.tom(appRuta);
+    meddela('ad:vy', { namn: 'uppdrag' });
     appRuta.appendChild(topp(''));
     var layout = el('main', { class: 'labb' }, [ritaArende(u), ritaServer()]);
     appRuta.appendChild(layout);
@@ -269,6 +277,7 @@
     }
     var knapp = rot.document.getElementById('stang-arende');
     if (knapp) { knapp.classList.toggle('redo', r.klart && !A.klar); }
+    meddela('ad:krav', { klart: r.klart });
   }
 
   function kontrollera() {
@@ -320,6 +329,7 @@
     var ny = topp('');
     var gammal = appRuta.querySelector('.topp');
     if (gammal) { appRuta.replaceChild(ny, gammal); }
+    meddela('ad:klar', { poang: r.poang, full: !(r.misstag.length || A.S.ledtradar || A.S.felSvar), antal: antalKlara(), alla: AD.uppdrag.length });
   }
 
   /* ---------------- "Servern": fönstret med verktygen ---------------- */
@@ -402,9 +412,10 @@
 
     rot.document.body.classList.add('sd-kropp');
     AD.tom(appRuta);
+    meddela('ad:vy', { namn: 'servicedesk' });
     var fristaende = !(rot.parent && rot.parent !== rot);
     var layout = el('main', { class: 'sd-lage' }, [
-      fristaende ? el('p', { class: 'ruta varning sd-info', text: 'Den här sidan är DC01 för Helpdesk-simulatorn (projekt 21). Öppna helpdesken och starta ett AD-ärende där, så hänger allt ihop.' }) : null,
+      fristaende ? el('p', { class: 'ruta varning sd-info', text: 'Den här sidan är DC01 för Helpdesk-simulatorn. Öppna helpdesken och starta ett AD-ärende där, så hänger allt ihop.' }) : null,
       ritaServer()
     ]);
     appRuta.appendChild(layout);
@@ -428,6 +439,7 @@
     var k = sparad && sparad.objekt && sparad.filer && sparad.gpo ? sparad : AD.nyVarld();
     nyttA(k, null);
     AD.tom(appRuta);
+    meddela('ad:vy', { namn: 'fri' });
     appRuta.appendChild(topp('fri'));
     var vanster = el('aside', { class: 'arende' }, [
       el('h1', { class: 'arende-titel', text: 'Fri övning' }),
@@ -455,6 +467,7 @@
   function visaLathund() {
     A = null;
     AD.tom(appRuta);
+    meddela('ad:vy', { namn: 'lathund' });
     appRuta.appendChild(topp('lathund'));
     function tab(rubriker, rader) {
       return el('table', { class: 'lathund-tabell' }, [
