@@ -56,6 +56,33 @@
 .skap .led.aktiv { animation: led-blink 1s steps(2) infinite; }
 .skap .led.klar { fill: var(--gron); }
 .skap .led.pagar { fill: var(--gul); animation: led-blink 1.6s steps(2) infinite; }
+/* Statuslampan på taket: grön = klar, gul och blinkande = pågår */
+.fyr { pointer-events: none; }
+.fyr-fot { fill: #0a1419; stroke: rgba(63,230,255,.35); stroke-width: 1; }
+.fyr-sken { fill: var(--l); opacity: .22; filter: blur(3px); }
+.fyr-kupa { fill: var(--l); stroke: rgba(255,255,255,.5); stroke-width: .6; filter: drop-shadow(0 0 4px var(--l)); }
+.fyr.klar { --l: var(--gron); }
+.fyr.pagar { --l: var(--gul); }
+@keyframes fyr-puls { 50% { opacity: .25; } }
+.fyr.pagar .fyr-kupa, .fyr.pagar .fyr-sken { animation: fyr-puls 1.4s ease-in-out infinite; }
+.skap.slackt .fyr { opacity: .4; }
+
+/* Förklaringen under filtret */
+.hall-forklaring { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 8px; font: .74rem var(--mono); color: var(--dov); }
+.hall-forklaring span { display: inline-flex; align-items: center; gap: 8px; }
+.hall-forklaring i { display: inline-block; flex: none; }
+.fk-remsa { width: 22px; height: 5px; border-radius: 1px; background: linear-gradient(90deg, #3fe6ff 0 20%, #a98bff 20% 40%, #ff6ad5 40% 60%, #4d8dff 60% 80%, #ff7a59 80%); }
+.fk-lampa { width: 9px; height: 9px; border-radius: 50%; }
+.fk-lampa.klar { background: var(--gron); box-shadow: 0 0 8px var(--gron); }
+.fk-lampa.pagar { background: var(--gul); box-shadow: 0 0 8px var(--gul); animation: fyr-puls 1.4s ease-in-out infinite; }
+/* Status-filtren (Klara, Pågår) får lite luft till vänster så de syns som en egen grupp */
+.hall-filter .pv-status { border-style: dashed; }
+.hall-tips.pagar { background: var(--gul); box-shadow: 0 0 18px rgba(255,200,90,.5); }
+.hall-tips.pagar::after { border-top-color: var(--gul); }
+@media (prefers-reduced-motion: reduce) {
+  .fyr.pagar .fyr-kupa, .fyr.pagar .fyr-sken, .fk-lampa.pagar { animation: none; }
+}
+
 .skap-nr { fill: #e6fbff; font: 700 12px var(--mono); pointer-events: none; }
 .utvald .skap .front { fill: #11232b; }
 .skap:hover, .skap.vald, .skap:focus-visible { transform: translateY(-10px); }

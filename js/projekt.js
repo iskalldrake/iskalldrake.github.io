@@ -21,19 +21,21 @@
   var kort = Array.prototype.slice.call(sektion.querySelectorAll(".kort-rutnat .kort"));
   if (!kort.length) return;
 
-  // Färg och namn för varje område
+  // Färg och namn för varje område. Grönt och gult används INTE här: de betyder klar/pågår (lampan på taket)
   var OMRADEN = {
     it: { namn: "IT-support", farg: "#3fe6ff" },
-    python: { namn: "Python", farg: "#ffc85a" },
+    python: { namn: "Python", farg: "#a98bff" },
     webb: { namn: "Webb", farg: "#ff6ad5" },
-    data: { namn: "Kartor och data", farg: "#4dffa6" },
+    data: { namn: "Kartor och data", farg: "#4d8dff" },
     spel: { namn: "Spel och LoL", farg: "#ff7a59" }
   };
   var ORDNING = ["it", "python", "webb", "data", "spel"];   // vilket område som "vinner" om ett projekt har flera
   var FILTER = [
     { id: "alla", namn: "Alla" }, { id: "spela", namn: "Spelbara" }, { id: "it", namn: "IT-support" },
     { id: "python", namn: "Python" }, { id: "webb", namn: "Webb" }, { id: "data", namn: "Kartor och data" },
-    { id: "spel", namn: "Spel och LoL" }
+    { id: "spel", namn: "Spel och LoL" },
+    // Status: klara eller inte. Har egen färg (grön/gul) som lampan på taket
+    { id: "klar", namn: "Klara", farg: "#4dffa6", status: true }, { id: "pagar", namn: "Pågår", farg: "#ffc85a", status: true }
   ];
 
   function text(el, sel) { var e = el.querySelector(sel); return e ? e.textContent.trim() : ""; }
@@ -62,7 +64,11 @@
   var utvalda = projekt.filter(function (p) { return p.utvald; }).sort(function (a, b) { return a.utvald - b.utvald; });
   var resten = projekt.filter(function (p) { return !p.utvald; });
 
-  function matchar(p, f) { return f === "alla" || p.typer.indexOf(f) >= 0; }
+  function matchar(p, f) {
+    if (f === "klar") return p.klar;                       // bara klara projekt
+    if (f === "pagar") return !p.klar;                     // bara de som pågår / testas
+    return f === "alla" || p.typer.indexOf(f) >= 0;
+  }
 
   /* Små hjälpfunktioner för att skapa element */
   function skapa(tagg, klass, innehall) {
@@ -101,11 +107,11 @@
     rad.setAttribute("role", "group");
     rad.setAttribute("aria-label", "Filtrera projekt");
     FILTER.forEach(function (f, i) {
-      var b = skapa("button", i === 0 ? "vald" : "");
+      var b = skapa("button", (i === 0 ? "vald" : "") + (f.status ? " pv-status" : ""));
       b.type = "button";
       b.dataset.f = f.id;
       b.setAttribute("aria-pressed", String(i === 0));
-      b.style.setProperty("--f", OMRADEN[f.id] ? OMRADEN[f.id].farg : (f.id === "spela" ? "#ffffff" : "#8fb3bd"));
+      b.style.setProperty("--f", f.farg || (OMRADEN[f.id] ? OMRADEN[f.id].farg : (f.id === "spela" ? "#ffffff" : "#8fb3bd")));
       b.appendChild(skapa("span", "pv-uttag"));
       b.appendChild(skapa("span", "pv-fnamn", f.namn));
       b.addEventListener("click", function () {
@@ -215,6 +221,13 @@
       svgEl("polygon", { points: pkt([iso(x0 + 1, y0, 0), iso(x0 + 1, y0 + 1, 0), iso(x0 + 1, y0 + 1, h), iso(x0 + 1, y0, h)]), "class": "sidan" }, g);
       // Färgad list i toppen = projektets område
       svgEl("polygon", { points: pkt([iso(x0, y0 + 1, h), iso(x0 + 1, y0 + 1, h), iso(x0 + 1, y0 + 1, h - 0.12), iso(x0, y0 + 1, h - 0.12)]), "class": "list" }, g);
+      // Statuslampan på taket: grön = klar, gul som blinkar = pågår/testas.
+      // En cirkel på ett isometriskt golv blir en ellips (bredare än hög).
+      var mitt = iso(x0 + 0.5, y0 + 0.5, h);
+      var lampa = svgEl("g", { "class": "fyr " + (s.p.klar ? "klar" : "pagar") }, g);
+      svgEl("ellipse", { cx: mitt[0].toFixed(1), cy: mitt[1].toFixed(1), rx: 9, ry: 5.2, "class": "fyr-fot" }, lampa);
+      svgEl("ellipse", { cx: mitt[0].toFixed(1), cy: (mitt[1] - 1).toFixed(1), rx: 13, ry: 7.5, "class": "fyr-sken" }, lampa);
+      svgEl("path", { d: "M" + (mitt[0] - 6).toFixed(1) + "," + mitt[1].toFixed(1) + " a6,6 0 0 1 12,0 z", "class": "fyr-kupa" }, lampa);
       // Servrar i skåpet: streck över framsidan, och lampor
       var antal = s.utvald ? 6 : 4;
       for (var n = 0; n < antal; n++) {
@@ -254,7 +267,8 @@
       fyllDetaljer(konsol, s.p);
       konsol.querySelector(".pd-prompt").textContent = "rad " + (s.utvald ? "1" : "2") + " · srv-" + s.p.nr;
       // Lappen med namnet hamnar ovanför skåpet
-      tips.textContent = s.p.titel;
+      tips.textContent = s.p.titel + (s.p.klar ? "  ● klar" : "  ● " + (s.p.status || "pågår").toLowerCase());
+      tips.classList.toggle("pagar", !s.p.klar);
       tips.style.left = ((s.topp[0] - minX) / (maxX - minX) * 100) + "%";
       tips.style.top = ((s.topp[1] - minY) / (maxY - minY) * 100) + "%";
       tips.hidden = false;
@@ -269,7 +283,14 @@
       omslag.classList.toggle("allt-tant", oppen);
     });
 
+    // Förklaring: vad färgerna betyder (svar på "finns det någon logik?")
+    var antalKlara = projekt.filter(function (p) { return p.klar; }).length;
+    var forkl = skapa("p", "hall-forklaring");
+    forkl.innerHTML = '<span><i class="fk-remsa"></i>Färgremsan = typ av projekt, samma färg som i filtret</span>' +
+      '<span><i class="fk-lampa klar"></i>Grön lampa på taket = klart (' + antalKlara + ')</span>' +
+      '<span><i class="fk-lampa pagar"></i>Gul blinkande = pågår eller testas (' + (projekt.length - antalKlara) + ')</span>';
     vy.appendChild(filterEl);
+    vy.appendChild(forkl);
     vy.appendChild(omslag);
     vy.appendChild(mer.el);
     valj(skap.filter(function (s) { return s.utvald && s.p.utvald === 1; })[0]);

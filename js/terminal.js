@@ -330,10 +330,14 @@
   });
 
   /* ---------- 4a2. Mer på sidan: filter, dagens A+-fråga, tidslinjen ---------- */
-  def("filter", "Filtrerar Alla projekt: filter it (alla, spela, it, python, webb, data, spel)", function (arg) {
-    var knappar = document.querySelectorAll(".filter button[data-filter]");
-    var namn = Array.prototype.map.call(knappar, function (b) { return b.dataset.filter; });
-    var b = Array.prototype.filter.call(knappar, function (x) { return x.dataset.filter === (arg[0] || "").toLowerCase(); })[0];
+  def("filter", "Filtrerar Alla projekt: filter it (alla, spela, it, python, webb, data, spel, klar, pagar)", function (arg) {
+    // Serverhallens filter om den finns (data-f), annars de vanliga korten (data-filter)
+    var knappar = document.querySelectorAll(".hall-filter button[data-f]");
+    if (!knappar.length) knappar = document.querySelectorAll(".filter button[data-filter]");
+    var id = function (b) { return b.dataset.f || b.dataset.filter; };
+    var namn = Array.prototype.map.call(knappar, id);
+    var vill = (arg[0] || "").toLowerCase().replace("pågår", "pagar").replace(/^klara$/, "klar");
+    var b = Array.prototype.filter.call(knappar, function (x) { return id(x) === vill; })[0];
     if (!b) throw new Fel("Vilket filter? " + namn.join(", "));
     b.click();                                       // samma som att klicka på knappen
     hoppa("projekt");
@@ -378,7 +382,7 @@
       ["goto <del>", "hoppa dit: " + Object.keys(sektioner).filter(function (k) { return k !== "natet" && k !== "kan"; }).join(", ")],
       ["spela <spel>", "öppna ett spel: " + TD.spel.map(function (x) { return x[0]; }).join(", ")],
       ["projekt", "lista alla projekt"],
-      ["filter <typ>", "filtrera projektkorten: alla, spela, it, python, webb, data, spel"],
+      ["filter <typ>", "filtrera projekten: alla, spela, it, python, webb, data, spel, klar, pagar"],
       ["fraga · svara A", "dagens A+-fråga · fraga nasta ger en ny"],
       ["git log", "sidans tidslinje"],
       ["Get-Status", "vad Hannes gör just nu"],
