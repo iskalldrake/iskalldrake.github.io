@@ -34,7 +34,7 @@
   var remsa = document.createElement("header");
   remsa.className = "spelram";
   remsa.setAttribute("aria-label", "Tillbaka till Spelhallen");
-  // Remsan har bara två saker (Hannes val): knappen tillbaka och spelets namn.
+  // Remsan har bara två saker: knappen tillbaka och spelets namn.
   // Spelen ska kännas som sina egna, så här finns ingen logga från startsidan.
   remsa.innerHTML =
     '<a class="spelram-tillbaka" href="../index.html#spelhallen">' +

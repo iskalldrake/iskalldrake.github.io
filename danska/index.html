@@ -256,7 +256,7 @@
   /* Menyn: gömd från början, flyter ovanpå sidan under toppraden */
   .meny { display:none; position:absolute; top:calc(100% + 8px); left:0; right:0; z-index:20;
           text-align:left; padding:14px 16px 16px; border-radius:16px;
-          background:#2b231e; border:1px solid var(--kant);
+          background:var(--meny-bg, #2b231e); border:1px solid var(--kant);
           box-shadow:0 18px 40px rgba(0,0,0,.55); }
   .meny-rubrik { color:var(--dov-text); font-size:.72rem; letter-spacing:.09em; text-transform:uppercase;
                  margin:12px 0 6px; }
@@ -389,6 +389,10 @@
     .kors-lodratt, .kors-vagratt { transform:none; }
   }
 </style>
+  <!-- DESIGN: NYHAVN (vald 2026-12-04). Läses in efter stilen ovanför och skriver
+       över färger och former: ljus himmel, vita kort och färgglada hus vid kanalen. -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/nyhavn.css">
   <!-- Gemensam toppremsa med knapp tillbaka till Spelhallen (samma i alla spel) -->
   <link rel="stylesheet" href="../css/spelram.css">
 </head>
@@ -992,6 +996,17 @@ function visaSkillnad(du, ratt) {
 
 // Liten "studs" på kortet: klassen läggs till, och tas bort när animationen är klar.
 // (Hur studsen ser ut bestäms i <style>, under .studs-ratt och .studs-fel.)
+// ---------------------------------------------------------------------
+// MEDDELA: säger till js/beloning.js att något hänt, t.ex. att du svarade rätt.
+// Det är en "händelse" (CustomEvent) som skickas ut på sidan. beloning.js
+// lyssnar och gör animationerna. Den ändrar ALDRIG poäng eller sparad data.
+//   da:svar = du svarade (detalj: ratt, lage, serie, slut)
+//   da:niva = du klarade en nivå och nya ord låstes upp (detalj: niva)
+// ---------------------------------------------------------------------
+function meddela(namn, detalj) {
+  document.dispatchEvent(new CustomEvent(namn, { detail: detalj || {} }));
+}
+
 function studsa(element, ratt) {
   element.classList.add(ratt ? "studs-ratt" : "studs-fel");
   element.addEventListener("animationend", () => element.classList.remove("studs-ratt", "studs-fel"), { once: true });
@@ -1116,6 +1131,7 @@ function visaSkriv() {
     }
     falt.classList.add(ratt ? "ratt" : "fel");
     studsa(fraga, ratt);
+    meddela("da:svar", { ratt, lage, serie, slut, kort: fraga });
     // readOnly = fältet kan inte ändras men behåller markören, så nästa Enter fungerar.
     falt.readOnly = true;
     nasta.textContent = slut ? "Spela igen (Enter)" : "Nästa (Enter)";
@@ -1168,10 +1184,15 @@ function visaSkriv() {
   // i Firefox) och byter färg från gul till terrakotta på vägen.
   // setTimeout(funktion, millisekunder) kör funktionen EN gång när tiden gått.
   if (tid) {
+    // Färgerna hämtas från designens CSS-variabler (--accent och --fel-text),
+    // så att klockan alltid matchar utseendet.
+    const stil = getComputedStyle(document.documentElement);
+    const fargStart = stil.getPropertyValue("--accent").trim() || "#e2b25c";
+    const fargSlut = stil.getPropertyValue("--fel-text").trim() || "#d0745a";
     klockAnimation = stapel.animate(
-      [{ width: "100%", background: "#e2b25c" },
-       { width: "40%",  background: "#e2b25c", offset: 0.6 },
-       { width: "0%",   background: "#d0745a" }],
+      [{ width: "100%", background: fargStart },
+       { width: "40%",  background: fargStart, offset: 0.6 },
+       { width: "0%",   background: fargSlut }],
       { duration: sekunder * 1000, easing: "linear", fill: "forwards" });
     tidKlocka = setTimeout(() => { if (!klar) visaResultat(false, "", true); }, sekunder * 1000);
   }
@@ -1215,8 +1236,16 @@ function visaKort() {
       kort.style.transform = "";
     }, 140);   // 140 ms = samma tid som animationen i CSS
   };
-  const kan = knapp("Jag kunde det ✓", () => { registrera(aktuellt, true); nastaFraga(); });
-  const kanEj = knapp("Kunde inte ✗", () => { registrera(aktuellt, false); nastaFraga(); });
+  const kan = knapp("Jag kunde det ✓", () => {
+    registrera(aktuellt, true);
+    meddela("da:svar", { ratt: true, lage, serie: 0, slut: false });
+    nastaFraga();
+  });
+  const kanEj = knapp("Kunde inte ✗", () => {
+    registrera(aktuellt, false);
+    meddela("da:svar", { ratt: false, lage, serie: 0, slut: false });
+    nastaFraga();
+  });
   kan.classList.add("primar");
   const rad = document.createElement("div");
   rad.append(kan, kanEj);
@@ -1255,6 +1284,7 @@ function visaQuiz() {
       registrera(aktuellt, ratt);
       uppdateraStats();
       studsa(fraga, ratt);
+      meddela("da:svar", { ratt, lage, serie: 0, slut: false, kort: fraga });
       setTimeout(nastaFraga, ratt ? 700 : 1500);   // vänta lite så du hinner se färgen
     });
     b.classList.add("val");
@@ -2068,6 +2098,7 @@ function fira() {
   });
   document.body.append(ruta);
   ruta.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: "ease" });
+  meddela("da:niva", { niva: niva() - 1 });
 
   const knappen = ruta.querySelector("button");
   if (document.activeElement) document.activeElement.blur();   // så att Enter inte går till skrivfältet
@@ -2100,5 +2131,7 @@ korIntro();
 // Inloggad? Hämta det senaste från molnet när sidan öppnas
 if (SYNK_AUTO && MOLN_PA && konto()) setTimeout(() => synka(true), 1500);
 </script>
+<!-- Belöningen: rörelse när du svarar rätt och klarar nivåer (inget ljud) -->
+<script src="js/beloning.js"></script>
 </body>
 </html>

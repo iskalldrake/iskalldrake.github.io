@@ -101,7 +101,7 @@ const ORD = [
   {da:"at tale", sv:"tala", ocksa:["prata"]},
   {da:"at komme", sv:"komma"},
   {da:"at købe", sv:"köpa"},
-  {da:"at hedde", sv:"heta", tips:"Jeg hedder Hannes = Jag heter Hannes."},
+  {da:"at hedde", sv:"heta", tips:"Jeg hedder Alex = Jag heter Alex."},
   {da:"hvad", sv:"vad"},
   {da:"hvem", sv:"vem"},
   {da:"hvor", sv:"var", tips:"hvor = var (plats). Hvor bor du? = Var bor du?"},

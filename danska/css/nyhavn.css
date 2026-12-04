@@ -1,0 +1,91 @@
+/* ============================================================
+   DESIGN: NYHAVN (vald 2026-12-04)
+   En solig dag vid kanalen i Köpenhamn: ljus himmel, kritvita kort
+   och färgglada hus längs kajen längst ner. Danskt rött som accent.
+   Läses in EFTER stilen i index.html och skriver bara över den.
+   ============================================================ */
+:root {
+  color-scheme: light;               /* samma utseende oavsett ljust/mörkt tema i datorn */
+  --bakgrund: #e9f1f5;
+  --yta:      #ffffff;
+  --yta-hover:#f3f6f8;
+  --kant:     #cfd9e0;
+  --text:     #1f2a36;
+  --dov-text: #5e6d7a;
+  --accent:   #c8102e;               /* dansk flaggröd */
+  --pa-accent:#ffffff;
+  --ratt-bg:  #dcefe0;
+  --fel-bg:   #f8dcd8;
+  --ratt-text:#2f7d4a;
+  --fel-text: #b83a2e;
+  --radie:    10px;
+  --font:        "Nunito Sans", system-ui, "Segoe UI", sans-serif;
+  --rubrik-font: "DM Serif Display", Georgia, serif;
+  --kort-font:   "DM Serif Display", Georgia, serif;
+  --kort-bg:  #ffffff;
+  --stapel:   linear-gradient(90deg, #2f5f8a, #c8102e);
+  --meny-bg:  #ffffff;
+  scrollbar-color: #b9c7d1 var(--bakgrund);
+}
+::selection { background: rgba(200, 16, 46, .18); }
+
+/* Himlen: ljusblå upptill som tonar till varmt vitt mot husen */
+body {
+  background: linear-gradient(180deg, #cfe3ee 0%, #e9f1f5 45%, #f6f1e7 100%) fixed;
+  /* Sidan är en kolumn: innehållet överst, husen längst ner */
+  display: flex; flex-direction: column;
+  min-height: calc(100vh - var(--spelram-h, 0px));
+}
+main { flex: 1 0 auto; width: 100%; box-sizing: border-box; position: relative; z-index: 1; }
+
+h1, .topp h1 { font-weight: 400; letter-spacing: 0; }
+.topp h1 { font-size: 1.9rem; }
+.underrubrik { font-family: var(--rubrik-font); }
+
+/* Ordkortet: som ett vykort med en tunn röd-vit kant upptill */
+.card {
+  position: relative; font-weight: 400;
+  border: 1px solid #d6dfe5;
+  box-shadow: 0 1px 0 #fff inset, 0 14px 30px rgba(31, 42, 54, .12);
+  border-top: 6px solid #c8102e;     /* en röd kant upptill, som på ett dansk vykort */
+}
+.card.mening { font-style: italic; }
+
+button { border-color: #cfd9e0; }
+.primar { box-shadow: 0 6px 14px rgba(200, 16, 46, .25); }
+.lagen button.aktiv { color: var(--accent); }
+.meny { box-shadow: 0 18px 40px rgba(31, 42, 54, .18); }
+.meny .lagen button { background: #f4f7f9; }
+.bricka.pulsa { animation: pulsNyhavn .6s ease; }
+@keyframes pulsNyhavn { 30% { background: #fde3e7; border-color: var(--accent); } }
+.mal-siffra { font-weight: 400; }
+.meny-knapp { background: #fff; }
+input { background: #fff; }
+
+/* Röda vimpeln som hoppar upp på kortet vid rätt svar (se js/beloning.js) */
+.vimpel {
+  position: absolute; right: 16px; top: -18px; width: 34px; height: 22px; pointer-events: none;
+  background: linear-gradient(#c8102e, #c8102e) 0 0 / 2px 100% no-repeat;
+}
+.vimpel::after {
+  content: ""; position: absolute; left: 2px; top: 0; width: 28px; height: 12px;
+  background: #c8102e; clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* HUSEN vid kajen (ritas av js/beloning.js) */
+.nyhavn-scen { flex: none; height: 150px; overflow: hidden; pointer-events: none; margin-top: 10px; }
+.nyhavn-scen svg { display: block; width: 100%; height: 100%; }
+.nyhavn-scen .vindu { fill: #2a3540; opacity: .55; transition: fill .4s, opacity .4s; }
+.nyhavn-scen .vindu.tand { fill: #ffe39a; opacity: 1; }
+.nyhavn-scen .vatten { fill: #2f5f8a; }
+.nyhavn-scen .vag { fill: none; stroke: #8fb4d1; stroke-width: 2; opacity: .6;
+                    animation: vagor 6s linear infinite; }
+@keyframes vagor { to { transform: translateX(-80px); } }
+@media (max-width: 600px) { .nyhavn-scen { height: 110px; } }
+
+/* Intron och firandet i samma ljusa färger */
+#intro { background: radial-gradient(600px 420px at 50% 45%, #ffffff, #e2eef4 75%); }
+#fest  { background: radial-gradient(600px 460px at 50% 40%, #ffffff, #dce9f0 75%); }
+.fest-ord span { background: #fff; }
+
+@media (prefers-reduced-motion: reduce) { .nyhavn-scen .vag { animation: none; } }

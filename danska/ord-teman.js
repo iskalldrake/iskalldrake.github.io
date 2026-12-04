@@ -100,7 +100,7 @@ const TEMAN = [
     namn: "Meningar", ikon: "💬",
     ord: [
       {da:"Hvad hedder du?", sv:"Vad heter du?"},
-      {da:"Jeg hedder Hannes.", sv:"Jag heter Hannes."},
+      {da:"Jeg hedder Alex.", sv:"Jag heter Alex."},
       {da:"Hvor bor du?", sv:"Var bor du?"},
       {da:"Jeg bor i Sverige.", sv:"Jag bor i Sverige."},
       {da:"Jeg forstår ikke.", sv:"Jag förstår inte."},
