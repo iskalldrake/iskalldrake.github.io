@@ -8,7 +8,7 @@
      3. Tolken: delar upp raden i ord, pipes (|), && och > fil
      4. Alla kommandon, i grupper
      5. Ärendena (ticket)
-     6. Tangentbord, Tab, historik, fullskärm, snabbknappar
+     6. Tangentbord, Tab, historik, fullskärm
      7. Hälsningen som skrivs av sig själv
 
    Nytt kommando? Lägg till det i objektet K under rätt grupp.
@@ -329,24 +329,94 @@
     return { html: ['GitHub: <a href="https://github.com/iskalldrake">github.com/iskalldrake</a>', "Eller skriv: goto kontakt"] };
   });
 
-  /* ---------- 4b. Hjälp ---------- */
+  /* ---------- 4a2. Mer på sidan: filter, dagens A+-fråga, tidslinjen ---------- */
+  def("filter", "Filtrerar Alla projekt: filter it (alla, spela, it, python, webb, data, spel)", function (arg) {
+    var knappar = document.querySelectorAll(".filter button[data-filter]");
+    var namn = Array.prototype.map.call(knappar, function (b) { return b.dataset.filter; });
+    var b = Array.prototype.filter.call(knappar, function (x) { return x.dataset.filter === (arg[0] || "").toLowerCase(); })[0];
+    if (!b) throw new Fel("Vilket filter? " + namn.join(", "));
+    b.click();                                       // samma som att klicka på knappen
+    hoppa("projekt");
+    return text("Visar: " + b.textContent);
+  });
+  // Dagens A+-fråga: läser frågan och svaren direkt från rutan på sidan
+  def("fraga fråga quiz", "Dagens A+-fråga i terminalen. fraga nasta = ny fråga, svara B = svara", function (arg) {
+    var f = document.getElementById("df-fraga"), alt = document.querySelectorAll("#df-alt button");
+    if (!f) throw new Fel("Hittar ingen fråga på sidan.");
+    if (/^(nasta|nästa|ny|next)$/i.test(arg[0] || "")) document.getElementById("df-nasta").click();
+    alt = document.querySelectorAll("#df-alt button");
+    return { html: [farg("gul", "A+-fråga: ") + tvatta(f.textContent)].concat(Array.prototype.map.call(alt, function (b) { return "  " + tvatta(b.textContent); }), [farg("dov", "Svara med: svara A, svara B …")]) };
+  });
+  def("svara svar", "Svarar på A+-frågan: svara B", function (arg) {
+    var i = "abcd".indexOf((arg[0] || "").toLowerCase().charAt(0));
+    var alt = document.querySelectorAll("#df-alt button");
+    if (i < 0 || !alt[i]) throw new Fel("Svara med en bokstav: svara A, B, C eller D. Skriv fraga för att se frågan.");
+    if (alt[i].disabled) return text("Du har redan svarat. Skriv fraga nasta för en ny.");
+    alt[i].click();
+    var svar = document.getElementById("df-svar").textContent;
+    return { html: [(/^Rätt/.test(svar) ? farg("p", "✔ ") : farg("fel", "✘ ")) + tvatta(svar)] };
+  });
+  def("git", "Sidans tidslinje som git: git log, git status", function (arg) {
+    var vad = (arg[0] || "").toLowerCase();
+    if (vad === "log") {
+      var rader = [];
+      document.querySelectorAll(".gitlogg li").forEach(function (li) {
+        var t = li.querySelector("time"), hash = li.dataset.hash || (li.querySelector(".hash") || {}).textContent || "";
+        var txt = li.textContent.replace(t ? t.textContent : "", "").replace(hash, "").trim();
+        rader.push(farg("gul", "* " + (hash || "•").trim()) + " " + farg("cyan", t ? t.textContent : "") + "  " + tvatta(txt));
+      });
+      return { html: rader.concat([farg("dov", "Hela tidslinjen: goto logg")]) };
+    }
+    if (vad === "status") return text(["On branch main", "Your branch is up to date with 'origin/main'.", "", "nothing to commit, working tree clean (Hannes pushade nyss)"]);
+    throw new Fel("Prova: git log  eller  git status");
+  });
+
+  /* ---------- 4b. Hjälp: visar ALLT man kan göra ---------- */
+  // Varje grupp: [rubrik, [ [kommando, förklaring], ... ] ]. Kommandon som inte står här hamnar under "Övrigt".
   var GRUPPER = [
-    ["Börja här", "ticket · help · man <kommando> · Get-Status · projekt · spela · goto"],
-    ["Filer", "pwd · ls · cd · cat · tree · mkdir · touch · rm · cp · mv · echo · find · grep · head · tail · wc"],
-    ["Pipes (PowerShell)", "Where-Object · Select-Object · Sort-Object · Measure-Object · Format-List · Select-String"],
-    ["System", "whoami · hostname · systeminfo · uname · Get-Process · ps · top · htop · Stop-Process · kill · Get-Service · systemctl · Get-PSDrive · df · free · Get-EventLog · journalctl"],
-    ["Nätverk", "ipconfig · ip · ping · tracert · nslookup · dig · Test-NetConnection · nc · netstat · ss · arp · curl · Get-NetFirewallRule · ufw"],
-    ["Konton och skrivare", "Get-ADUser · Search-ADAccount · Unlock-ADAccount · net user · Get-Printer · Get-PrintJob"],
-    ["Byta skal", "bash (eller wsl) · pwsh (eller exit i bash)"],
-    ["Kul", "neofetch · matrix · htop · sl · cowsay · fortune · hack · kaffe · fullscreen"]
+    ["PÅ SIDAN", [
+      ["goto <del>", "hoppa dit: " + Object.keys(sektioner).filter(function (k) { return k !== "natet"; }).join(", ")],
+      ["spela <spel>", "öppna ett spel: " + TD.spel.map(function (x) { return x[0]; }).join(", ")],
+      ["projekt", "lista alla projekt"],
+      ["filter <typ>", "filtrera projektkorten: alla, spela, it, python, webb, data, spel"],
+      ["fraga · svara A", "dagens A+-fråga · fraga nasta ger en ny"],
+      ["git log", "sidans tidslinje"],
+      ["Get-Status", "vad Hannes gör just nu"],
+      ["kontakt", "hur du når Hannes"],
+      ["fullscreen", "stor terminal (eller gula pricken). Esc går tillbaka"],
+      ["matrix", "Matrix-regn över sidan (eller ↑ ↑ ↓ ↓ ← → ← → B A)"]
+    ]],
+    ["SUPPORTÄRENDEN", [
+      ["ticket", "nytt ärende · ticket list · ticket 3 · ticket hint · ticket avbryt · ticket reset"]
+    ]],
+    ["FILER", [["", "pwd · ls · cd · cat · tree · mkdir · touch · rm · cp · mv · echo · find · start"]]],
+    ["TEXT OCH PIPES", [["", "grep · Select-String · head · tail · wc · sort · uniq · Where-Object · Select-Object · Sort-Object · Measure-Object · Format-List · Format-Table · Out-String"]]],
+    ["SYSTEM", [["", "whoami · hostname · uname · systeminfo · uptime · date · Get-Process · ps · top · htop · Stop-Process · kill · Get-PSDrive · df · du · free · Get-EventLog · journalctl"]]],
+    ["TJÄNSTER", [["", "Get-Service · Start-Service · Stop-Service · Restart-Service · net · systemctl · service"]]],
+    ["NÄTVERK", [["", "ipconfig · ip · dhclient · nmcli · ping · tracert · nslookup · dig · resolvectl · Test-NetConnection · nc · netstat · ss · arp · curl · Get-NetIPConfiguration"]]],
+    ["BRANDVÄGG", [["", "Get-NetFirewallRule · Enable-NetFirewallRule · Disable-NetFirewallRule · ufw"]]],
+    ["KONTON", [["", "Get-ADUser · Search-ADAccount · Unlock-ADAccount · Enable-ADAccount · Get-LocalUser · net user"]]],
+    ["SKRIVARE", [["", "Get-Printer · Get-PrintJob · Remove-PrintJob · lpstat"]]],
+    ["ADMIN OCH SKAL", [["", "sudo · runas · apt · winget · bash · pwsh · exit · clear · history"]]],
+    ["HJÄLP", [["", "help · help <kommando> · man <kommando> · Get-Command"]]],
+    ["KUL", [["", "neofetch · htop · sl · cowsay <text> · fortune · hack · kaffe · hej · shutdown"]]]
   ];
-  def("help get-help hjalp hjälp ?", "Visar alla kommandon. help <kommando> förklarar ett.", function (arg) {
+  def("help get-help hjalp hjälp ?", "Visar allt du kan göra. help <kommando> förklarar ett.", function (arg) {
     if (arg[0]) return K.man(arg);
-    var html = [farg("cyan", "Det här är en låtsasdator. Allt försvinner när du laddar om.") + " Du kör " + farg("gul", skal === "ps" ? "PowerShell" : "bash") + "."];
-    GRUPPER.forEach(function (g) { html.push(farg("p", ("  " + g[0] + "                    ").slice(0, 22)) + tvatta(g[1])); });
-    html.push("");
-    html.push("Prova: " + farg("cyan", "ticket") + " (lös ett supportärende), " + farg("cyan", "Get-Process | Sort-Object CPU -Descending | Select-Object -First 3") + ", " + farg("cyan", "cat ~/Dokument/fusklapp.txt"));
-    html.push(farg("dov", "Tab fyller i, ↑ ↓ bläddrar i historiken, Ctrl+C avbryter, Ctrl+L rensar, Esc lämnar fullskärm."));
+    var html = [farg("cyan", "HJÄLP · allt du kan göra på sidan med kommandon"),
+      farg("dov", "Du kör " + (skal === "ps" ? "PowerShell. Skriv bash för att byta." : "bash. Skriv exit för PowerShell.") + " help <kommando> förklarar ett kommando. Allt i låtsasdatorn försvinner när du laddar om."), ""];
+    var namnda = {};
+    GRUPPER.forEach(function (g) {
+      html.push(farg("gul", g[0]));
+      g[1].forEach(function (r) {
+        (r[0] + " " + r[1]).replace(/<[^>]*>/g, "").split(/[\s·]+/).forEach(function (w) { if (K[w.toLowerCase()]) namnda[HJALP[w.toLowerCase()] ? w.toLowerCase() : w.toLowerCase()] = 1; });
+        html.push(r[0] ? "  " + farg("p", (r[0] + "                  ").slice(0, 18)) + tvatta(r[1]) : "  " + tvatta(r[1]));
+      });
+    });
+    // Kommandon som inte står i någon grupp visas här, så att listan alltid är komplett
+    var ovrigt = Object.keys(HJALP).filter(function (k) { return !HJALP[k].alla.some(function (a) { return namnda[a.toLowerCase()]; }); });
+    if (ovrigt.length) html.push(farg("gul", "ÖVRIGT"), "  " + tvatta(ovrigt.map(psNamn).join(" · ")));
+    html.push("", farg("dov", "Tab fyller i · ↑ ↓ historik · Ctrl+C avbryter · Ctrl+L rensar · Esc lämnar fullskärm"));
     return { html: html };
   });
   def("man", "Förklarar ett kommando: man ping", function (arg) {
@@ -1062,7 +1132,8 @@
   ];
   def("fortune", "Ett IT-citat.", function () { return text(CITAT[Math.floor(Math.random() * CITAT.length)]); });
   def("kaffe coffee brew", "Kokar kaffe.", function (arg, inn, info) { return forlopp("Brygger kaffe", info, "☕ Klart. Felsökning går 37 % bättre nu (källa: jag)."); });
-  def("sl", "Du skrev fel på ls. Här kommer ett tåg.", function () {
+  def("sl", "Du skrev fel på ls. Här kommer ett tåg. (I PowerShell med en mapp: sl Dokument = cd)", function (arg) {
+    if (arg && arg.length) return K.cd(arg);          // sl Dokument = Set-Location i PowerShell
     if (P.lugn) return text("🚂 (tåget står still för att du valt mindre rörelse)");
     var tag = ["      ====        ________                ___________", "  _D _|  |_______/        \\__I_I_____===__|_________|", "   |(_)---  |   H\\________/ |   |        =|___ ___|", "   /     |  |   H  |  |     |   |         ||_| |_||", "  |      |  |   H  |__--------------------| [___] |", "  | ________|___H__/__|_____/[][]~\\_______|       |", "  |/ |   |-----------I_____I [][] []  D   |=======|_", "__/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y___________|__", " |/-=|___|=    ||    ||    ||    |_____/~\\___/", "  \\_/      \\O=====O=====O=====O_/      \\_/"];
     var el = skriv(""), pre = document.createElement("pre");
@@ -1308,8 +1379,8 @@
   });
   falt.addEventListener("focus", function () { terminalAktiv = true; });
 
-  /* Fullskärm: gröna pricken, kommandot fullscreen eller knappen */
-  var gron = terminal.querySelector(".terminal-topp span:nth-child(3)");
+  /* Fullskärm: gula pricken uppe till vänster eller kommandot fullscreen */
+  var gron = terminal.querySelector(".terminal-topp span");   // första pricken (den gula)
   function fullskarm(pa) {
     terminal.classList.toggle("max", pa);
     document.documentElement.classList.toggle("terminal-max", pa);
@@ -1326,15 +1397,6 @@
     gron.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fullskarm(!terminal.classList.contains("max")); } });
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && terminal.classList.contains("max")) fullskarm(false); });
-
-  /* Snabbknappar under terminalen (bra på mobilen, där det är krångligt att skriva) */
-  var knappar = document.getElementById("terminal-knappar");
-  if (knappar) knappar.addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-k]");
-    if (!b || upptagen) return;
-    terminalAktiv = true;
-    kor(b.dataset.k);
-  });
 
   // Gör kommandona tillgängliga för andra filer (om man vill bygga vidare)
   P.terminal = { kor: function (r) { kor(r); }, kommandon: K, dator: function () { return D; } };
