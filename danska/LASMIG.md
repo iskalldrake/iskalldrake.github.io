@@ -9,7 +9,7 @@ Den här mappen är danska-appen som ligger på https://iskalldrake.github.io/da
 | Fil | Vad den gör |
 |---|---|
 | `index.html` | Appen. Avsnitt 8 i koden är kontot och molnet. |
-| `ord.js`, `ord-teman.js` | Orden och temana (samma som i den privata versionen). |
+| `ord.js`, `ord-2.js`, `ord-3.js`, `ord-teman.js` | Orden (3000, i delar om 1000 som laddas vid behov) och temana. Samma som i den privata versionen. |
 | `firebase-installning.js` | `apiKey` och `projectId` från Firebase. Tomma = inloggningen syns inte. |
 | `firestore-regler.txt` | Reglerna som klistras in i Firebase, så att var och en bara når sina egna framsteg. |
 

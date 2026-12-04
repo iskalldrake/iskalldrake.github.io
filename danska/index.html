@@ -11,7 +11,8 @@
   Datorn ignorerar dem, de är bara till för dig.
 
   Filer som hör ihop med den här:
-    ord.js        = de 1000 orden som låses upp 10 åt gången
+    ord.js        = de första 1000 orden som låses upp 10 åt gången
+    ord-2.js, ord-3.js = ord 1001–3000 (laddas först när du närmar dig dem)
     ord-teman.js  = teman (siffror, färger, meningar ...) som är öppna direkt
     firebase-installning.js = adressen till molnet (för det frivilliga kontot)
 
@@ -478,6 +479,60 @@
 </main>
 
 <script src="ord.js"></script>
+<script>
+// =====================================================================
+// ORDDELARNA (ord 1001 och framåt)
+// =====================================================================
+// Ord 1–1000 ligger i ord.js. Resten ligger i delar om 1000 ord:
+// ord-2.js, ord-3.js och så vidare. Vi laddar bara de delar du behöver
+// just nu (plus lite marginal), så sidan går snabbt att öppna.
+// Ny del? Lägg till en rad här, med filnamn och antal ord i filen.
+const ORD_DELAR = [
+  { fil: "ord-2.js", antal: 1000 },
+  { fil: "ord-3.js", antal: 1000 }
+];
+// Alla ord i appen, även de som inte är laddade än (visas i "av 3000").
+const ORD_TOTALT = (typeof ORD === "undefined" ? 0 : ORD.length) +
+                   ORD_DELAR.reduce((summa, d) => summa + d.antal, 0);
+// Så många ord i förväg laddar vi nästa del (så den hinner komma).
+const ORD_MARGINAL = 100;
+let ordDelarLaddade = 0;   // hur många av ORD_DELAR som är inlästa
+
+// 1) När sidan öppnas: läs hur många ord du låst upp (sparat i webbläsaren)
+//    och ladda direkt de delar som behövs. document.write lägger in
+//    <script>-raderna här, så de är klara innan resten av appen startar.
+(function () {
+  if (typeof ORD === "undefined") return;   // ord.js saknas, felet visas längre ner
+  let upplasta = 0;
+  try { upplasta = JSON.parse(localStorage.getItem("danska-framsteg")).upplasta || 0; } catch (e) {}
+  let laddas = ORD.length;
+  while (ordDelarLaddade < ORD_DELAR.length && upplasta + ORD_MARGINAL > laddas) {
+    document.write('<script src="' + ORD_DELAR[ordDelarLaddade].fil + '"><\/script>');
+    laddas += ORD_DELAR[ordDelarLaddade].antal;
+    ordDelarLaddade++;
+  }
+})();
+
+// 2) Medan du övar: när du närmar dig slutet på de laddade orden hämtar vi
+//    nästa del i bakgrunden. Anropas efter varje upplåsning och efter synk.
+let ordDelLaddas = false;
+function laddaFlerOrd() {
+  if (ordDelLaddas || ordDelarLaddade >= ORD_DELAR.length) return;
+  if (framsteg.upplasta + ORD_MARGINAL <= ORD.length) return;
+  ordDelLaddas = true;
+  const s = document.createElement("script");
+  s.src = ORD_DELAR[ordDelarLaddade].fil;
+  s.onload = () => {
+    ordDelarLaddade++;
+    ordDelLaddas = false;
+    byggTeman();        // siffran på "Mina ord"
+    uppdateraStats();   // målraden och stapeln
+    laddaFlerOrd();     // behövs en del till? (t.ex. efter synk från en annan enhet)
+  };
+  s.onerror = () => { ordDelLaddas = false; };   // ingen internet just nu, vi försöker igen senare
+  document.head.appendChild(s);
+}
+</script>
 <script src="ord-teman.js"></script>
 <script src="firebase-installning.js"></script>
 <script>
@@ -667,6 +722,7 @@ function klarat(ord) { return (framsteg.iRad[ord.da] || 0) >= KLARAT_GRANS; }
 
 // Kollas efter varje svar. Returnerar en text att visa, eller "" om inget hänt.
 function forsokLasaUpp() {
+  laddaFlerOrd();   // hämta nästa orddel i tid (se ORDDELARNA högst upp)
   const ovning = upplastaOrd();
   if (ovning.length === ORD.length) return "";
   if (!ovning.every(klarat)) return "";
@@ -839,8 +895,8 @@ function uppdateraStats() {
   }
   const ovning = upplastaOrd();
   const klarade = ovning.filter(klarat).length;
-  if (ovning.length === ORD.length) {
-    malRad(klarade, ORD.length, "klarade · alla ord upplåsta 🎉");
+  if (ovning.length === ORD_TOTALT) {
+    malRad(klarade, ORD_TOTALT, "klarade · alla ord upplåsta 🎉");
   } else {
     const kvar = ovning.length - klarade;
     malRad(klarade, ovning.length, "klarade · nivå " + niva() + " · " + kvar + " kvar till nya ord 🔓");
@@ -1302,7 +1358,7 @@ function visaOrdlista() {
   const sammanfattning = document.createElement("p");
   sammanfattning.className = "sammanfattning";
   sammanfattning.innerHTML =
-    "Upplåsta <b>" + ovning.length + "</b> av " + ORD.length +
+    "Upplåsta <b>" + ovning.length + "</b> av " + ORD_TOTALT +
     "  ·  Klarade <b>" + ovning.filter(klarat).length + "</b>" +
     "  ·  I sista lådan <b>" + ORD.filter(o => lada(o) >= MAX_LADA).length + "</b>";
 
