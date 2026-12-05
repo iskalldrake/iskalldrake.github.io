@@ -292,7 +292,7 @@ function ritaFraga() {
   const last = ovning && arBesvarad(id);   // går inte att ändra längre
 
   $("fraga-nummer").textContent = "Fråga " + (runda.index + 1) + " av " + runda.ids.length;
-  $("framsteg-stapel").style.width = (100 * runda.index / runda.ids.length) + "%";
+  $("framsteg-stapel").style.transform = "scaleX(" + (runda.index / runda.ids.length) + ")";
   $("fraga-id").textContent = f.id;
   $("fraga-typ").textContent = TYPNAMN[f.typ][0];
   // I provläget visas inte området, precis som på riktiga provet

@@ -141,9 +141,9 @@ input.mono { font-family: var(--mono); }
   font: inherit; color: var(--text); text-align: left; cursor: pointer;
   background: var(--panel); border: 1px solid var(--kant); border-left: 4px solid var(--kant);
   border-radius: 10px; padding: .85em 1em; display: flex; flex-direction: column; gap: .3em; min-height: 128px;
-  transition: transform .12s ease, border-color .12s ease;
+  transition: transform .12s cubic-bezier(0.23, 1, 0.32, 1), border-color .12s ease;
 }
-.uppdragskort:hover { transform: translateY(-2px); border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .uppdragskort:hover { transform: translateY(-2px); border-color: var(--accent); } }
 .uppdragskort.klar { border-left-color: var(--bra); }
 .uppdragskort .titel { font-weight: 650; font-size: 1.02rem; line-height: 1.25; }
 .uppdragskort .fran { font-size: .82rem; color: var(--svag); }
@@ -412,5 +412,5 @@ textarea.mono { font-family: var(--mono); }
 @keyframes konfetti { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(var(--v)); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .losta-stampel { animation: none; }
+  .losta-stampel, .regel li.nyklar .ruta, .kartruta.firar .lampa, .losta.landar { animation: none; }
 }

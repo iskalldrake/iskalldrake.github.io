@@ -34,7 +34,7 @@
      = startar snabbt och bromsar mjukt in. Allt som svarar på musen är under 300 ms. */
   --snabb: 160ms;
   --mellan: 240ms;
-  --ut: cubic-bezier(.2, .8, .2, 1);
+  --ut: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* ---------- 2. Grunden ---------- */
@@ -54,7 +54,7 @@ main, .fot { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
 /* Den som valt "minska rörelse" i datorn får inga animationer */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after { animation: none !important; transition-property: opacity, color, background-color, border-color !important; }
 }
 
 /* Knappar */
@@ -231,11 +231,13 @@ h1 .punkt { color: var(--gron); }                 /* stilla punkt: markören i l
   position: fixed; inset: 3vh 3vw; z-index: 1000; max-width: none; width: auto;
   display: flex; flex-direction: column;
   background: #030c10;                                /* helt täckande, sidan syns inte igenom */
-  box-shadow: 0 0 0 100vmax rgba(2,8,11,.9), 0 0 60px rgba(63,230,255,.2);
+  box-shadow: 0 0 60px rgba(63,230,255,.2);
 }
 .terminal.max .terminal-kropp { height: auto; flex: 1; }
 .terminal.max .terminal-ut, .terminal.max .terminal-rad { font-size: .95rem; }
-html.terminal-max { overflow: hidden; }               /* sidan bakom ska inte rulla */
+html.terminal-max { overflow: hidden; }
+.terminal-fond { position: fixed; inset: 0; z-index: 59; background: rgba(2,8,11,.9); opacity: 0; pointer-events: none; transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+html.terminal-max .terminal-fond { opacity: 1; z-index: 999; }               /* sidan bakom ska inte rulla */
 /* Medan terminalen krymper tillbaka ligger den ovanpå allt (även topraden) */
 .terminal.krymper { position: relative; z-index: 60; }
 
@@ -364,22 +366,22 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 @keyframes lasupp { 0%, 60% { background: var(--rod); } 65%, 100% { background: var(--gron); color: #00170b; } }
 
 /* Skärm: nätverk där ett paket åker fram och tillbaka */
-.s-nat { position: absolute; inset: 0; }
+.s-nat { position: absolute; inset: 0; container-type: inline-size; }   /* cqw = bredden på skärmen, så paketet kan flyttas med transform */
 .s-nat .n { position: absolute; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; display: grid; place-items: center; border: 1px solid var(--accent); border-radius: 6px; background: #061419; font-size: .7rem; color: var(--accent); z-index: 1; }
 .s-nat .n1 { left: 12%; } .s-nat .n2 { left: 37%; } .s-nat .n3 { left: 62%; } .s-nat .n4 { left: 87%; border-radius: 50%; }
 .s-nat .tr { position: absolute; top: 50%; height: 2px; background: rgba(63,230,255,.35); }
 .s-nat .t1 { left: 12%; width: 25%; } .s-nat .t2 { left: 37%; width: 25%; } .s-nat .t3 { left: 62%; width: 25%; }
 .s-nat .paket { position: absolute; top: 50%; left: 12%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); z-index: 2; animation: paketet 3.2s ease-in-out infinite; }
-@keyframes paketet { 0% { left: 12%; background: var(--accent); } 45% { left: 87%; background: var(--accent); } 50% { left: 87%; background: var(--gron); } 95% { left: 12%; background: var(--gron); } 100% { left: 12%; } }
+@keyframes paketet { 0% { transform: translateX(0); background: var(--accent); } 45% { transform: translateX(75cqw); background: var(--accent); } 50% { transform: translateX(75cqw); background: var(--gron); } 95% { transform: translateX(0); background: var(--gron); } 100% { transform: translateX(0); } }
 
 /* Skärm: terminal + bälte som byter färg */
 .s-dojo { padding: 14px 16px; }
-.s-dojo p { white-space: nowrap; overflow: hidden; width: 0; animation: skriv 6s steps(30) infinite; }
+.s-dojo p { white-space: nowrap; overflow: hidden; clip-path: inset(0 100% 0 0); animation: skriv 6s steps(30) infinite; }
 .s-dojo p:nth-child(2) { animation-delay: .8s; } .s-dojo p:nth-child(3) { animation-delay: 1.6s; }
 .s-dojo span { color: var(--gron); }
-.s-dojo .balte { width: auto; animation: none; margin-top: 10px; display: flex; align-items: center; gap: 8px; }
+.s-dojo .balte { clip-path: none; animation: none; margin-top: 10px; display: flex; align-items: center; gap: 8px; }
 .s-dojo .balte i { display: inline-block; width: 90px; height: 10px; border-radius: 2px; animation: balte 6s steps(1) infinite; }
-@keyframes skriv { 0% { width: 0; } 35%, 100% { width: 100%; } }
+@keyframes skriv { 0% { clip-path: inset(0 100% 0 0); } 35%, 100% { clip-path: inset(0 0 0 0); } }
 @keyframes balte { 0% { background: #eee; } 25% { background: #f5d33b; } 50% { background: #f08a24; } 75% { background: #2e9e4f; } }
 
 /* Skärm: provfråga där rätt svar tänds */
@@ -511,20 +513,20 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 
 /* Skannern: en ljuslinje sveper över kortet och "röntgen"-texten tonas fram */
 .rontgen {
-  max-height: 0; opacity: 0; overflow: hidden;
+  max-height: 0; opacity: 0; overflow: hidden; transform: translateY(4px);
   font: .78rem/1.45 var(--mono); color: var(--gron);
-  transition: max-height .28s var(--ut), opacity .28s var(--ut), margin .28s var(--ut);
+  transition: opacity .2s var(--ut), transform .2s var(--ut);
 }
 .kort:hover, .kort:focus-within { border-color: rgba(63,230,255,.6); box-shadow: 0 0 26px rgba(63,230,255,.14); }
-.kort:hover .rontgen, .kort:focus-within .rontgen { max-height: 5em; opacity: 1; margin-top: 10px; }
+.kort:hover .rontgen, .kort:focus-within .rontgen { max-height: 5em; opacity: 1; margin-top: 10px; transform: none; }
 .kort::after {
   content: ""; position: absolute; left: 0; right: 0; top: -30%; height: 30%; pointer-events: none;
   background: linear-gradient(transparent, rgba(63,230,255,.22), transparent);
   border-bottom: 1px solid rgba(63,230,255,.8);
   opacity: 0;
 }
-.kort:hover::after { animation: skanna .6s var(--ut); }
-@keyframes skanna { 0% { top: -30%; opacity: 1; } 100% { top: 110%; opacity: 0; } }
+@media (hover: hover) and (pointer: fine) { .kort:hover::after { animation: skanna .6s var(--ut); } }
+@keyframes skanna { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(480%); opacity: 0; } }
 
 /* ---------- 11. A+-kretsen och dagens fråga ---------- */
 .krets { position: relative; height: 200px; margin-bottom: 26px; }

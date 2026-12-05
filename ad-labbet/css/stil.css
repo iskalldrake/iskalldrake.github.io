@@ -116,9 +116,9 @@ h1, h2, h3 { line-height: 1.25; }
 .kortrad { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .uppdragskort {
   display: block; background: var(--panel); border: 1px solid var(--kant); border-radius: 12px; padding: 12px 14px;
-  color: var(--text); text-decoration: none; transition: transform .12s, border-color .12s;
+  color: var(--text); text-decoration: none; transition: transform .12s cubic-bezier(0.23, 1, 0.32, 1), border-color .12s;
 }
-a.uppdragskort:hover { transform: translateY(-2px); border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { a.uppdragskort:hover { transform: translateY(-2px); border-color: var(--accent); } }
 .uppdragskort.klar { border-color: color-mix(in srgb, var(--bra) 55%, var(--kant)); }
 .niva.last .uppdragskort { opacity: .45; }
 .kort-topp { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
@@ -405,5 +405,5 @@ a.uppdragskort:hover { transform: translateY(-2px); border-color: var(--accent);
 @keyframes konfetti { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(var(--v)); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .resultat, .full-stampel { animation: none; }
+  .resultat, .full-stampel, #stang-arende.redo, .kravlista li.nyok .bocken, .topp .poang.nypoang { animation: none; }
 }

@@ -45,7 +45,7 @@
 .allt-tant .spok-text { opacity: 0; }
 
 .fotavtryck { fill: rgba(63,230,255,.04); stroke: rgba(63,230,255,.35); stroke-dasharray: 3 3; }
-.skap { --f: var(--accent); cursor: pointer; outline: none; transition: transform .28s var(--ut), opacity .28s var(--ut), filter .28s var(--ut); }
+.skap { --f: var(--accent); cursor: pointer; outline: none; transition: transform .28s var(--ut), opacity .28s var(--ut); }
 .skap .topp { fill: #1d2d35; stroke: rgba(63,230,255,.5); stroke-width: 1; }
 .skap .front { fill: #0f1a20; stroke: rgba(63,230,255,.5); stroke-width: 1; }
 .skap .sidan { fill: #081015; stroke: rgba(63,230,255,.4); stroke-width: 1; }
@@ -85,7 +85,8 @@
 
 .skap-nr { fill: #e6fbff; font: 700 12px var(--mono); pointer-events: none; }
 .utvald .skap .front { fill: #11232b; }
-.skap:hover, .skap.vald, .skap:focus-visible { transform: translateY(-10px); }
+.skap.vald, .skap:focus-visible { transform: translateY(-10px); }
+@media (hover: hover) and (pointer: fine) { .skap:hover { transform: translateY(-10px); } }
 .skap.vald .topp { fill: color-mix(in srgb, var(--f) 45%, #1d2d35); stroke: var(--f); }
 .skap.vald .front, .skap.vald .sidan { stroke: var(--f); }
 .skap.vald { filter: drop-shadow(0 0 10px var(--f)); }
@@ -96,7 +97,8 @@
 .skap-plats.bak .skap { opacity: 0; transform: translateY(30px); pointer-events: none; }
 .allt-tant .skap-plats.bak .skap { opacity: 1; transform: none; pointer-events: auto; transition-delay: var(--d, 0s); }
 .allt-tant .skap-plats.bak .skap.slackt { opacity: .2; }
-.allt-tant .skap-plats.bak .skap:hover, .allt-tant .skap-plats.bak .skap.vald { transform: translateY(-10px); transition-delay: 0s; }
+.allt-tant .skap-plats.bak .skap.vald { transform: translateY(-10px); transition-delay: 0s; }
+@media (hover: hover) and (pointer: fine) { .allt-tant .skap-plats.bak .skap:hover { transform: translateY(-10px); transition-delay: 0s; } }
 .allt-tant .fotavtryck { stroke-opacity: 0; }
 
 .hall-tips { position: absolute; transform: translate(-50%, calc(-100% - 22px)); padding: 4px 10px; font: 700 .76rem var(--mono); white-space: nowrap; color: #071015; background: var(--accent); border-radius: 4px; box-shadow: 0 0 18px rgba(63,230,255,.5); pointer-events: none; }

@@ -35,6 +35,7 @@ const PUBLIK = !!window.TIDSLINJE_PUBLIK;    // true på den publika hemsidan
 // Inbäddad = sidan visas i en ruta (iframe) inne på portföljen.
 // Då tar hjulet bara över när man klickat i rutan, annars scrollar portföljen som vanligt.
 const PEKSKARM = window.matchMedia?.("(pointer: coarse)").matches;   // mobil/surfplatta
+const LUGN = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;   // har valt mindre rörelse
 const INBADDAD = window.self !== window.top || new URLSearchParams(location.search).has("inbaddad");
 
 // Ordningen på ämnesknapparna. AI först (standard).
@@ -241,7 +242,7 @@ function startaLoop() {
 function hoppaTill(i, mjukt = true) {
   i = Math.max(0, Math.min(lista.length - 1, i));
   mal = i;
-  if (mjukt) return startaLoop();
+  if (mjukt && !LUGN) return startaLoop();
   kamera = i;
   flyttaKamera();
   visaAktiv(i, true);
@@ -257,6 +258,7 @@ function stega(riktning) {
 let arVisat = 0, arAnimation;
 function raknaAr(malAr) {
   cancelAnimationFrame(arAnimation);
+  if (LUGN) { arVisat = malAr; $("#k-ar").textContent = malAr; return; }
   const start = arVisat, borjan = performance.now(), el = $("#k-ar");
   const tick = nu => {
     const t = Math.min(1, (nu - borjan) / 650);

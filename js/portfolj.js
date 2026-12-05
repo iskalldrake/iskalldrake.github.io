@@ -150,15 +150,22 @@
   /* ---------- 5. 3D-lutning på skärmarna ---------- */
   if (!lugn && window.matchMedia("(hover: hover)").matches) {
     document.querySelectorAll(".skarm-kort").forEach(function (kort) {
+      var lutX = 0, lutY = 0, lutVantar = false, lutId = 0;
       kort.addEventListener("pointermove", function (e) {
-        var r = kort.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width;       // 0 till 1
-        var y = (e.clientY - r.top) / r.height;
-        kort.style.transform = "rotateX(" + ((0.5 - y) * 8).toFixed(2) + "deg) rotateY(" + ((x - 0.5) * 10).toFixed(2) + "deg)";
-        kort.style.setProperty("--gx", (x * 100).toFixed(0) + "%");
-        kort.style.setProperty("--gy", (y * 100).toFixed(0) + "%");
+        lutX = e.clientX; lutY = e.clientY;
+        if (lutVantar) return;                        // max en uppdatering per bildruta
+        lutVantar = true;
+        lutId = requestAnimationFrame(function () {
+          lutVantar = false;
+          var r = kort.getBoundingClientRect();
+          var x = (lutX - r.left) / r.width;          // 0 till 1
+          var y = (lutY - r.top) / r.height;
+          kort.style.transform = "rotateX(" + ((0.5 - y) * 8).toFixed(2) + "deg) rotateY(" + ((x - 0.5) * 10).toFixed(2) + "deg)";
+          kort.style.setProperty("--gx", (x * 100).toFixed(0) + "%");
+          kort.style.setProperty("--gy", (y * 100).toFixed(0) + "%");
+        });
       });
-      kort.addEventListener("pointerleave", function () { kort.style.transform = ""; });
+      kort.addEventListener("pointerleave", function () { cancelAnimationFrame(lutId); lutVantar = false; kort.style.transform = ""; });
     });
   }
 
@@ -227,7 +234,7 @@
   var dfNr = Math.floor(Date.now() / 86400000) % fragor.length;
 
   // Liten hjälpare: tona in ett element underifrån (inget om man valt mindre rörelse)
-  var dfKurva = "cubic-bezier(.2,.8,.2,1)";
+  var dfKurva = "cubic-bezier(0.23, 1, 0.32, 1)";
   function tonaIn(el, ms, fordrojning, avstand) {
     if (lugn) return;
     el.animate(
@@ -255,7 +262,7 @@
         tonaIn(dfSvar, 200, 0, 4);
         if (i === q.r && !lugn) {
           b.animate([{ transform: "scale(1)" }, { transform: "scale(1.03)", offset: 0.4 }, { transform: "scale(1)" }],
-                    { duration: 320, easing: dfKurva });   // rätt svar: en liten pop
+                    { duration: 160, easing: dfKurva });   // rätt svar: en liten pop
         }
       });
       dfAlt.appendChild(b);
@@ -304,7 +311,7 @@
     function stopp() {
       if (!matrixPa) return;
       matrixPa = false;
-      var a = duk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
+      var a = duk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "forwards" });
       a.onfinish = function () { duk.hidden = true; a.cancel(); ctx.clearRect(0, 0, b, h); };
     }
     duk.onclick = stopp;

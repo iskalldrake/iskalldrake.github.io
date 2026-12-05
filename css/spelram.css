@@ -44,8 +44,8 @@ html.har-spelram { --spelram-h: 42px; }
   outline: none;
 }
 /* Pilen glider lite åt vänster när man pekar på knappen */
-.spelram-pil { display: inline-block; transition: transform .15s; }
-.spelram-tillbaka:hover .spelram-pil { transform: translateX(-3px); }
+.spelram-pil { display: inline-block; transition: transform .15s cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) and (pointer: fine) { .spelram-tillbaka:hover .spelram-pil { transform: translateX(-3px); } }
 
 /* Ett kort lodrätt streck mellan knappen och spelets namn */
 .spelram-streck { width: 1px; height: 18px; background: rgba(63, 230, 255, .22); }

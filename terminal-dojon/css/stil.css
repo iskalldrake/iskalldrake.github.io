@@ -107,9 +107,9 @@ kbd { border: 1px solid var(--linje); border-bottom-width: 2px; border-radius: 4
 /* ---------- Knappar ---------- */
 .knapp {
   background: var(--blak); color: var(--bg); border: 0; border-radius: 999px;
-  padding: 0.6em 1.3em; font-weight: 700; transition: transform .15s, background .15s;
+  padding: 0.6em 1.3em; font-weight: 700; transition: transform .15s cubic-bezier(0.23, 1, 0.32, 1), background .15s;
 }
-.knapp:hover { background: var(--rod); transform: translateY(-1px); }
+@media (hover: hover) and (pointer: fine) { .knapp:hover { background: var(--rod); transform: translateY(-1px); } }
 .knapp-stor { font-size: 1.08rem; padding: 0.75em 1.7em; }
 .knapp-liten { font-size: 0.88rem; padding: 0.45em 1em; }
 .knapp-ram { background: transparent; color: var(--blak); border: 1.5px solid var(--blak); border-radius: 999px; padding: 0.55em 1.2em; font-weight: 500; }
@@ -209,7 +209,7 @@ kbd { border: 1px solid var(--linje); border-bottom-width: 2px; border-radius: 4
 .spar h2 { font-size: 1.55rem; margin-bottom: 0.1rem; }
 .spar .under { margin: 0 0 0.9rem; color: var(--blak-mjuk); font-size: 0.9rem; }
 .spar .framsteg { height: 4px; background: var(--yta-2); border-radius: 4px; overflow: hidden; margin-bottom: 0.7rem; }
-.spar .framsteg i { display: block; height: 100%; background: var(--rod); border-radius: 4px; transition: width .6s; }
+.spar .framsteg i { display: block; height: 100%; background: var(--rod); border-radius: 4px; }
 .spar ul { list-style: none; margin: 0; padding: 0; }
 .spar li button {
   width: 100%; display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 0.7rem; text-align: left;
@@ -454,5 +454,5 @@ kbd { border: 1px solid var(--linje); border-bottom-width: 2px; border-radius: 4
   .terminal { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after { animation: none !important; transition-property: opacity, color, background-color, border-color !important; }
 }

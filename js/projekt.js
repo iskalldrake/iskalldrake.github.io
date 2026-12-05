@@ -216,7 +216,6 @@
       svgEl("polygon", { points: pkt([iso(x0, y0, 0), iso(x0 + 1, y0, 0), iso(x0 + 1, y0 + 1, 0), iso(x0, y0 + 1, 0)]), "class": "fotavtryck" }, yttre);
       var g = svgEl("g", { "class": "skap", tabindex: "0", role: "button", "aria-label": s.p.nr + " " + s.p.titel }, yttre);
       g.style.setProperty("--f", s.p.farg);
-      if (!lugn) g.style.transitionDelay = "0s";
       // Tre synliga sidor: toppen, framsidan (mot dig, vänster) och kortsidan (höger)
       svgEl("polygon", { points: pkt([iso(x0, y0, h), iso(x0 + 1, y0, h), iso(x0 + 1, y0 + 1, h), iso(x0, y0 + 1, h)]), "class": "topp" }, g);
       svgEl("polygon", { points: pkt([iso(x0, y0 + 1, 0), iso(x0 + 1, y0 + 1, 0), iso(x0 + 1, y0 + 1, h), iso(x0, y0 + 1, h)]), "class": "front" }, g);

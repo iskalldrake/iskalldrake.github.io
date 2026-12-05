@@ -169,7 +169,7 @@ textarea { width: 100%; resize: vertical; }
   display: flex; flex-direction: column; gap: .3em; min-height: 132px;
   transition: transform .12s ease, border-color .12s ease;
 }
-.arendekort:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--farg); }
+@media (hover: hover) and (pointer: fine) { .arendekort:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--farg); } }
 .arendekort:disabled { cursor: not-allowed; }
 .arendekort .kortrad { display: flex; justify-content: space-between; align-items: center; gap: .5em; }
 .arendekort .nr { font-family: var(--mono); font-size: .8rem; color: var(--svag); }

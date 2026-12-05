@@ -1390,6 +1390,11 @@
   /* Fullskärm: gula pricken uppe till vänster eller kommandot fullscreen */
   var gron = terminal.querySelector(".terminal-topp span");   // första pricken (den gula)
   var zoom = null;                                   // animationen som pågår, om någon
+  // Mörk bakgrundsruta bakom fullskärmen. Den tonas med opacity (billigt)
+  // i stället för en jättestor skugga som måste målas om varje bildruta.
+  var fond = document.createElement("div");
+  fond.className = "terminal-fond";
+  document.body.appendChild(fond);
   function fullskarm(pa) {
     var forut = terminal.classList.contains("max");
     if (zoom) zoom.cancel();
@@ -1410,15 +1415,15 @@
     var sx = fore.width / efter.width, sy = fore.height / efter.height;
     var fran = { transformOrigin: "0 0", transform: "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")" };
     var till = { transformOrigin: "0 0", transform: "none" };
-    if (pa) {
-      fran.boxShadow = "0 0 0 100vmax rgba(2,8,11,0), 0 0 60px rgba(63,230,255,0)";
-      till.boxShadow = "0 0 0 100vmax rgba(2,8,11,.9), 0 0 60px rgba(63,230,255,.2)";
-    } else {
-      terminal.classList.add("krymper");
-    }
-    var a = terminal.animate([fran, till], { duration: pa ? 300 : 220, easing: "cubic-bezier(.2,.8,.2,1)" });
+    if (!pa) terminal.classList.add("krymper");
+    var tid = pa ? 300 : 220, kurva = "cubic-bezier(0.23, 1, 0.32, 1)";
+    var a = terminal.animate([fran, till], { duration: tid, easing: kurva });
+    // Texten trycks ihop när rutans bredd och höjd skalas olika mycket.
+    // Vi tonar därför in innehållet först när rutan nästan har rätt form.
+    var tona = kropp.animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: tid, easing: "linear" });
     zoom = a;
     a.onfinish = a.oncancel = function () {
+      tona.cancel();
       if (zoom !== a) return;                        // en nyare animation har tagit över
       zoom = null;
       terminal.classList.remove("krymper");

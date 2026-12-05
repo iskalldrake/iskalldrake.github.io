@@ -104,7 +104,7 @@ h2 { text-transform: uppercase; letter-spacing: .12em; font-size: .95rem; color:
 .knapp.primar {
   background: linear-gradient(180deg, #f3c56b, var(--accent)); color: var(--accent-text); border: 0;
   box-shadow: 0 3px 0 #8a5d1a, inset 0 1px 0 rgba(255, 255, 255, .4);
-  transition: transform .1s, box-shadow .1s;
+  transition: transform .1s cubic-bezier(0.23, 1, 0.32, 1), box-shadow .1s;
 }
 .knapp.primar:hover:not(:disabled) { filter: brightness(1.06); }
 .knapp.primar:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #8a5d1a; }
@@ -127,7 +127,7 @@ kbd { background: var(--chip); border-color: #000; color: var(--text); }
   position: relative; background: var(--chip); color: #dfe7e2; border: 0; border-radius: 3px;
   padding: 13px 18px 13px 14px; margin: 0 8px; align-items: center;
   box-shadow: 0 3px 0 #000, inset 0 1px 0 rgba(255, 255, 255, .06);
-  transition: transform .12s, box-shadow .12s;
+  transition: transform .12s cubic-bezier(0.23, 1, 0.32, 1), box-shadow .12s;
 }
 /* Benen: små silverstreck till vänster och höger, ritade med upprepade gradienter */
 .alt::before, .alt::after {
@@ -136,7 +136,7 @@ kbd { background: var(--chip); border-color: #000; color: var(--text); }
 }
 .alt::before { left: -7px; }
 .alt::after { right: -7px; }
-.alt:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 0 #000, 0 0 0 1px var(--accent); }
+@media (hover: hover) and (pointer: fine) { .alt:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 0 #000, 0 0 0 1px var(--accent); } }
 .alt .bokstav {
   /* Lödyta i guld med en lysdiod-prick som tänds när du väljer */
   width: 30px; height: 30px; border-radius: 3px; border: 0; color: #1c1300; font-family: var(--mono);
@@ -238,7 +238,7 @@ kbd { background: var(--chip); border-color: #000; color: var(--text); }
   .rang { margin: 0 auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spar-punkt.nu, .stampel, .fraga-kort::after { animation: none !important; }
+  .spar-punkt.nu, .stampel, .fraga-kort::after, .hud.milstolpe, .fraga-kort.blixt-fel { animation: none !important; }
 }
 
 /* Knappen "Öva på området" under Svaga områden */

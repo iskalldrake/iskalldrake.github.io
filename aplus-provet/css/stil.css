@@ -147,7 +147,8 @@ code {
 .klocka { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); }
 .klocka.bradskande { color: var(--fel); }
 .stapel { height: 6px; background: var(--yta2); border-radius: 99px; overflow: hidden; }
-.stapel-fyllning { height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width 0.3s; }
+.stapel-fyllning { height: 100%; width: 0; background: var(--accent); border-radius: 99px; }
+#framsteg-stapel { width: 100%; transform-origin: left; transform: scaleX(0); transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }
 
 .provkarta { display: flex; flex-wrap: wrap; gap: 5px; margin: 14px 0 0; }
 .provkarta button {

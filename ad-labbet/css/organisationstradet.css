@@ -81,7 +81,7 @@ h1, h2, h3 { letter-spacing: -.02em; }
   content: ""; position: absolute; top: -9px; left: -1px; width: 58px; height: 10px; border-radius: 6px 6px 0 0;
   background: #fff; border: 1px solid var(--kant); border-bottom: 0;
 }
-a.uppdragskort:hover { transform: translateY(-3px); border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { a.uppdragskort:hover { transform: translateY(-3px); border-color: var(--accent); } }
 a.uppdragskort:hover::before { border-color: var(--accent); }
 .uppdragskort.klar { border-color: color-mix(in srgb, var(--bra) 50%, var(--kant)); background: linear-gradient(180deg, #f3faf5, #fff 45%); }
 .verktygsmark { background: var(--panel2); color: var(--accent); font-family: var(--mono); font-weight: 500; letter-spacing: .02em; }
