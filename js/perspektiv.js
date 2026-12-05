@@ -126,6 +126,7 @@
     skarmRuta.appendChild(kopia);
     var titel = document.createElement("div");
     titel.className = "yta-titel";
+    titel.title = s.titel;                                // hela titeln syns vid hovring även om den kapas
     var nr = document.createElement("i");
     nr.textContent = s.nummer.split("·")[0].trim();
     titel.appendChild(nr);

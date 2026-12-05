@@ -61,18 +61,33 @@
 
   /* --- Rita datorerna (färdigheterna) --- */
   var nodEl = [];
+  var namnEl = [];
   noder.forEach(function (n, i) {
     var x = nodX(i);
     var g = el("g", { "class": "nod", tabindex: "0", role: "button", "aria-label": n.namn }, svg);
     el("rect", { x: x - 72, y: Y_NOD - 35, width: 144, height: 78, rx: 8 }, g);
     el("circle", { cx: x + 60, cy: Y_NOD - 23, r: 3.5, "class": "led" }, g);
     var ikon = el("text", { x: x, y: Y_NOD - 6, "class": "ikon" }, g); ikon.textContent = n.ikon;
-    var namn = el("text", { x: x, y: Y_NOD + 18 }, g); namn.textContent = n.namn;
+    var namn = el("text", { x: x, y: Y_NOD + 18 }, g); namn.textContent = n.namn; namnEl.push(namn);
     var ip = el("text", { x: x, y: Y_NOD + 34, "class": "ip" }, g); ip.textContent = n.ip;
     g.addEventListener("click", function () { valj(i, true); });
     g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); valj(i, true); } });
     nodEl.push(g);
   });
+
+  /* Långa namn krymps så att de ryms i rutan (128 av 144 px). Mäts med ett osynligt canvas, så det funkar även när kartan är dold. */
+  function passaNamn() {
+    var c = document.createElement("canvas").getContext("2d");
+    namnEl.forEach(function (t) {
+      t.style.fontSize = "";
+      var cs = getComputedStyle(t);
+      c.font = cs.font;
+      var b = c.measureText(t.textContent).width;
+      if (b > 128) t.style.fontSize = Math.max(10, parseFloat(cs.fontSize) * 128 / b) + "px";
+    });
+  }
+  passaNamn();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(passaNamn);   // igen när typsnittet är inladdat
 
   /* --- Knapparna för mobil ---
      Under 700 px döljs kartan (CSS) och de här sex knapparna visas i stället.

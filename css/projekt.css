@@ -103,8 +103,8 @@ html.pausad .fyr.pagar .fyr-kupa, html.pausad .fyr.pagar .fyr-sken, html.pausad 
 @media (hover: hover) and (pointer: fine) { .allt-tant .skap-plats.bak .skap:hover { transform: translateY(-10px); transition-delay: 0s; } }
 .allt-tant .fotavtryck { stroke-opacity: 0; }
 
-.hall-tips { position: absolute; transform: translate(-50%, calc(-100% - 22px)); padding: 4px 10px; font: 700 .76rem var(--mono); white-space: nowrap; color: #071015; background: var(--accent); border-radius: 4px; box-shadow: 0 0 18px rgba(63,230,255,.5); pointer-events: none; }
-.hall-tips::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
+.hall-tips { position: absolute; transform: translate(-50%, calc(-100% - 22px)); width: max-content; max-width: min(360px, 96%); padding: 4px 10px; font: 700 .76rem var(--mono); overflow-wrap: anywhere; color: #071015; background: var(--accent); border-radius: 4px; box-shadow: 0 0 18px rgba(63,230,255,.5); pointer-events: none; }
+.hall-tips::after { content: ""; position: absolute; left: calc(50% + var(--pil, 0px)); bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
 .hall-tips[hidden] { display: none; }
 .hall-konsol { padding: 18px 20px; background: var(--yta); border: 1px solid var(--kant); border-left: 3px solid var(--accent); border-radius: 4px; }
 

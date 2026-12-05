@@ -168,12 +168,14 @@
   /* ---------- 4. Siffror som räknas upp när de syns ---------- */
   function raknaUpp(el) {
     var mal = parseInt(el.textContent, 10);
-    if (isNaN(mal) || lugn) return;
+    if (isNaN(mal)) return;
+    function fmt(n) { return n.toLocaleString("sv-SE"); }     // 12500 -> "12 500"
+    if (lugn) { el.textContent = fmt(mal); return; }
     var start = performance.now(), tid = 1200;
     (function steg(nu) {
       var t = Math.min(1, (nu - start) / tid);
       var mjuk = 1 - Math.pow(1 - t, 3);              // börjar snabbt, slutar mjukt
-      el.textContent = Math.round(mal * mjuk);
+      el.textContent = fmt(Math.round(mal * mjuk));
       if (t < 1) requestAnimationFrame(steg);
     })(start);
   }
@@ -225,7 +227,8 @@
     var medd = document.createElement("span");
     medd.className = "medd";
     var tid = li.querySelector("time");
-    while (tid.nextSibling) medd.appendChild(tid.nextSibling);
+    // Saknas <time> på en rad tas hela raden som text (annars kraschar allt som kommer efter)
+    while (tid ? tid.nextSibling : li.firstChild) medd.appendChild(tid ? tid.nextSibling : li.firstChild);
     li.appendChild(medd);
     var h = document.createElement("span");
     h.className = "hash";

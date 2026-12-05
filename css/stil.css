@@ -136,7 +136,8 @@ html.pausad *, html.pausad *::before, html.pausad *::after { animation: none !im
   background: rgba(5, 11, 16, .78); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--kant);
 }
-.logga { font: 700 .9rem var(--mono); color: var(--gron); text-decoration: none; white-space: nowrap; }
+.logga { font: 700 .9rem var(--mono); color: var(--gron); text-decoration: none; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* krymper med ... om menyknappen annars inte ryms */
+.meny-knapp { flex-shrink: 0; margin-left: auto; }
 /* Den gröna blinkande rutan: samma utseende i sidhuvudet och i terminalen (prefers-reduced-motion stänger av blinkningen längre upp) */
 /* Båda blinkar lika snabbt (1,2 s per varv, som Ubuntus standard) och startar samtidigt, så de är i takt. Lägre tal = snabbare. */
 .logga-markor, .terminal-markor { display: inline-block; width: .55em; height: 1em; background: var(--gron); animation: blink 1.2s steps(2) infinite; }
@@ -225,15 +226,15 @@ h1 .punkt { color: var(--gron); }                 /* stilla punkt: markören i l
 .terminal-ut .gul { color: var(--gul); }
 .terminal-ut .cyan { color: var(--accent); }
 .terminal-ut a { color: var(--accent); }
-.terminal-rad { display: flex; gap: 8px; align-items: center; font: .86rem var(--mono); }
-.terminal-rad .prompt { color: var(--gron); }
+.terminal-rad { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: center; font: .86rem var(--mono); }   /* wrap: en lång sökväg i prompten trycker ner fältet på egen rad */
+.terminal-rad .prompt { color: var(--gron); max-width: 100%; overflow-wrap: anywhere; }
 /* Fokus syns som en blinkande blockmarkör (caret-shape, se fältet nedan) och en lysande prompt, inte som en ruta */
 .terminal-rad:focus-within .prompt { text-shadow: 0 0 8px var(--gron); }
 /* Fältet ligger i en ruta (.terminal-falt). Webbläsarens egen markör göms (transparent), och spegeln ovanpå ritar blocket. */
-.terminal-falt { position: relative; flex: 1; min-width: 0; display: block; }
+.terminal-falt { position: relative; flex: 1 1 10ch; min-width: 10ch; display: block; }   /* alltid minst 10 tecken skrivyta */
 .terminal-rad input {
   display: block; width: 100%; min-width: 0; margin: 0; padding: 0 .6em 0 0; background: transparent; border: 0; outline: 0;   /* .6em luft till höger: blocket får plats vid långa rader */
-  color: var(--text); font: inherit; caret-color: transparent;
+  color: var(--text); font: inherit; caret-color: transparent; min-height: 1.6em;
 }
 /* Spegeln: osynlig text (så blocket hamnar rätt) + blocket. Tar inga klick (pointer-events) och klipps vid fältets kant. */
 .terminal-spegel { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; pointer-events: none; white-space: pre; font: inherit; }
@@ -271,7 +272,7 @@ html.terminal-max .terminal-fond { opacity: 1; z-index: 999; }               /* 
 .terminal.krymper { position: relative; z-index: 60; }
 
 /* Siffrorna under starten */
-.siffror { grid-column: 1 / -1; list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.siffror { grid-column: 1 / -1; list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .siffror li { padding: 14px 16px; }
 .siffror b { display: block; font: 700 2rem/1.1 var(--mono); color: var(--accent); text-shadow: 0 0 14px rgba(63,230,255,.6); }
 .siffror span { font-size: .85rem; color: var(--dov); }
@@ -321,7 +322,8 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 .bevis { margin: 12px 0 16px !important; font-size: .85rem; color: var(--accent) !important; }
 .nod-info.blink { animation: infoblink .28s var(--ut); }
 /* Knapparna som ersätter kartan på mobil (visas under 700 px, se längst ner) */
-.nod-knappar { display: none; grid-template-columns: 1fr 1fr; gap: 8px; }
+.nod-knappar { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.nod-knappar button { overflow-wrap: anywhere; }
 .nod-knappar button {
   display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px;
   min-height: 56px; padding: 8px 12px; cursor: pointer; text-align: left;
@@ -577,7 +579,8 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 .verktyg b { display: block; font: 700 1.9rem var(--mono); color: var(--text); }
 .dagens-fraga { padding: 22px; }
 .df-fraga { font-size: 1.1rem; margin: 10px 0 14px; color: var(--text); }
-.df-alt { display: grid; gap: 8px; }
+.df-alt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.df-fraga, .df-svar, .df-alt button { overflow-wrap: anywhere; }   /* långa länkar bryts i stället för att sticka ut */
 .df-alt button {
   text-align: left; cursor: pointer; padding: 10px 14px; min-height: 44px;
   font: .88rem var(--brod); color: var(--text);
@@ -593,7 +596,7 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 
 /* ---------- 12. Git-loggen ---------- */
 .gitlogg { list-style: none; margin: 0; padding: 0; max-width: 860px; font: .86rem var(--mono); }
-.gitlogg li { position: relative; display: grid; grid-template-columns: 70px 70px 1fr; gap: 10px; padding: 10px 0 10px 54px; color: var(--dov); border-bottom: 1px dashed rgba(63,230,255,.12); }
+.gitlogg li { position: relative; display: grid; grid-template-columns: 70px 70px minmax(0, 1fr); gap: 10px; padding: 10px 0 10px 54px; color: var(--dov); border-bottom: 1px dashed rgba(63,230,255,.12); }
 /* Huvudlinjen (main) */
 .gitlogg li::before { content: ""; position: absolute; left: 14px; top: 0; bottom: 0; width: 2px; background: var(--accent); opacity: .5; }
 .gitlogg li:first-child::before { top: 50%; }
@@ -606,6 +609,7 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 .gitlogg li.merge::after { background: var(--accent); }
 .gitlogg li.forsta::after { background: var(--gron); border-color: var(--gron); }
 .gitlogg .hash { color: var(--gul); }
+.gitlogg .medd { overflow-wrap: anywhere; min-width: 0; }
 .gitlogg time { color: var(--accent); }
 .gitlogg li:first-child { color: var(--text); }
 .gitlogg li:first-child .huvud { color: var(--gron); }
@@ -650,7 +654,7 @@ html:not(.js) .filter { display: none; }
   .meny a:last-child { border-bottom: 0; }
   .hall { grid-template-columns: 1fr 1fr; }
   .skarm-kort, .skarm-kort.stor, .skarm-kort:nth-child(n+6) { grid-column: span 1; }
-  .natet { grid-template-columns: 1fr; }
+  .natet { grid-template-columns: minmax(0, 1fr); }
 }
 @keyframes meny-in { from { opacity: 0; transform: translateY(-6px); } }
 @media (max-width: 700px) {
@@ -658,9 +662,9 @@ html:not(.js) .filter { display: none; }
   .nod-knappar { display: grid; }                  /* ... så knapparna tar över */
 }
 @media (max-width: 860px) {
-  .hero { grid-template-columns: 1fr; min-height: 0; }
-  .siffror { grid-template-columns: repeat(2, 1fr); }
-  .aplus-rad { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .siffror { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aplus-rad { grid-template-columns: minmax(0, 1fr); }
   .krets-nod { width: 120px; } .krets-nod span { display: none; }
 }
 @media (max-width: 600px) {
@@ -668,10 +672,10 @@ html:not(.js) .filter { display: none; }
   .terminal-kropp { height: 280px; }
   .terminal.max { inset: 0; border-radius: 0; }
   .terminal-topp em { display: none; }             /* tipset får inte plats på mobilen */
-  .gitlogg li { grid-template-columns: 1fr; gap: 0; }
+  .gitlogg li { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .arende-falt { grid-template-columns: 1fr; gap: 4px; }
   .arende-falt dd { margin-bottom: 10px; }
-  .verktyg { grid-template-columns: 1fr 1fr; }
+  .verktyg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .krets-nod { width: 96px; }                     /* smalare så att A+ inte sticker ut till höger */
 }
 
@@ -679,3 +683,8 @@ html:not(.js) .filter { display: none; }
 @media (pointer: coarse) {
   .terminal-rad, .terminal.max .terminal-rad { font-size: 16px; }
 }
+
+/* Grid- och flexbarn får krympa under sitt innehåll (annars växer sidan åt sidan vid stor text eller långa ord) */
+.sektion > *, .hero > *, .natet > *, .aplus-rad > *, .verktyg > *, .gitlogg li > * { min-width: 0; }
+h1, h2, h3 { overflow-wrap: anywhere; }   /* ett långt ord i en rubrik bryts i stället för att sticka ut */
+.siffror li, .verktyg li { overflow-wrap: anywhere; }   /* långa ord i sifferrutorna bryts vid stor text */

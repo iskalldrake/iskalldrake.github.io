@@ -19,7 +19,11 @@
 
   /* ---------- 1. Läs projekten från korten ---------- */
   var kort = Array.prototype.slice.call(sektion.querySelectorAll(".kort-rutnat .kort"));
-  if (!kort.length) return;
+  if (!kort.length) {                                 // inga projekt: göm filterknapparna också
+    var tomtFilter = sektion.querySelector(".filter");
+    if (tomtFilter) tomtFilter.style.display = "none";
+    return;
+  }
 
   // Färg och namn för varje område. Grönt och gult används INTE här: de betyder klar/pågår (lampan på taket)
   var OMRADEN = {
@@ -293,9 +297,15 @@
       // Lappen med namnet hamnar ovanför skåpet
       tips.textContent = s.p.titel + (s.p.klar ? "  ● klar" : "  ● " + (s.p.status || "pågår").toLowerCase());
       tips.classList.toggle("pagar", !s.p.klar);
-      tips.style.left = ((s.topp[0] - minX) / (maxX - minX) * 100) + "%";
       tips.style.top = ((s.topp[1] - minY) / (maxY - minY) * 100) + "%";
       tips.hidden = false;
+      // Lappen får aldrig hamna utanför hallen: håll den inom kanterna och låt pilen peka på skåpet
+      var bredd = tips.offsetParent ? tips.offsetParent.clientWidth : 0;
+      var x = (s.topp[0] - minX) / (maxX - minX) * bredd;
+      var halv = tips.offsetWidth / 2;
+      var nx = bredd > 0 ? Math.max(halv, Math.min(bredd - halv, x)) : x;
+      tips.style.left = nx + "px";
+      tips.style.setProperty("--pil", (x - nx) + "px");
     }
     scenEl.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") tips.hidden = true; });
 
