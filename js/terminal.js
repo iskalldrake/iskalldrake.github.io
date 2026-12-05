@@ -1165,6 +1165,7 @@
   def("top htop btop", "Levande lista över processer. Tryck q eller Ctrl+C för att avsluta.", function () {
     var el = skriv("");
     el.className = "htop";
+    el.setAttribute("aria-live", "off");               // ritas om var 0,9 s: skärmläsaren ska inte läsa upp varje gång
     function rita() {
       D.processer.forEach(function (p) { if (p.Name !== "kryptograv") p.CPU += Math.random() * 0.6; else p.CPU += 9; });
       var tot = D.processer.reduce(function (s, p) { return s + (p.Name === "kryptograv" ? 400 : 4 + Math.random() * 6); }, 0);
@@ -1211,6 +1212,7 @@
   }
   function forlopp(rubrik, info, slut) {
     var el = skriv(""), p = 0, t;
+    el.setAttribute("aria-live", "off");               // stapeln uppdateras ofta: bara slutmeddelandet ska läsas upp
     function steg() {
       p = Math.min(100, p + 7 + Math.random() * 18);
       var n = Math.round(p / 5);

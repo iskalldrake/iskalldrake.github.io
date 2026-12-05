@@ -95,8 +95,9 @@ html.pausad .fyr.pagar .fyr-kupa, html.pausad .fyr.pagar .fyr-sken, html.pausad 
 .skap.slackt { opacity: .2; }
 
 /* De bakre skåpen är släckta tills man tänder hallen: de "reser sig" ur golvet */
-.skap-plats.bak .skap { opacity: 0; transform: translateY(30px); pointer-events: none; }
-.allt-tant .skap-plats.bak .skap { opacity: 1; transform: none; pointer-events: auto; transition-delay: var(--d, 0s); }
+/* visibility: hidden = skåpen går inte att tabba till när de är släckta. Den växlar efter att tonen är klar (0s + 0,28 s fördröjning) så utfadningen syns. */
+.skap-plats.bak .skap { opacity: 0; transform: translateY(30px); pointer-events: none; visibility: hidden; transition: transform .28s var(--ut), opacity .28s var(--ut), visibility 0s linear .28s; }
+.allt-tant .skap-plats.bak .skap { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition-delay: var(--d, 0s); }
 .allt-tant .skap-plats.bak .skap.slackt { opacity: .2; }
 .allt-tant .skap-plats.bak .skap.vald { transform: translateY(-10px); transition-delay: 0s; }
 @media (hover: hover) and (pointer: fine) { .allt-tant .skap-plats.bak .skap:hover { transform: translateY(-10px); transition-delay: 0s; } }

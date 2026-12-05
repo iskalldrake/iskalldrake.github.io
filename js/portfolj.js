@@ -284,6 +284,7 @@
       b.type = "button";
       b.textContent = String.fromCharCode(65 + i) + " · " + alt;   // 65 = "A"
       b.addEventListener("click", function () {
+        var hadeFokus = document.activeElement === b;    // riktigt klick eller Enter, inte t.ex. "svara B" i terminalen
         dfAlt.querySelectorAll("button").forEach(function (x, j) {
           x.disabled = true;
           if (j === q.r) x.classList.add("ratt");
@@ -291,6 +292,8 @@
         if (i !== q.r) b.classList.add("fel");
         dfSvar.innerHTML = (i === q.r ? "<b>Rätt!</b> " : "Inte riktigt. ") + q.m;
         tonaIn(dfSvar, 200, 0, 4);
+        // Knappen blev låst och tappar fokus. Flytta fokus till "Ny fråga", så tangentbordsanvändaren inte hamnar överst på sidan.
+        if (hadeFokus) document.getElementById("df-nasta").focus();
         if (i === q.r && !lugn) {
           b.animate([{ transform: "scale(1)" }, { transform: "scale(1.03)", offset: 0.4 }, { transform: "scale(1)" }],
                     { duration: 160, easing: dfKurva });   // rätt svar: en liten pop

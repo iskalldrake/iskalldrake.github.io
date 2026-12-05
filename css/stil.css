@@ -143,6 +143,8 @@ html.pausad *, html.pausad *::before, html.pausad *::after { animation: none !im
 .logga-markor { margin-left: 4px; vertical-align: text-bottom; }
 /* 15 sekunder utan tangenttryck: blocken lyser fast tills man trycker en tangent igen (js/portfolj.js, som Kitty) */
 html.markor-vilar .logga-markor, html.markor-vilar .terminal-markor { animation: none; }
+/* Terminalblocket syns bara när fältet är valt: ett blinkande block som inte tar emot tangenter vore vilseledande */
+.terminal-falt:not(:focus-within) .terminal-markor { visibility: hidden; }
 @keyframes blink { 50% { opacity: 0; } }
 .meny { display: flex; gap: 2px; margin-left: auto; flex-wrap: wrap; }
 .meny a { font: .75rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--dov); text-decoration: none; padding: 6px 10px; border-radius: 4px; }
@@ -183,7 +185,8 @@ h1 {
 h1 .punkt { color: var(--gron); }                 /* stilla punkt: markören i loggan blinkar redan */
 /* Glitch: två färgade kopior av texten som hackar till ibland */
 .glitch::before, .glitch::after {
-  content: attr(data-text); position: absolute; left: 0; top: 0; width: 100%;
+  /* "/ ''" = tom text för skärmläsare, så att namnet inte läses upp tre gånger. Första raden är reserv för äldre webbläsare. */
+  content: attr(data-text); content: attr(data-text) / ""; position: absolute; left: 0; top: 0; width: 100%;
   opacity: 0; pointer-events: none;
 }
 .glitch::before, .glitch::after { animation: .7s .5s 1 both; }   /* EN gång, en halv sekund efter att sidan laddats */
@@ -198,7 +201,7 @@ h1 .punkt { color: var(--gron); }                 /* stilla punkt: markören i l
 @keyframes glitch1b { 0%, 100% { opacity: 0; transform: none; } 15% { opacity: .8; transform: translate(-4px, 2px); clip-path: inset(10% 0 60% 0); } 45% { opacity: .8; transform: translate(3px, -1px); clip-path: inset(55% 0 20% 0); } 60% { opacity: 0; } }
 @keyframes glitch2b { 0%, 100% { opacity: 0; transform: none; } 30% { opacity: .8; transform: translate(4px, -2px); clip-path: inset(30% 0 40% 0); } 60% { opacity: .8; transform: translate(-2px, 1px); clip-path: inset(70% 0 5% 0); } 75% { opacity: 0; } }
 .roll { font: 1.1rem var(--mono); color: var(--accent); margin: 10px 0 18px; }
-.roll::before { content: "> "; color: var(--gron); }
+.roll::before { content: "> "; content: "> " / ""; color: var(--gron); }   /* tom text för skärmläsare: tecknet är bara dekoration */
 .ingress { max-width: 52ch; color: var(--dov); font-size: 1.06rem; }
 .ingress strong { color: var(--text); }
 
@@ -301,6 +304,8 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 .karta .nod rect { fill: #08161d; stroke: rgba(63,230,255,.45); stroke-width: 1.5; transition: stroke var(--snabb) var(--ut), fill var(--snabb) var(--ut); }
 .karta .nod:hover rect, .karta .nod:focus-visible rect { stroke: var(--accent); fill: #0c2430; }
 .karta .nod.vald rect { stroke: var(--gron); fill: #0b2a24; filter: drop-shadow(0 0 10px rgba(77,255,166,.45)); }
+/* Fokus med tangentbordet: tjock vit kant. Ligger efter .vald, så den syns även på den valda datorn. */
+.karta .nod:focus-visible rect { stroke: #fff; stroke-width: 3; }
 .karta .nod text { fill: var(--text); font: 600 16px var(--brod); text-anchor: middle; pointer-events: none; }
 .karta .nod .ip { fill: var(--dov); font: 12px var(--mono); }
 .karta .nod .led { fill: var(--gron); }
@@ -636,7 +641,7 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
   }
   .meny.oppen { display: flex; animation: meny-in var(--mellan) var(--ut); }
   .meny a { display: flex; align-items: center; min-height: 48px; padding: 0 12px; font-size: .9rem; border-bottom: 1px dashed rgba(63,230,255,.12); }
-  .meny a::before { content: "$ cd "; color: var(--gron); margin-right: 6px; text-transform: none; }   /* ser ut som terminalkommandon */
+  .meny a::before { content: "$ cd "; content: "$ cd " / ""; color: var(--gron); margin-right: 6px; text-transform: none; }   /* ser ut som terminalkommandon */
   .meny a:last-child { border-bottom: 0; }
   .hall { grid-template-columns: 1fr 1fr; }
   .skarm-kort, .skarm-kort.stor, .skarm-kort:nth-child(n+6) { grid-column: span 1; }
@@ -663,4 +668,9 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
   .arende-falt dd { margin-bottom: 10px; }
   .verktyg { grid-template-columns: 1fr 1fr; }
   .krets-nod { width: 96px; }                     /* smalare så att A+ inte sticker ut till höger */
+}
+
+/* Telefoner och surfplattor: iOS zoomar in på fält med text under 16 px, så terminalraden får 16 px (blocket följer med) */
+@media (pointer: coarse) {
+  .terminal-rad, .terminal.max .terminal-rad { font-size: 16px; }
 }
