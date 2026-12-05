@@ -92,12 +92,21 @@
     });
   })();
 
-  /* ---------- 2. Glöden som följer musen ---------- */
+  /* ---------- 2. Glöden som följer musen ----------
+     Rutan är 520 px, så mitten hamnar under musen om vi drar av 260 px.
+     Vi flyttar den högst en gång per bildruta. */
   var glod = document.getElementById("glod");
   if (!lugn && glod) {
+    var glodX = 0, glodY = 0, glodVantar = false;
     window.addEventListener("pointermove", function (e) {
-      glod.style.setProperty("--mx", e.clientX + "px");
-      glod.style.setProperty("--my", e.clientY + "px");
+      if (e.pointerType !== "mouse") return;
+      glodX = e.clientX; glodY = e.clientY;
+      if (glodVantar) return;
+      glodVantar = true;
+      requestAnimationFrame(function () {
+        glodVantar = false;
+        glod.style.transform = "translate3d(" + (glodX - 260) + "px," + (glodY - 260) + "px,0)";
+      });
     }, { passive: true });
   }
 
@@ -217,7 +226,17 @@
   // Börja på "dagens" fråga: samma fråga hela dagen, nästa fråga i morgon
   var dfNr = Math.floor(Date.now() / 86400000) % fragor.length;
 
-  function visaFraga() {
+  // Liten hjälpare: tona in ett element underifrån (inget om man valt mindre rörelse)
+  var dfKurva = "cubic-bezier(.2,.8,.2,1)";
+  function tonaIn(el, ms, fordrojning, avstand) {
+    if (lugn) return;
+    el.animate(
+      [{ opacity: 0, transform: "translateY(" + avstand + "px)" }, { opacity: 1, transform: "none" }],
+      { duration: ms, delay: fordrojning, easing: dfKurva, fill: "backwards" }
+    );
+  }
+
+  function visaFraga(medRorelse) {
     var q = fragor[dfNr];
     dfFraga.textContent = q.f;
     dfSvar.textContent = "";
@@ -233,15 +252,24 @@
         });
         if (i !== q.r) b.classList.add("fel");
         dfSvar.innerHTML = (i === q.r ? "<b>Rätt!</b> " : "Inte riktigt. ") + q.m;
+        tonaIn(dfSvar, 200, 0, 4);
+        if (i === q.r && !lugn) {
+          b.animate([{ transform: "scale(1)" }, { transform: "scale(1.03)", offset: 0.4 }, { transform: "scale(1)" }],
+                    { duration: 320, easing: dfKurva });   // rätt svar: en liten pop
+        }
       });
       dfAlt.appendChild(b);
     });
+    if (medRorelse) {
+      tonaIn(dfFraga, 200, 0, 6);
+      dfAlt.querySelectorAll("button").forEach(function (x, j) { tonaIn(x, 200, 40 * (j + 1), 6); });
+    }
   }
   if (dfFraga) {
     visaFraga();
     document.getElementById("df-nasta").addEventListener("click", function () {
       dfNr = (dfNr + 1) % fragor.length;
-      visaFraga();
+      visaFraga(true);
     });
   }
 
@@ -249,7 +277,7 @@
   var duk = document.getElementById("matrix");
   var matrixPa = false;
   P.matrix = function () {
-    if (matrixPa || !duk) return;
+    if (matrixPa || !duk || lugn) return;            // inget regn för den som valt mindre rörelse
     matrixPa = true;
     duk.hidden = false;
     var ctx = duk.getContext("2d");
@@ -276,7 +304,7 @@
     function stopp() {
       if (!matrixPa) return;
       matrixPa = false;
-      var a = duk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: "forwards" });
+      var a = duk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
       a.onfinish = function () { duk.hidden = true; a.cancel(); ctx.clearRect(0, 0, b, h); };
     }
     duk.onclick = stopp;
@@ -294,8 +322,16 @@
   /* ---------- 10. Mjuk intoning och aktiv meny ---------- */
   if ("IntersectionObserver" in window) {
     var vakt = new IntersectionObserver(function (poster) {
+      var gitNr = 0;                                   // git-loggens rader i det här anropet
       poster.forEach(function (p) {
         if (!p.isIntersecting) return;
+        // Git-loggen: raderna kommer in en i taget, 40 ms isär (högst 320 ms)
+        if (p.target.matches(".gitlogg li") && !lugn) {
+          var li = p.target;
+          li.style.transitionDelay = (Math.min(gitNr, 8) * 40) + "ms";
+          gitNr++;
+          li.addEventListener("transitionend", function () { li.style.transitionDelay = ""; }, { once: true });
+        }
         p.target.classList.add("synlig");
         p.target.querySelectorAll("[data-raknaupp]").forEach(raknaUpp);
         if (p.target.hasAttribute("data-raknaupp")) raknaUpp(p.target);

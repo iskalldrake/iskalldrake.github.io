@@ -66,9 +66,20 @@ main, .fot { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
   color: var(--text); background: transparent; border: 1px solid var(--kant); border-radius: 4px;
   transition: transform var(--snabb) var(--ut), box-shadow var(--mellan) var(--ut), background var(--snabb) var(--ut);
 }
-.knapp:hover, .knapp:focus-visible { transform: translateY(-2px); background: rgba(63,230,255,.08); }
+.knapp:focus-visible { transform: translateY(-2px); background: rgba(63,230,255,.08); }
+.knapp:hover { background: rgba(63,230,255,.08); }
+/* Lyftet bara med mus: på mobil fastnar hover efter ett tryck */
+@media (hover: hover) and (pointer: fine) {
+  .knapp:hover { transform: translateY(-2px); }
+}
 .knapp-fylld { background: var(--accent); color: var(--pa-accent); border-color: var(--accent); box-shadow: 0 0 22px rgba(63,230,255,.45); }
 .knapp-fylld:hover { background: #7ff0ff; box-shadow: 0 0 34px rgba(63,230,255,.7); }
+/* Tryck: knappen trycks in lite (alla knappar på sidan) */
+.knapp:active,
+.meny-knapp:active,
+.nod-knappar button:active,
+.filter button:active,
+.df-alt button:active:not(:disabled) { transform: scale(0.97); }
 .knapp-liten { padding: 7px 14px; font-size: .72rem; }
 
 /* ---------- 3. Uppstarten (låtsas-BIOS) ---------- */
@@ -85,15 +96,21 @@ main, .fot { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
 .uppstart-hoppa { position: absolute; bottom: 4vh; left: 6vw; color: #556; font-size: .8rem; }
 
 /* ---------- 4. Bakgrund och Matrix ---------- */
-.dekor { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.dekor { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .dekor > div { position: absolute; inset: 0; }
 .d-rutnat {
   background:
     radial-gradient(ellipse 80% 50% at 50% -10%, rgba(63,230,255,.16), transparent 70%),
     radial-gradient(circle, rgba(63,230,255,.17) 1px, transparent 1.5px) 0 0 / 26px 26px;
 }
-/* Glöden som följer musen. JavaScript sätter --mx och --my. */
-.d-glod { background: radial-gradient(circle 260px at var(--mx, -500px) var(--my, -500px), rgba(63,230,255,.10), transparent 70%); }
+/* Glöden som följer musen: en ruta på 520 x 520 px som JavaScript flyttar med transform
+   (billigt: webbläsaren behöver inte rita om hela skärmen vid varje musrörelse). */
+.dekor > .d-glod {
+  inset: auto; left: 0; top: 0; width: 520px; height: 520px;
+  background: radial-gradient(circle 260px at 50% 50%, rgba(63,230,255,.10), transparent 70%);
+  transform: translate3d(-760px, -760px, 0);
+  will-change: transform;
+}
 /* En ljuslinje som sakta sveper nedåt, som en radar */
 .d-svep { inset: auto 0 auto 0 !important; height: 180px; background: linear-gradient(transparent, rgba(63,230,255,.06) 50%, transparent); animation: svep 9s linear infinite; }
 @keyframes svep { from { transform: translateY(-200px); } to { transform: translateY(110vh); } }
@@ -121,7 +138,7 @@ main, .fot { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
   min-height: 44px; padding: 0 14px; cursor: pointer;
   font: 700 .78rem var(--mono); text-transform: uppercase; letter-spacing: .1em;
   color: var(--accent); background: rgba(63,230,255,.06); border: 1px solid var(--kant); border-radius: 4px;
-  transition: background var(--snabb) var(--ut), border-color var(--snabb) var(--ut);
+  transition: transform var(--snabb) var(--ut), background var(--snabb) var(--ut), border-color var(--snabb) var(--ut);
 }
 .meny-knapp:hover, .meny-knapp[aria-expanded="true"] { background: rgba(63,230,255,.14); border-color: var(--accent); }
 .meny-ikon, .meny-ikon::before, .meny-ikon::after { display: block; width: 16px; height: 2px; background: currentColor; border-radius: 1px; transition: transform var(--mellan) var(--ut), opacity var(--snabb) var(--ut); }
@@ -219,6 +236,8 @@ h1 .punkt { color: var(--gron); }                 /* stilla punkt: markören i l
 .terminal.max .terminal-kropp { height: auto; flex: 1; }
 .terminal.max .terminal-ut, .terminal.max .terminal-rad { font-size: .95rem; }
 html.terminal-max { overflow: hidden; }               /* sidan bakom ska inte rulla */
+/* Medan terminalen krymper tillbaka ligger den ovanpå allt (även topraden) */
+.terminal.krymper { position: relative; z-index: 60; }
 
 /* Siffrorna under starten */
 .siffror { grid-column: 1 / -1; list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -275,7 +294,7 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
   min-height: 56px; padding: 8px 12px; cursor: pointer; text-align: left;
   font: 600 .92rem var(--brod); color: var(--text);
   background: #08161d; border: 1px solid rgba(63,230,255,.45); border-radius: 6px;
-  transition: border-color var(--snabb) var(--ut), background var(--snabb) var(--ut);
+  transition: transform var(--snabb) var(--ut), border-color var(--snabb) var(--ut), background var(--snabb) var(--ut);
 }
 .nod-knappar .ikon { grid-row: span 2; font-size: 1.3rem; }
 .nod-knappar small { font: .7rem var(--mono); color: var(--dov); }
@@ -472,7 +491,7 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 
 /* ---------- 10. Alla projekt + skanner ---------- */
 .filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.filter button { min-height: 44px; cursor: pointer; font: .72rem var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 7px 12px; border-radius: 4px; background: transparent; color: var(--dov); border: 1px solid var(--kant); }
+.filter button { min-height: 44px; cursor: pointer; font: .72rem var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 7px 12px; border-radius: 4px; background: transparent; color: var(--dov); border: 1px solid var(--kant); transition: transform var(--snabb) var(--ut); }
 .filter button:hover { color: var(--text); }
 .filter button.vald { background: var(--accent); color: var(--pa-accent); border-color: var(--accent); }
 .kort-rutnat { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
@@ -530,7 +549,7 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
   text-align: left; cursor: pointer; padding: 10px 14px; min-height: 44px;
   font: .88rem var(--brod); color: var(--text);
   background: rgba(63,230,255,.04); border: 1px solid var(--kant); border-radius: 4px;
-  transition: background var(--snabb) var(--ut), border-color var(--snabb) var(--ut);
+  transition: transform var(--snabb) var(--ut), background var(--snabb) var(--ut), border-color var(--snabb) var(--ut);
 }
 .df-alt button:hover:not(:disabled) { background: rgba(63,230,255,.1); border-color: var(--accent); }
 .df-alt button.ratt { border-color: var(--gron); background: rgba(77,255,166,.15); color: var(--gron); }

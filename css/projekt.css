@@ -27,7 +27,7 @@
    ============================================================ */
 .pv-filter { display: flex; flex-wrap: wrap; gap: 10px; }
 .hall-filter { margin-bottom: 16px; }
-.hall-filter button { min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; font: .72rem var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--dov); background: transparent; border: 1px solid var(--kant); border-radius: 4px; }
+.hall-filter button { min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; font: .72rem var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--dov); background: transparent; border: 1px solid var(--kant); border-radius: 4px; transition: transform var(--snabb) var(--ut); }
 .hall-filter .pv-uttag { width: 8px; height: 8px; border-radius: 50%; background: var(--f); opacity: .5; }
 .hall-filter button.vald { color: var(--text); border-color: var(--f); background: color-mix(in srgb, var(--f) 12%, transparent); }
 .hall-filter button.vald .pv-uttag { opacity: 1; box-shadow: 0 0 8px var(--f); }
@@ -110,9 +110,10 @@
   flex: 1; min-height: 44px; cursor: pointer;
   font: 700 .75rem var(--mono); text-transform: uppercase; letter-spacing: .08em;
   color: var(--text); background: transparent; border: 1px solid var(--kant); border-radius: 4px;
-  transition: background var(--snabb) var(--ut), border-color var(--snabb) var(--ut);
+  transition: transform var(--snabb) var(--ut), background var(--snabb) var(--ut), border-color var(--snabb) var(--ut);
 }
 .pd-bladdra button:hover { background: rgba(63,230,255,.08); border-color: var(--accent); }
+.pd-bladdra button:active, .hall-filter button:active { transform: scale(0.97); }
 
 /* ---------- Mobil ---------- */
 @media (max-width: 860px) {

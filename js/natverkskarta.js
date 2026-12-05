@@ -124,7 +124,7 @@
     aktiva.push({ bana: bana, langd: langd, prick: prick, start: performance.now(), tid: 1500 + Math.random() * 500, svar: svar });
   }
 
-  var syns = false, senast = 0, rundtur = 0;
+  var syns = false, senast = 0, rundtur = 0, pausad = false;
   function ram(nu) {
     if (!syns) return;                              // sparar ström när kartan inte syns
     // Ett nytt paket ungefär var 400:e millisekund
@@ -132,8 +132,9 @@
       senast = nu;
       skickaPaket(Math.floor(Math.random() * noder.length), Math.random() < .45);
     }
-    // Rundtur: byt vald dator var 4,5 sekund tills någon klickar själv
-    if (!anvandarenHarKlickat && nu - rundtur > 4500) {
+    // Rundtur: byt vald dator var 4,5 sekund tills någon klickar själv.
+    // Står musen på kartan, eller är fokus där, väntar vi: man ska få läsa i lugn och ro.
+    if (!anvandarenHarKlickat && !pausad && nu - rundtur > 4500) {
       rundtur = nu;
       valj((valdNr + 1) % noder.length, false);
     }
@@ -150,7 +151,22 @@
   }
 
   valj(0, false);
-  if (P.lugn) return;                               // inga rörliga paket för den som valt mindre rörelse
+
+  // Pausa rundturen när användaren är vid kartan
+  var natet = svg.closest(".natet");
+  function pausa(pa) {
+    if (pausad === pa) return;
+    pausad = pa;
+    if (!pa) rundtur = performance.now();          // börja om väntan, byt inte direkt
+  }
+  if (natet) {
+    natet.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") pausa(true); });
+    natet.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") pausa(natet.contains(document.activeElement)); });
+    natet.addEventListener("focusin", function () { pausa(true); });
+    natet.addEventListener("focusout", function (e) { if (!natet.contains(e.relatedTarget)) pausa(natet.matches(":hover")); });
+  }
+
+  if (P.lugn) return;                              // inga rörliga paket för den som valt mindre rörelse
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (poster) {
       var forut = syns;

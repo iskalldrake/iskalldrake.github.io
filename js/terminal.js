@@ -1119,7 +1119,11 @@
   });
 
   /* ---------- 4i. Godis ---------- */
-  def("matrix cmatrix", "Matrix-regn över hela sidan (klicka för att stoppa).", function () { if (P.matrix) P.matrix(); return text("Vakna, Neo … (klicka för att stoppa)"); });
+  def("matrix cmatrix", "Matrix-regn över hela sidan (klicka för att stoppa).", function () {
+    if (P.lugn) return text("(Regnet står still för att du valt mindre rörelse.)");
+    if (P.matrix) P.matrix();
+    return text("Vakna, Neo … (klicka för att stoppa)");
+  });
   def("cowsay", "En ko säger något: cowsay Hej", function (arg) {
     var t = arg.join(" ") || "Har du provat att starta om?";
     return text([" " + "_".repeat(t.length + 2), "< " + t + " >", " " + "-".repeat(t.length + 2), "        \\   ^__^", "         \\  (oo)\\_______", "            (__)\\       )\\/\\", "                ||----w |", "                ||     ||"]);
@@ -1385,12 +1389,40 @@
 
   /* Fullskärm: gula pricken uppe till vänster eller kommandot fullscreen */
   var gron = terminal.querySelector(".terminal-topp span");   // första pricken (den gula)
+  var zoom = null;                                   // animationen som pågår, om någon
   function fullskarm(pa) {
+    var forut = terminal.classList.contains("max");
+    if (zoom) zoom.cancel();
+    terminal.classList.remove("krymper");
+    var fore = terminal.getBoundingClientRect();     // var rutan är NU
     terminal.classList.toggle("max", pa);
     document.documentElement.classList.toggle("terminal-max", pa);
     if (gron) gron.setAttribute("aria-pressed", String(pa));
     kropp.scrollTop = kropp.scrollHeight;
     falt.focus({ preventScroll: true });
+    if (P.lugn || forut === pa) return;              // ingen rörelse, eller inget byte
+
+    // FLIP: rutan står redan på sin nya plats. Vi flyttar den visuellt tillbaka
+    // till den gamla platsen och låter den glida till den nya.
+    var efter = terminal.getBoundingClientRect();
+    if (!efter.width || !efter.height) return;
+    var dx = fore.left - efter.left, dy = fore.top - efter.top;
+    var sx = fore.width / efter.width, sy = fore.height / efter.height;
+    var fran = { transformOrigin: "0 0", transform: "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")" };
+    var till = { transformOrigin: "0 0", transform: "none" };
+    if (pa) {
+      fran.boxShadow = "0 0 0 100vmax rgba(2,8,11,0), 0 0 60px rgba(63,230,255,0)";
+      till.boxShadow = "0 0 0 100vmax rgba(2,8,11,.9), 0 0 60px rgba(63,230,255,.2)";
+    } else {
+      terminal.classList.add("krymper");
+    }
+    var a = terminal.animate([fran, till], { duration: pa ? 300 : 220, easing: "cubic-bezier(.2,.8,.2,1)" });
+    zoom = a;
+    a.onfinish = a.oncancel = function () {
+      if (zoom !== a) return;                        // en nyare animation har tagit över
+      zoom = null;
+      terminal.classList.remove("krymper");
+    };
   }
   if (gron) {
     gron.setAttribute("role", "button");
