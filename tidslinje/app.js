@@ -459,6 +459,32 @@ function visaNotis(text) {
 // nyckeln "tidslinje-nyheter", så de finns kvar nästa gång.
 const NYHETER = Array.isArray(window.NYHETER) ? window.NYHETER : [];
 let beslut = lasMinne("tidslinje-nyheter", {});     // { nyhetsId: "huvud" | "fors" | "nej" }
+// Godkända nyheter sparas hela, så att de finns kvar när de försvunnit ur nyheter.js (efter 60 dagar)
+let sparade = lasMinne("tidslinje-nyheter-sparade", {});
+
+// ---- Publicerade nyheter (den publika floden) ----
+// nyheter-publika.js ligger i iskalldrake.github.io/tidslinje/ och skapas med
+// knappen "⬆ Publicera" i inkorgen. Den innehåller BARA rubrik, datum, källa
+// och länk för nyheter du godkänt. Den privata sidan läser också filen, så att
+// båda datorerna ser samma publicerade nyheter.
+const PUBLICERADE = Array.isArray(window.NYHETER_PUBLIKA) ? window.NYHETER_PUBLIKA : [];
+const publiceradeId = new Set(PUBLICERADE.map(n => n.id));
+
+// Alla godkända nyheter, var och en med dit = "huvud" eller "fors"
+function godkandaNyheter() {
+  if (PUBLIK) return PUBLICERADE;
+  const perId = new Map();
+  // 1. Redan publicerade (om du inte slängt dem här)
+  for (const n of PUBLICERADE) {
+    if (beslut[n.id] === "nej") continue;
+    perId.set(n.id, { ...n, dit: beslut[n.id] || n.dit });
+  }
+  // 2. Det du godkänt i den här webbläsaren
+  for (const n of [...Object.values(sparade), ...NYHETER]) {
+    if (beslut[n.id] === "huvud" || beslut[n.id] === "fors") perId.set(n.id, { ...perId.get(n.id), ...n, dit: beslut[n.id] });
+  }
+  return [...perId.values()];
+}
 
 // Kom ihåg ämnenas egna händelser, så att nyheterna kan läggas till på nytt utan dubbletter
 function basHandelser(nyckel) {
@@ -472,14 +498,14 @@ function laggTillNyheter() {
   for (const nyckel of Object.keys(AMNEN)) {
     if (nyckel === "resa") continue;
     const a = AMNEN[nyckel];
-    const godkanda = NYHETER
-      .filter(n => n.amne === nyckel && (beslut[n.id] === "huvud" || beslut[n.id] === "fors"))
+    const godkanda = godkandaNyheter()
+      .filter(n => n.amne === nyckel)
       .map(n => ({
         ar: +String(n.iso).slice(0, 4), iso: n.iso, datum: n.datum || n.iso,
         epok: a.epoker.length - 1, ikon: "📰", titel: n.titel,
-        text: n.sammanfattning || n.titel,
+        text: n.sammanfattning || `Nyhet från ${n.kalla || "nyhetsflödet"}. Klicka på "Varför spelar det roll?" för länken.`,
         varfor: `Från nyhetsflödet (${n.kalla || "okänd källa"}). Läs hela nyheten via länken.`,
-        lank: n.lank, nyhet: true, liten: beslut[n.id] === "fors", nyhetId: n.id
+        lank: n.lank, nyhet: true, liten: n.dit === "fors", nyhetId: n.id
       }));
     a.handelser = basHandelser(nyckel).concat(godkanda);
   }
@@ -490,10 +516,11 @@ const sakerLank = url => /^https?:\/\//i.test(String(url || "")) ? url : "";
 
 function ritaInkorg() {
   const ny = NYHETER
-    .filter(n => !beslut[n.id] && AMNEN[n.amne])
+    .filter(n => !beslut[n.id] && !publiceradeId.has(n.id) && AMNEN[n.amne])
     .sort((a, b) => String(b.iso).localeCompare(String(a.iso)))
     .slice(0, 40);
   $("#inkorg-antal").textContent = ny.length;
+  $("#publicera-antal").textContent = godkandaNyheter().length;
   if (!NYHETER.length) {
     $("#inkorg-lista").innerHTML = `<li>Inga nyheter hämtade än.<small>Kör <b>python hamta_nyheter.py</b> i projektmappen och ladda om sidan.</small></li>`;
     return;
@@ -502,6 +529,24 @@ function ritaInkorg() {
     ? ny.map(n => `<li>${AMNEN[n.amne].ikon} ${skydda(n.titel)}<small>${skydda(n.datum || n.iso)} · ${skydda(n.kalla || "")}${sakerLank(n.lank) ? ` · <a href="${skydda(n.lank)}" target="_blank" rel="noopener">läs</a>` : ""}</small>
         <div class="val"><button data-ok="${skydda(n.id)}" data-dit="huvud">🌊 Stor</button><button data-ok="${skydda(n.id)}" data-dit="fors">⚡ Liten</button><button data-nej="${skydda(n.id)}">✕ Släng</button></div></li>`).join("")
     : "<li>Inget nytt just nu 🎉</li>";
+}
+
+// Ladda ner nyheter-publika.js: BARA rubrik, datum, källa och länk
+// (inga texter från nyhetssajterna, och inget privat).
+function publiceraNyheter() {
+  const publika = godkandaNyheter()
+    .filter(n => AMNEN[n.amne] && n.amne !== "resa")
+    .map(n => ({ id: n.id, amne: n.amne, iso: n.iso, datum: n.datum, titel: n.titel, kalla: n.kalla || "", lank: sakerLank(n.lank), dit: n.dit }))
+    .sort((a, b) => a.iso.localeCompare(b.iso));
+  const text = "// nyheter-publika.js – nyheterna som syns i den publika Tidslinjen.\n" +
+    "// Skapad med knappen \"⬆ Publicera\" i inkorgen. Lägg filen i iskalldrake.github.io/tidslinje/ och pusha.\n" +
+    "window.NYHETER_PUBLIKA = " + JSON.stringify(publika, null, 1) + ";\n";
+  const url = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = "nyheter-publika.js";
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  visaNotis(`⬆ nyheter-publika.js med ${publika.length} nyheter laddas ner`);
 }
 
 // Bygg om floden men stanna på samma händelse
@@ -619,12 +664,14 @@ function kopplaInkorgOchResa() {
   $("#inkorg-knapp").addEventListener("click", ev => { ev.stopPropagation(); $("#inkorg").hidden = !$("#inkorg").hidden; });
   $("#inkorg").addEventListener("click", ev => {
     ev.stopPropagation();
+    if (ev.target.closest("#publicera-knapp")) return publiceraNyheter();
     const ok = ev.target.dataset.ok, nej = ev.target.dataset.nej;
     if (ok === undefined && nej === undefined) return;
     const id = ok ?? nej;
     const n = NYHETER.find(x => x.id === id);
     beslut[id] = ok !== undefined ? ev.target.dataset.dit : "nej";
     sparaMinne("tidslinje-nyheter", beslut);
+    if (ok !== undefined && n) { sparade[id] = n; sparaMinne("tidslinje-nyheter-sparade", sparade); }
     if (ok !== undefined) {
       laggTillNyheter();
       visaNotis(`✓ Lagd i ${beslut[id] === "fors" ? "⚡ Forsen" : "🌊 Huvudfloden"} för ${AMNEN[n.amne].namn}`);
