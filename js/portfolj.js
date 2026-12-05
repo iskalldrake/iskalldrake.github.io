@@ -61,12 +61,35 @@
       klar = true;
       document.body.style.overflow = "";
       ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (t) { window.removeEventListener(t, stang); });
+      // Texten göms direkt, så att den inte syns ovanpå rubriken medan den svarta rutan tonar bort
+      ruta.querySelectorAll("pre, p").forEach(function (t) { t.style.visibility = "hidden"; });
       // element.animate + display none efteråt: ingen blinkning i Firefox
-      var anim = ruta.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" });
+      var anim = ruta.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
       anim.onfinish = function () { ruta.hidden = true; ruta.remove(); };
     }
     ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (t) { window.addEventListener(t, stang, { passive: true }); });
     nasta();
+  })();
+
+  /* ---------- 1b. Menyknappen (mobil och surfplatta) ----------
+     Knappen syns bara under 980 px (CSS). Den fäller ut menyn.
+     Menyn stängs när man väljer en länk, trycker Esc eller trycker utanför. */
+  (function menyKnapp() {
+    var knapp = document.getElementById("meny-knapp");
+    var meny = document.getElementById("meny");
+    if (!knapp || !meny) return;
+    function satt(oppen) {
+      meny.classList.toggle("oppen", oppen);
+      knapp.setAttribute("aria-expanded", String(oppen));
+    }
+    knapp.addEventListener("click", function () { satt(!meny.classList.contains("oppen")); });
+    meny.addEventListener("click", function (e) { if (e.target.closest("a")) satt(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && meny.classList.contains("oppen")) { satt(false); knapp.focus(); }
+    });
+    document.addEventListener("click", function (e) {
+      if (meny.classList.contains("oppen") && !meny.contains(e.target) && !knapp.contains(e.target)) satt(false);
+    });
   })();
 
   /* ---------- 2. Glöden som följer musen ---------- */

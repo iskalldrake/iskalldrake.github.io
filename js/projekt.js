@@ -144,7 +144,9 @@
       '<p class="pd-nr"></p><h3 class="pd-titel"></h3><p class="pd-besk"></p>' +
       '<p class="pd-lart-rad"><b>Lärde mig:</b> <span class="pd-lart"></span></p>' +
       '<p class="pd-taggar"></p>' +
-      '<div class="pd-fot"><p class="pd-status status"></p><a class="knapp knapp-fylld knapp-liten pd-spela" href="#">Spela →</a></div>';
+      '<div class="pd-fot"><p class="pd-status status"></p><a class="knapp knapp-fylld knapp-liten pd-spela" href="#">Spela →</a></div>' +
+      // Förra/Nästa syns bara på mobil och surfplatta (CSS), där skåpen är små att trycka på
+      '<div class="pd-bladdra"><button type="button" data-steg="-1">← Förra</button><button type="button" data-steg="1">Nästa →</button></div>';
     r.setAttribute("aria-live", "polite");
     return r;
   }
@@ -274,6 +276,25 @@
       tips.hidden = false;
     }
     scenEl.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") tips.hidden = true; });
+
+    // Förra/Nästa: bläddrar bland de skåp som är tända, i samma ordning som de står i listan.
+    // Först de sex utvalda (1-6), sedan resten i nummerordning om hallen är tänd.
+    function bladderLista() {
+      var lista = skap.filter(function (x) { return x.utvald; }).sort(function (a, b) { return a.p.utvald - b.p.utvald; });
+      if (omslag.classList.contains("allt-tant")) {
+        lista = lista.concat(skap.filter(function (x) { return !x.utvald; }).sort(function (a, b) { return parseInt(a.p.nr, 10) - parseInt(b.p.nr, 10); }));
+      }
+      var tanda = lista.filter(function (x) { return !x.g.classList.contains("slackt"); });
+      return tanda.length ? tanda : lista;
+    }
+    konsol.querySelector(".pd-bladdra").addEventListener("click", function (e) {
+      var knapp = e.target.closest("button");
+      if (!knapp) return;
+      var lista = bladderLista();
+      var nu = lista.indexOf(vald);
+      var nasta = (nu + parseInt(knapp.dataset.steg, 10) + lista.length) % lista.length;   // runt, som en karusell
+      valj(lista[nasta]);
+    });
 
     var filterEl = filterRad("hall-filter", function (f) {
       if (f !== "alla") mer.oppna();

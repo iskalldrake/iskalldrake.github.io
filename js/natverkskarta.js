@@ -74,6 +74,22 @@
     nodEl.push(g);
   });
 
+  /* --- Knapparna för mobil ---
+     Under 700 px döljs kartan (CSS) och de här sex knapparna visas i stället.
+     De gör samma sak som datorerna i kartan: valj(i). */
+  var knappRuta = document.getElementById("nod-knappar");
+  var knappar = [];
+  if (knappRuta) {
+    noder.forEach(function (n, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = '<span class="ikon" aria-hidden="true">' + n.ikon + "</span><span>" + n.namn + "</span><small>" + n.ip + "</small>";
+      b.addEventListener("click", function () { valj(i, true); });
+      knappRuta.appendChild(b);
+      knappar.push(b);
+    });
+  }
+
   /* --- Rutan bredvid --- */
   var info = document.getElementById("nod-info");
   var falt = {
@@ -87,6 +103,7 @@
     valdNr = i;
     var n = noder[i];
     nodEl.forEach(function (g, j) { g.classList.toggle("vald", j === i); });
+    knappar.forEach(function (b, j) { b.classList.toggle("vald", j === i); b.setAttribute("aria-pressed", String(j === i)); });
     kablar.forEach(function (k, j) { k.classList.toggle("aktiv", j === i); });
     falt.ip.textContent = n.ip + " · ansluten";
     falt.namn.textContent = n.namn;

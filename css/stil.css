@@ -30,6 +30,11 @@
   --rubrik: "Space Grotesk", "Segoe UI", sans-serif;
   --brod: "Inter", "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", Consolas, monospace;
+  /* Rörelse (v11 designputs): snabba svar på klick och hovring, alltid "ease-out"
+     = startar snabbt och bromsar mjukt in. Allt som svarar på musen är under 300 ms. */
+  --snabb: 160ms;
+  --mellan: 240ms;
+  --ut: cubic-bezier(.2, .8, .2, 1);
 }
 
 /* ---------- 2. Grunden ---------- */
@@ -55,10 +60,11 @@ main, .fot { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
 /* Knappar */
 .knappar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .knapp {
-  display: inline-block; text-decoration: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;   /* minst 44 px hög: lätt att träffa med tummen */
+  text-decoration: none; cursor: pointer;
   padding: 11px 20px; font: 700 .8rem var(--mono); text-transform: uppercase; letter-spacing: .08em;
   color: var(--text); background: transparent; border: 1px solid var(--kant); border-radius: 4px;
-  transition: transform .2s, box-shadow .2s, background .2s;
+  transition: transform var(--snabb) var(--ut), box-shadow var(--mellan) var(--ut), background var(--snabb) var(--ut);
 }
 .knapp:hover, .knapp:focus-visible { transform: translateY(-2px); background: rgba(63,230,255,.08); }
 .knapp-fylld { background: var(--accent); color: var(--pa-accent); border-color: var(--accent); box-shadow: 0 0 22px rgba(63,230,255,.45); }
@@ -109,6 +115,22 @@ main, .fot { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
 .meny { display: flex; gap: 2px; margin-left: auto; flex-wrap: wrap; }
 .meny a { font: .75rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--dov); text-decoration: none; padding: 6px 10px; border-radius: 4px; }
 .meny a:hover, .meny a.aktiv { color: var(--accent); background: rgba(63,230,255,.08); }
+/* Menyknappen (bara mobil/surfplatta, se längst ner). Tre streck som blir ett kryss när menyn är öppen. */
+.meny-knapp {
+  display: none; align-items: center; gap: 10px; margin-left: auto;
+  min-height: 44px; padding: 0 14px; cursor: pointer;
+  font: 700 .78rem var(--mono); text-transform: uppercase; letter-spacing: .1em;
+  color: var(--accent); background: rgba(63,230,255,.06); border: 1px solid var(--kant); border-radius: 4px;
+  transition: background var(--snabb) var(--ut), border-color var(--snabb) var(--ut);
+}
+.meny-knapp:hover, .meny-knapp[aria-expanded="true"] { background: rgba(63,230,255,.14); border-color: var(--accent); }
+.meny-ikon, .meny-ikon::before, .meny-ikon::after { display: block; width: 16px; height: 2px; background: currentColor; border-radius: 1px; transition: transform var(--mellan) var(--ut), opacity var(--snabb) var(--ut); }
+.meny-ikon { position: relative; }
+.meny-ikon::before, .meny-ikon::after { content: ""; position: absolute; left: 0; }
+.meny-ikon::before { top: -5px; } .meny-ikon::after { top: 5px; }
+.meny-knapp[aria-expanded="true"] .meny-ikon { background: transparent; }
+.meny-knapp[aria-expanded="true"] .meny-ikon::before { transform: translateY(5px) rotate(45deg); }
+.meny-knapp[aria-expanded="true"] .meny-ikon::after { transform: translateY(-5px) rotate(-45deg); }
 .status-topp { display: flex; align-items: center; gap: 8px; font: .75rem var(--mono); color: var(--dov); white-space: nowrap; }
 .lampa { width: 8px; height: 8px; border-radius: 50%; background: var(--gron); box-shadow: 0 0 10px var(--gron); animation: puls 2s ease-in-out infinite; }
 @keyframes puls { 50% { opacity: .35; } }
@@ -126,16 +148,23 @@ h1 {
   text-shadow: 0 0 24px rgba(63,230,255,.55), 0 0 2px #fff;
   position: relative;
 }
-h1 .punkt { color: var(--gron); animation: blink 1.1s steps(2) infinite; }
+h1 .punkt { color: var(--gron); }                 /* stilla punkt: markören i loggan blinkar redan */
 /* Glitch: två färgade kopior av texten som hackar till ibland */
 .glitch::before, .glitch::after {
   content: attr(data-text); position: absolute; left: 0; top: 0; width: 100%;
   opacity: 0; pointer-events: none;
 }
-.glitch::before { color: #ff3df0; animation: glitch1 6s infinite; }
-.glitch::after  { color: var(--gron); animation: glitch2 6s infinite; }
-@keyframes glitch1 { 0%, 92%, 100% { opacity: 0; transform: none; } 93% { opacity: .8; transform: translate(-4px, 2px); clip-path: inset(10% 0 60% 0); } 95% { opacity: .8; transform: translate(3px, -1px); clip-path: inset(55% 0 20% 0); } }
-@keyframes glitch2 { 0%, 92%, 100% { opacity: 0; transform: none; } 94% { opacity: .8; transform: translate(4px, -2px); clip-path: inset(30% 0 40% 0); } 96% { opacity: .8; transform: translate(-2px, 1px); clip-path: inset(70% 0 5% 0); } }
+.glitch::before, .glitch::after { animation: .7s .5s 1 both; }   /* EN gång, en halv sekund efter att sidan laddats */
+.glitch::before { color: #ff3df0; animation-name: glitch1; }
+.glitch::after  { color: var(--gron); animation-name: glitch2; }
+.glitch:hover::before { animation-name: glitch1b; animation-delay: 0s; }   /* håll musen över namnet = en glitch till */
+.glitch:hover::after  { animation-name: glitch2b; animation-delay: 0s; }
+/* Samma hack som förut, men utspritt över en kort animation i stället för de sista procenten av 6 sekunder.
+   "b"-kopiorna är likadana: en animation startar bara om om den byter namn. */
+@keyframes glitch1  { 0%, 100% { opacity: 0; transform: none; } 15% { opacity: .8; transform: translate(-4px, 2px); clip-path: inset(10% 0 60% 0); } 45% { opacity: .8; transform: translate(3px, -1px); clip-path: inset(55% 0 20% 0); } 60% { opacity: 0; } }
+@keyframes glitch2  { 0%, 100% { opacity: 0; transform: none; } 30% { opacity: .8; transform: translate(4px, -2px); clip-path: inset(30% 0 40% 0); } 60% { opacity: .8; transform: translate(-2px, 1px); clip-path: inset(70% 0 5% 0); } 75% { opacity: 0; } }
+@keyframes glitch1b { 0%, 100% { opacity: 0; transform: none; } 15% { opacity: .8; transform: translate(-4px, 2px); clip-path: inset(10% 0 60% 0); } 45% { opacity: .8; transform: translate(3px, -1px); clip-path: inset(55% 0 20% 0); } 60% { opacity: 0; } }
+@keyframes glitch2b { 0%, 100% { opacity: 0; transform: none; } 30% { opacity: .8; transform: translate(4px, -2px); clip-path: inset(30% 0 40% 0); } 60% { opacity: .8; transform: translate(-2px, 1px); clip-path: inset(70% 0 5% 0); } 75% { opacity: 0; } }
 .roll { font: 1.1rem var(--mono); color: var(--accent); margin: 10px 0 18px; }
 .roll::before { content: "> "; color: var(--gron); }
 .ingress { max-width: 52ch; color: var(--dov); font-size: 1.06rem; }
@@ -175,7 +204,9 @@ h1 .punkt { color: var(--gron); animation: blink 1.1s steps(2) infinite; }
 .terminal-kropp:has(pre.tag) { overflow-x: hidden; }
 
 /* Gula pricken är en knapp: fullskärm */
-.terminal-topp span[role="button"] { cursor: pointer; }
+.terminal-topp span[role="button"] { cursor: pointer; position: relative; }
+/* Osynlig ram runt pricken: 44 x 44 px att trycka på, fast pricken bara är 10 px */
+.terminal-topp span[role="button"]::before { content: ""; position: absolute; inset: -17px; }
 .terminal-topp span[role="button"]:hover, .terminal-topp span[role="button"]:focus-visible { box-shadow: 0 0 0 3px rgba(254,188,46,.4); outline: 0; }
 
 /* Fullskärm: terminalen läggs över hela sidan (klassen .max sätts av terminal.js) */
@@ -222,7 +253,7 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 .karta .paket { fill: var(--accent); filter: drop-shadow(0 0 5px var(--accent)); }
 .karta .paket.svar { fill: var(--gron); filter: drop-shadow(0 0 5px var(--gron)); }
 .karta .nod { cursor: pointer; outline: none; }
-.karta .nod rect { fill: #08161d; stroke: rgba(63,230,255,.45); stroke-width: 1.5; transition: stroke .2s, fill .2s; }
+.karta .nod rect { fill: #08161d; stroke: rgba(63,230,255,.45); stroke-width: 1.5; transition: stroke var(--snabb) var(--ut), fill var(--snabb) var(--ut); }
 .karta .nod:hover rect, .karta .nod:focus-visible rect { stroke: var(--accent); fill: #0c2430; }
 .karta .nod.vald rect { stroke: var(--gron); fill: #0b2a24; filter: drop-shadow(0 0 10px rgba(77,255,166,.45)); }
 .karta .nod text { fill: var(--text); font: 600 16px var(--brod); text-anchor: middle; pointer-events: none; }
@@ -236,7 +267,19 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 .nod-info h3 { font-size: 1.5rem; margin: 6px 0 8px; }
 .nod-info p { color: var(--dov); }
 .bevis { margin: 12px 0 16px !important; font-size: .85rem; color: var(--accent) !important; }
-.nod-info.blink { animation: infoblink .35s; }
+.nod-info.blink { animation: infoblink .28s var(--ut); }
+/* Knapparna som ersätter kartan på mobil (visas under 700 px, se längst ner) */
+.nod-knappar { display: none; grid-template-columns: 1fr 1fr; gap: 8px; }
+.nod-knappar button {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px;
+  min-height: 56px; padding: 8px 12px; cursor: pointer; text-align: left;
+  font: 600 .92rem var(--brod); color: var(--text);
+  background: #08161d; border: 1px solid rgba(63,230,255,.45); border-radius: 6px;
+  transition: border-color var(--snabb) var(--ut), background var(--snabb) var(--ut);
+}
+.nod-knappar .ikon { grid-row: span 2; font-size: 1.3rem; }
+.nod-knappar small { font: .7rem var(--mono); color: var(--dov); }
+.nod-knappar button.vald { border-color: var(--gron); background: #0b2a24; box-shadow: 0 0 14px rgba(77,255,166,.3); }
 @keyframes infoblink { 0% { border-color: var(--gron); box-shadow: 0 0 30px rgba(77,255,166,.3); } }
 
 /* ---------- 9. Spelhallen och skärmarna ---------- */
@@ -246,14 +289,14 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
   display: flex; flex-direction: column; text-decoration: none; color: inherit;
   padding: 14px; position: relative;
   transform-style: preserve-3d;
-  transition: transform .15s ease-out, box-shadow .3s, border-color .3s;
+  transition: transform var(--snabb) var(--ut), box-shadow var(--mellan) var(--ut), border-color var(--mellan) var(--ut);
 }
 .skarm-kort.stor { grid-column: span 3; }
 .skarm-kort:nth-child(n+6) { grid-column: span 3; }       /* de två sista delar på sista raden */
 .skarm-kort:hover, .skarm-kort:focus-visible { border-color: rgba(63,230,255,.7); box-shadow: 0 0 40px rgba(63,230,255,.18), 0 30px 60px rgba(0,0,0,.5); }
 /* Glans som följer musen (JavaScript sätter --gx och --gy) */
 .skarm-kort::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity var(--mellan) var(--ut);
   background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255,255,255,.12), transparent 45%);
 }
 .skarm-kort:hover::after { opacity: 1; }
@@ -364,10 +407,21 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 .horisont { stroke: rgba(63, 230, 255, .25); stroke-width: 1; }
 .fp-prick { fill: #ff5f6d; filter: drop-shadow(0 0 6px #ff5f6d); }
 .fp-text { fill: #ff8b95; font: 700 13px var(--mono); }
+/* Hjälplinjerna är ritövningen bakom scenen. De ska inte se ut som en glömd byggställning,
+   så de syns bara när musen är över scenen (eller när man tabbar in i den med tangentbordet). */
+.scen .hjalp, .scen .horisont, .scen .horisont-text, .scen .fp-prick, .scen .fp-text, .scen-etikett {
+  opacity: 0; transition: opacity var(--mellan) var(--ut);
+}
+.scen:focus-within .hjalp, .scen:focus-within .horisont, .scen:focus-within .horisont-text,
+.scen:focus-within .fp-prick, .scen:focus-within .fp-text, .scen:focus-within .scen-etikett { opacity: 1; }
+@media (hover: hover) {
+  .scen:hover .hjalp, .scen:hover .horisont, .scen:hover .horisont-text,
+  .scen:hover .fp-prick, .scen:hover .fp-text, .scen:hover .scen-etikett { opacity: 1; }
+}
 .horisont-text { fill: rgba(63,230,255,.5); font: 11px var(--mono); }
 
 /* Lådornas sidor: mörkare ju längre in, med cyan kanter */
-.sida { stroke: rgba(63, 230, 255, .55); stroke-width: 1.2; stroke-linejoin: round; transition: fill .2s, stroke .2s, opacity .25s; }
+.sida { stroke: rgba(63, 230, 255, .55); stroke-width: 1.2; stroke-linejoin: round; transition: fill var(--snabb) var(--ut), stroke var(--snabb) var(--ut), opacity var(--mellan) var(--ut); }
 .sida.ljus { fill: rgba(30, 90, 110, .55); }
 .sida.mork { fill: rgba(10, 40, 52, .75); }
 .lada.dampad .sida { opacity: .35; }
@@ -382,7 +436,7 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
   text-decoration: none; color: var(--text);
   background: #061219; border: 1.5px solid rgba(63, 230, 255, .6); border-radius: 3px;
   box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 14px 30px rgba(0,0,0,.45);
-  transition: border-color .2s, box-shadow .2s, opacity .25s;
+  transition: border-color var(--snabb) var(--ut), box-shadow var(--snabb) var(--ut), opacity var(--mellan) var(--ut);
   will-change: transform;
 }
 .yta:focus-visible { outline: 2px solid var(--gron); outline-offset: 3px; }
@@ -418,11 +472,11 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 
 /* ---------- 10. Alla projekt + skanner ---------- */
 .filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.filter button { cursor: pointer; font: .72rem var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 7px 12px; border-radius: 4px; background: transparent; color: var(--dov); border: 1px solid var(--kant); }
+.filter button { min-height: 44px; cursor: pointer; font: .72rem var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 7px 12px; border-radius: 4px; background: transparent; color: var(--dov); border: 1px solid var(--kant); }
 .filter button:hover { color: var(--text); }
 .filter button.vald { background: var(--accent); color: var(--pa-accent); border-color: var(--accent); }
 .kort-rutnat { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
-.kort { position: relative; display: flex; flex-direction: column; padding: 18px; overflow: hidden; transition: border-color .25s, box-shadow .25s; }
+.kort { position: relative; display: flex; flex-direction: column; padding: 18px; overflow: hidden; transition: border-color var(--mellan) var(--ut), box-shadow var(--mellan) var(--ut); }
 .kort.dold { display: none; }
 .kort .nummer { font: .74rem var(--mono); color: var(--dov); }
 .kort h3 { font-size: 1.15rem; margin: 2px 0 6px; }
@@ -440,7 +494,7 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 .rontgen {
   max-height: 0; opacity: 0; overflow: hidden;
   font: .78rem/1.45 var(--mono); color: var(--gron);
-  transition: max-height .45s ease, opacity .45s ease, margin .45s;
+  transition: max-height .28s var(--ut), opacity .28s var(--ut), margin .28s var(--ut);
 }
 .kort:hover, .kort:focus-within { border-color: rgba(63,230,255,.6); box-shadow: 0 0 26px rgba(63,230,255,.14); }
 .kort:hover .rontgen, .kort:focus-within .rontgen { max-height: 5em; opacity: 1; margin-top: 10px; }
@@ -450,7 +504,7 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
   border-bottom: 1px solid rgba(63,230,255,.8);
   opacity: 0;
 }
-.kort:hover::after { animation: skanna .9s ease-out; }
+.kort:hover::after { animation: skanna .6s var(--ut); }
 @keyframes skanna { 0% { top: -30%; opacity: 1; } 100% { top: 110%; opacity: 0; } }
 
 /* ---------- 11. A+-kretsen och dagens fråga ---------- */
@@ -473,10 +527,10 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 .df-fraga { font-size: 1.1rem; margin: 10px 0 14px; color: var(--text); }
 .df-alt { display: grid; gap: 8px; }
 .df-alt button {
-  text-align: left; cursor: pointer; padding: 10px 14px;
+  text-align: left; cursor: pointer; padding: 10px 14px; min-height: 44px;
   font: .88rem var(--brod); color: var(--text);
   background: rgba(63,230,255,.04); border: 1px solid var(--kant); border-radius: 4px;
-  transition: background .2s, border-color .2s;
+  transition: background var(--snabb) var(--ut), border-color var(--snabb) var(--ut);
 }
 .df-alt button:hover:not(:disabled) { background: rgba(63,230,255,.1); border-color: var(--accent); }
 .df-alt button.ratt { border-color: var(--gron); background: rgba(77,255,166,.15); color: var(--gron); }
@@ -521,14 +575,31 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 /* ---------- 14. Intoning och mobil ---------- */
 /* Bara om JavaScript fungerar (klassen "js"), annars syns allt direkt.
    translate (inte transform) så att 3D-lutningen på korten fungerar samtidigt. */
-.js .tona { opacity: 0; translate: 0 18px; transition: opacity .7s ease, translate .7s ease; }
+.js .tona { opacity: 0; translate: 0 12px; transition: opacity .3s var(--ut), translate .3s var(--ut); }   /* var 0,7 s, nu 0,3 s */
 .js .tona.synlig { opacity: 1; translate: 0 0; }
 
 @media (max-width: 980px) {
-  .meny { display: none; }
+  /* Menyn blir en utfällbar lista under topraden */
+  .meny-knapp { display: inline-flex; }
+  .status-topp { display: none; }                  /* klockan får inte plats bredvid knappen */
+  .meny {
+    display: none; position: absolute; left: 0; right: 0; top: 100%;
+    flex-direction: column; gap: 0; padding: 8px max(16px, calc((100vw - 1180px) / 2 + 16px)) 14px;
+    background: rgba(5, 11, 16, .97); border-bottom: 1px solid var(--kant);
+    box-shadow: 0 24px 40px rgba(0,0,0,.6);
+  }
+  .meny.oppen { display: flex; animation: meny-in var(--mellan) var(--ut); }
+  .meny a { display: flex; align-items: center; min-height: 48px; padding: 0 12px; font-size: .9rem; border-bottom: 1px dashed rgba(63,230,255,.12); }
+  .meny a::before { content: "$ cd "; color: var(--gron); margin-right: 6px; text-transform: none; }   /* ser ut som terminalkommandon */
+  .meny a:last-child { border-bottom: 0; }
   .hall { grid-template-columns: 1fr 1fr; }
   .skarm-kort, .skarm-kort.stor, .skarm-kort:nth-child(n+6) { grid-column: span 1; }
   .natet { grid-template-columns: 1fr; }
+}
+@keyframes meny-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (max-width: 700px) {
+  .karta { display: none; }                        /* kartan blir för liten att läsa ... */
+  .nod-knappar { display: grid; }                  /* ... så knapparna tar över */
 }
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; min-height: 0; }
@@ -541,7 +612,6 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
   .terminal-kropp { height: 280px; }
   .terminal.max { inset: 0; border-radius: 0; }
   .terminal-topp em { display: none; }             /* tipset får inte plats på mobilen */
-  .status-topp { margin-left: auto; }
   .gitlogg li { grid-template-columns: 1fr; gap: 0; }
   .arende-falt { grid-template-columns: 1fr; gap: 4px; }
   .arende-falt dd { margin-bottom: 10px; }

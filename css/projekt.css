@@ -27,7 +27,7 @@
    ============================================================ */
 .pv-filter { display: flex; flex-wrap: wrap; gap: 10px; }
 .hall-filter { margin-bottom: 16px; }
-.hall-filter button { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; font: .72rem var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--dov); background: transparent; border: 1px solid var(--kant); border-radius: 4px; }
+.hall-filter button { min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; font: .72rem var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--dov); background: transparent; border: 1px solid var(--kant); border-radius: 4px; }
 .hall-filter .pv-uttag { width: 8px; height: 8px; border-radius: 50%; background: var(--f); opacity: .5; }
 .hall-filter button.vald { color: var(--text); border-color: var(--f); background: color-mix(in srgb, var(--f) 12%, transparent); }
 .hall-filter button.vald .pv-uttag { opacity: 1; box-shadow: 0 0 8px var(--f); }
@@ -41,11 +41,11 @@
 .golv-list { stroke: rgba(63,230,255,.35); stroke-width: 2; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(63,230,255,.8)); }
 .golv-list.fram { stroke: var(--accent); }
 .golv-text { fill: rgba(63,230,255,.6); font: 700 11px var(--mono); letter-spacing: .14em; }
-.spok-text { transition: opacity .5s; }
+.spok-text { transition: opacity .3s var(--ut); }
 .allt-tant .spok-text { opacity: 0; }
 
 .fotavtryck { fill: rgba(63,230,255,.04); stroke: rgba(63,230,255,.35); stroke-dasharray: 3 3; }
-.skap { --f: var(--accent); cursor: pointer; outline: none; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s, filter .35s; }
+.skap { --f: var(--accent); cursor: pointer; outline: none; transition: transform .28s var(--ut), opacity .28s var(--ut), filter .28s var(--ut); }
 .skap .topp { fill: #1d2d35; stroke: rgba(63,230,255,.5); stroke-width: 1; }
 .skap .front { fill: #0f1a20; stroke: rgba(63,230,255,.5); stroke-width: 1; }
 .skap .sidan { fill: #081015; stroke: rgba(63,230,255,.4); stroke-width: 1; }
@@ -104,9 +104,22 @@
 .hall-tips[hidden] { display: none; }
 .hall-konsol { padding: 18px 20px; background: var(--yta); border: 1px solid var(--kant); border-left: 3px solid var(--accent); border-radius: 4px; }
 
+/* Bläddra mellan skåpen (bara mobil och surfplatta) */
+.pd-bladdra { display: none; gap: 8px; margin-top: 14px; }
+.pd-bladdra button {
+  flex: 1; min-height: 44px; cursor: pointer;
+  font: 700 .75rem var(--mono); text-transform: uppercase; letter-spacing: .08em;
+  color: var(--text); background: transparent; border: 1px solid var(--kant); border-radius: 4px;
+  transition: background var(--snabb) var(--ut), border-color var(--snabb) var(--ut);
+}
+.pd-bladdra button:hover { background: rgba(63,230,255,.08); border-color: var(--accent); }
+
 /* ---------- Mobil ---------- */
 @media (max-width: 860px) {
   .hall-omslag { grid-template-columns: 1fr; }
-  .hall-rull { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }   /* dra hallen i sidled */
-  .hall-scen { min-width: 640px; }
+  /* Förut: hallen var 640 px bred och klipptes i kanten. Nu krymps hela hallen så den får plats,
+     och knapparna "Förra" och "Nästa" i rutan under gör det lätt att bläddra mellan skåpen med tummen. */
+  .hall-rull { overflow: visible; }
+  .hall-scen { min-width: 0; }
+  .pd-bladdra { display: flex; }
 }
