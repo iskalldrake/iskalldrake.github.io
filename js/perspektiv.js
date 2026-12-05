@@ -33,6 +33,7 @@
   var UPPSTALLNING = {
     bred: {
       B: 1000, H: 640, fp: { x: 500, y: 300 },
+      ordning: [0, 5, 1, 2, 3, 4, 6],   // Tab-ordning = läsordning uppifrån och ned, vänster till höger
       lador: [
         [60, 40, 300, 190],     // Helpdesk-simulatorn
         [700, 40, 940, 190],    // AD-labbet
@@ -45,6 +46,7 @@
     },
     hog: {
       B: 600, H: 980, fp: { x: 300, y: 490 },
+      ordning: [0, 1, 5, 2, 3, 6, 4],
       lador: [
         [24, 40, 276, 200],
         [324, 40, 576, 200],
@@ -149,6 +151,8 @@
       DJUP = mobil.matches ? 0.28 : 0.36;                   // på smal skärm står lådorna tätare, då blir de grundare
       svg.setAttribute("viewBox", "0 0 " + U.B + " " + U.H);
       fp.x = fpMal.x = U.fp.x; fp.y = fpMal.y = U.fp.y;
+      // Lägg lådornas länkar i läsordning i sidan, så att Tab går uppifrån och ned i stället för i hoppande ordning
+      U.ordning.forEach(function (n) { ytorLager.appendChild(lador[n].yta); });
       lador.forEach(function (l, i) {
         var r = U.lador[i];
         l.r = r;

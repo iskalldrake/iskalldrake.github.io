@@ -232,14 +232,15 @@ h1 .punkt { color: var(--gron); }                 /* stilla punkt: markören i l
 /* Fältet ligger i en ruta (.terminal-falt). Webbläsarens egen markör göms (transparent), och spegeln ovanpå ritar blocket. */
 .terminal-falt { position: relative; flex: 1; min-width: 0; display: block; }
 .terminal-rad input {
-  display: block; width: 100%; min-width: 0; margin: 0; padding: 0; background: transparent; border: 0; outline: 0;
+  display: block; width: 100%; min-width: 0; margin: 0; padding: 0 .6em 0 0; background: transparent; border: 0; outline: 0;   /* .6em luft till höger: blocket får plats vid långa rader */
   color: var(--text); font: inherit; caret-color: transparent;
 }
 /* Spegeln: osynlig text (så blocket hamnar rätt) + blocket. Tar inga klick (pointer-events) och klipps vid fältets kant. */
 .terminal-spegel { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; pointer-events: none; white-space: pre; font: inherit; }
 .spegel-text { visibility: hidden; flex: none; }
 .terminal-markor { flex: none; }
-.terminal-rad input:disabled { opacity: .4; }       /* låst medan ping/htop körs */
+.terminal-rad input:disabled, .terminal-rad input[readonly] { opacity: .4; }       /* låst medan ping körs (readonly = behåller fokus) */
+.terminal-falt:has(input[readonly]) .terminal-markor { visibility: hidden; }        /* inget blinkande block på ett låst fält */
 .terminal-ut .dov { color: var(--dov); }             /* grå hjälptext */
 .terminal-ut .htop { color: #bff6ff; }                /* htop ritar om sig själv */
 .terminal-ut .htop-rubrik { background: var(--gron); color: #03120b; }
@@ -251,7 +252,8 @@ h1 .punkt { color: var(--gron); }                 /* stilla punkt: markören i l
 .terminal-topp .t-fullskarm { cursor: pointer; position: relative; }
 /* Osynlig ram runt pricken: 44 x 44 px att trycka på, fast pricken bara är 10 px */
 .terminal-topp .t-fullskarm::before { content: ""; position: absolute; inset: -17px; }
-.terminal-topp .t-fullskarm:hover, .terminal-topp .t-fullskarm:focus-visible { box-shadow: 0 0 0 3px rgba(254,188,46,.4); outline: 0; }
+.terminal-topp .t-fullskarm:hover { box-shadow: 0 0 0 3px rgba(254,188,46,.4); outline: 0; }
+.terminal-topp .t-fullskarm:focus-visible { box-shadow: 0 0 0 2px var(--bakgrund), 0 0 0 4px #febc2e; outline: 0; }   /* tydlig ring med full färg vid tangentbordsfokus */
 
 /* Fullskärm: terminalen läggs över hela sidan (klassen .max sätts av terminal.js) */
 .terminal.max {
@@ -286,7 +288,7 @@ html.terminal-max .terminal-fond { opacity: 1; z-index: 999; }               /* 
   background-position: 0 0, 0 0, 100% 100%, 100% 100%;
   background-repeat: no-repeat;
 }
-.sektion { padding: 80px 0; scroll-margin-top: 64px; }
+.sektion { padding: 80px 0; }   /* luft under toppraden vid hopp sköts av scroll-padding-top på html */
 .sektion-huvud { margin-bottom: 32px; }
 .sektion-huvud .sektion-nr { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .sektion-huvud .sektion-nr::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--accent), transparent); opacity: .5; }
@@ -622,6 +624,9 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 .fot b { color: var(--gron); }
 .fot-tips { margin-top: 8px !important; opacity: .7; }
 .fot-pausa { margin-top: 16px; }
+.fot-pausa[aria-pressed="true"] { background: rgba(63,230,255,.18); border-color: var(--accent); }   /* intryckt = animationerna är pausade */
+/* Utan JavaScript gör filterknapparna ingenting, så då göms de (korten syns ändå) */
+html:not(.js) .filter { display: none; }
 
 /* ---------- 14. Intoning och mobil ---------- */
 /* Bara om JavaScript fungerar (klassen "js"), annars syns allt direkt.

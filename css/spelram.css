@@ -38,6 +38,9 @@ html.har-spelram { --spelram-h: 42px; }
   background: rgba(63, 230, 255, .06);
   transition: background .15s, box-shadow .15s, color .15s;
 }
+/* Osynlig större tryckyta (ca 42 px hög): knappen ser likadan ut men är lättare att träffa med tummen */
+.spelram-tillbaka { position: relative; }
+.spelram-tillbaka::before { content: ""; position: absolute; inset: -7px -4px; }
 .spelram-tillbaka:hover, .spelram-tillbaka:focus-visible {
   background: #3fe6ff; color: #021015;
   box-shadow: 0 0 18px rgba(63, 230, 255, .55);

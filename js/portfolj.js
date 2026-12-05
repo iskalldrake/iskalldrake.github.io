@@ -28,7 +28,7 @@
     var knapp = document.getElementById("pausa-knapp");
     if (!knapp) return;
     var pausad = document.documentElement.classList.contains("pausad");
-    knapp.textContent = pausad ? "Starta animationer" : "Pausa animationer";
+    // Texten är alltid "Pausa animationer". Om knappen är intryckt (aria-pressed) är animationerna pausade.
     knapp.setAttribute("aria-pressed", String(pausad));
     knapp.addEventListener("click", function () {
       try { localStorage.setItem("portfolj-pausa", pausad ? "nej" : "ja"); } catch (e) { }

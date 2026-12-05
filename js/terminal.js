@@ -1306,11 +1306,11 @@
     histPos = historik.length;
     try { sessionStorage.setItem("portfolj-terminal-historik", JSON.stringify(historik)); } catch (e) { }
     korRad(rad);
-    if (!upptagen) klar(); else falt.disabled = !upptagen.q;
+    if (!upptagen) klar(); else falt.readOnly = !upptagen.q;   // readOnly (inte disabled): fältet behåller fokus
   }
   function klar() {
     upptagen = null;
-    falt.disabled = false;
+    falt.readOnly = false;
     uppdateraPrompt();
     kollaArende();
     kropp.scrollTop = kropp.scrollHeight;

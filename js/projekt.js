@@ -141,7 +141,7 @@
     var r = skapa("div", "pd " + klass);
     r.innerHTML =
       '<p class="pd-prompt" aria-hidden="true"></p>' +
-      '<p class="pd-nr"></p><h3 class="pd-titel"></h3><p class="pd-besk"></p>' +
+      '<p class="pd-nr"></p><h3 class="pd-titel"></h3><p class="pd-besk" id="pd-besk"></p>' +
       '<p class="pd-lart-rad"><b>Lärde mig:</b> <span class="pd-lart"></span></p>' +
       '<p class="pd-taggar"></p>' +
       '<div class="pd-fot"><p class="pd-status status"></p><a class="knapp knapp-fylld knapp-liten pd-spela" href="#">Spela →</a></div>' +
@@ -215,8 +215,9 @@
       svgEl("polygon", { points: pkt([iso(x0, y0, 0), iso(x0 + 1, y0, 0), iso(x0 + 1, y0 + 1, 0), iso(x0, y0 + 1, 0)]), "class": "fotavtryck" }, yttre);
       // Har projektet en spelbar sida är skåpet en riktig länk (Ctrl+klick och Enter fungerar). Annars en vald-bar grupp.
       var g = s.p.lank
-        ? svgEl("a", { "class": "skap", href: s.p.lank, "aria-label": s.p.nr + " " + s.p.titel + " (öppnar spelet)" }, yttre)
-        : svgEl("g", { "class": "skap", tabindex: "0", role: "group", "aria-label": s.p.nr + " " + s.p.titel }, yttre);
+        ? svgEl("a", { "class": "skap", href: s.p.lank, "aria-label": s.p.nr + " " + s.p.titel + " (öppnar spelet)", "aria-describedby": "pd-besk" }, yttre)
+        // Utan länk är skåpet en av/på-knapp: Enter eller mellanslag fäster det (aria-pressed = fäst)
+        : svgEl("g", { "class": "skap", tabindex: "0", role: "button", "aria-pressed": "false", "aria-label": s.p.nr + " " + s.p.titel, "aria-describedby": "pd-besk" }, yttre);
       g.style.setProperty("--f", s.p.farg);
       // Tre synliga sidor: toppen, framsidan (mot dig, vänster) och kortsidan (höger)
       svgEl("polygon", { points: pkt([iso(x0, y0, h), iso(x0 + 1, y0, h), iso(x0 + 1, y0 + 1, h), iso(x0, y0 + 1, h)]), "class": "topp" }, g);
@@ -249,7 +250,15 @@
       if (!s.utvald) yttre.style.setProperty("--d", (0.03 * (i % 12)).toFixed(2) + "s");
       // Hovring väljer skåpet direkt, men bara om inget skåp är fäst (se "fast" nedan)
       g.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse" && !fast) valj(s); });
-      g.addEventListener("focus", function () { fast = null; valj(s); });   // tangentbordet följer med fokus
+      // Tangentbordsfokus släpper det fästa skåpet och följer med. Fokus från ett musklick gör det inte
+      // (annars skulle ett klick på det fästa skåpet först släppa och sedan fästa det igen).
+      g.addEventListener("focus", function () { if (g.matches(":focus-visible")) fast = null; valj(s); });
+      g.addEventListener("keydown", function (e) {
+        if (s.p.lank || (e.key !== "Enter" && e.key !== " ")) return;   // skåp med länk sköter Enter själva
+        e.preventDefault();
+        fast = fast === s ? null : s;
+        valj(s);
+      });
       g.addEventListener("click", function (e) {
         fast = fast === s ? null : s;                      // klick = fäst. Klick igen på samma skåp = släpp. Annars tills man klickar på ett annat eller scrollar bort
         valj(s);
@@ -271,8 +280,13 @@
 
     var vald = null;
     var fast = null;                                       // det skåp man klickat på (fäst): hovring byter inte bort det
+    // Skåp utan länk visar för skärmläsare om de är fästa (aria-pressed)
+    function markeraFast() {
+      skap.forEach(function (x) { if (!x.p.lank) x.g.setAttribute("aria-pressed", String(x === fast)); });
+    }
     function valj(s) {
       vald = s;
+      markeraFast();
       skap.forEach(function (x) { x.g.classList.toggle("vald", x === s); });
       fyllDetaljer(konsol, s.p);
       konsol.querySelector(".pd-prompt").textContent = "rad " + (s.utvald ? "1" : "2") + " · srv-" + s.p.nr;
@@ -307,7 +321,7 @@
 
     // Scrollar man bort från hallen släpps det fästa skåpet, så hovring fungerar som vanligt när man kommer tillbaka
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (poster) { if (!poster[0].isIntersecting) fast = null; }).observe(omslag);
+      new IntersectionObserver(function (poster) { if (!poster[0].isIntersecting) { fast = null; markeraFast(); } }).observe(omslag);
     }
 
     // Valt filter hamnar i adressen (?filter=it), så att man kan dela eller ladda om med samma filter

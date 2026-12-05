@@ -105,7 +105,7 @@
     }
     valdNr = i;
     var n = noder[i];
-    nodEl.forEach(function (g, j) { g.classList.toggle("vald", j === i); });
+    nodEl.forEach(function (g, j) { g.classList.toggle("vald", j === i); g.setAttribute("aria-pressed", String(j === i)); });
     knappar.forEach(function (b, j) { b.classList.toggle("vald", j === i); b.setAttribute("aria-pressed", String(j === i)); });
     kablar.forEach(function (k, j) { k.classList.toggle("aktiv", j === i); });
     falt.ip.textContent = n.ip + " · ansluten";
