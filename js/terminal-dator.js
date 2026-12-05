@@ -111,11 +111,11 @@
       "Windows": mapp({ "System32": mapp({ "drivers": mapp({ "etc": mapp({ "hosts": hosts }) }) }) }),
       "etc": mapp({
         "hosts": hosts,
-        "hostname": fil("driftcentralen\n"),
+        "hostname": fil("iskalldrake\n"),
         "os-release": fil('NAME="Ubuntu"\nVERSION="24.04 LTS (Noble Numbat)"\nPRETTY_NAME="Ubuntu 24.04 LTS"\n')
       }),
       "var": mapp({ "log": mapp({
-        "syslog": fil("Dec  4 08:00:01 driftcentralen systemd[1]: Started Daily apt upgrade.\nDec  4 08:00:03 driftcentralen NetworkManager: dhcp4 (eth0): lease 10.0.0.42\n"),
+        "syslog": fil("Dec  4 08:00:01 iskalldrake systemd[1]: Started Daily apt upgrade.\nDec  4 08:00:03 iskalldrake NetworkManager: dhcp4 (eth0): lease 10.0.0.42\n"),
         "nginx": mapp({ "error.log": fil("") })
       }) }),
       "tmp": mapp({})
@@ -123,7 +123,7 @@
 
     return {
       rot: rot, hem: hem, temp: temp, hosts: hosts,
-      namn: "DRIFTCENTRALEN",
+      namn: "iskalldrake",
       // Nätverket
       natet: { ip: "10.0.0.42", mask: "255.255.255.0", gw: "10.0.0.1", dns: "10.0.0.1", dhcp: "10.0.0.1", mac: "00-1A-2B-3C-4D-5E" },
       dnsServer: {                                     // det DNS-servern svarar (rätt svar)

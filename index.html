@@ -42,7 +42,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap"></noscript>
 
   <!-- ?v=6: byt siffran när du ändrar CSS, så hämtar webbläsaren den nya filen -->
-  <link rel="stylesheet" href="css/stil.css?v=14">
+  <link rel="stylesheet" href="css/stil.css?v=21">
   <link rel="stylesheet" href="css/projekt.css?v=15">
 </head>
 <body>
@@ -67,7 +67,7 @@
 
   <!-- ===== TOPPRADEN ===== -->
   <header class="topprad">
-    <a class="logga" href="#start">hannes@supporten:~$<span class="logga-markor"></span></a>
+    <a class="logga" translate="no" href="#start">hannes@supporten:~$<span class="logga-markor"></span></a>
     <!-- Menyknappen syns bara på mobil och surfplatta (under 980 px).
          Den fäller ut menyn som en lista med "cd"-kommandon. js/portfolj.js öppnar och stänger. -->
     <button class="meny-knapp" id="meny-knapp" type="button" aria-expanded="false" aria-controls="meny">
@@ -103,15 +103,19 @@
       </div>
 
       <!-- Terminalen: skriver en hälsning själv, sedan kan besökaren skriva egna kommandon -->
-      <div class="terminal" id="terminal">
-        <div class="terminal-topp"><button type="button" class="t-fullskarm" aria-label="Fullskärm" aria-pressed="false"></button><span></span><b>PowerShell · gast@driftcentralen</b><em>skriv <kbd>help</kbd> eller <kbd>ticket</kbd></em></div>
+      <div class="terminal" id="terminal" translate="no">
+        <div class="terminal-topp"><button type="button" class="t-fullskarm" aria-label="Fullskärm" aria-pressed="false"></button><span></span><b>PowerShell · gast@iskalldrake</b><em>skriv <kbd translate="no">help</kbd> eller <kbd translate="no">ticket</kbd></em></div>
         <div class="terminal-kropp" id="terminal-kropp">
           <pre class="terminal-ut" id="terminal-ut">PS&gt; whoami
 hannes · blivande it-supporttekniker
 Skriv help för att se vad du kan göra.</pre>
           <form class="terminal-rad" id="terminal-form" autocomplete="off">
             <label for="terminal-in" class="prompt">PS&gt;</label>
-            <input id="terminal-in" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="send" aria-label="Skriv ett kommando, till exempel help">
+            <!-- Fältet + en "spegel" ovanpå som ritar den blinkande block-markören (js/terminal.js flyttar den) -->
+            <span class="terminal-falt">
+              <input id="terminal-in" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="send" aria-label="Skriv ett kommando, till exempel help">
+              <span class="terminal-spegel" aria-hidden="true"><span class="spegel-text"></span><span class="terminal-markor"></span></span>
+            </span>
           </form>
         </div>
       </div>
@@ -477,17 +481,17 @@ Skriv help för att se vad du kan göra.</pre>
 
   <footer class="fot">
     <p>Byggd av Hannes · 2026 · uptime <b id="uptime">--</b></p>
-    <p class="fot-tips">Psst: prova <kbd>matrix</kbd> i terminalen, eller ↑ ↑ ↓ ↓ ← → ← → B A.</p>
+    <p class="fot-tips">Psst: prova <kbd translate="no">matrix</kbd> i terminalen, eller ↑ ↑ ↓ ↓ ← → ← → B A.</p>
     <!-- Stänger av alla rörelser (som "minska rörelse" i datorn). Sidan laddas om en gång. -->
     <button type="button" class="knapp knapp-liten fot-pausa" id="pausa-knapp" aria-pressed="false">Pausa animationer</button>
   </footer>
 
   <!-- Skripten. De är vanliga script-taggar (inga moduler), så sidan fungerar även om du dubbelklickar på index.html. -->
-  <script src="js/portfolj.js?v=13"></script>
-  <script src="js/terminal-dator.js?v=10"></script>   <!-- låtsasdatorn som terminalen styr -->
-  <script src="js/terminal.js?v=15"></script>
+  <script src="js/portfolj.js?v=16"></script>
+  <script src="js/terminal-dator.js?v=11"></script>   <!-- låtsasdatorn som terminalen styr -->
+  <script src="js/terminal.js?v=18"></script>
   <script src="js/natverkskarta.js?v=13"></script>
-  <script src="js/perspektiv.js?v=10"></script>
-  <script src="js/projekt.js?v=18"></script>
+  <script src="js/perspektiv.js?v=11"></script>
+  <script src="js/projekt.js?v=19"></script>
 </body>
 </html>

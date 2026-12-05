@@ -36,6 +36,23 @@
     });
   })();
 
+  /* ---------- 0b. Markören vilar (som i Kitty) ----------
+     Efter 15 sekunder utan tangenttryck slutar de gröna blocken blinka och lyser fast.
+     Trycker man en tangent börjar de blinka igen, båda samtidigt (så de är fortfarande i takt).
+     CSS-klassen "markor-vilar" på <html> stänger av blinkningen. */
+  (function markorVila() {
+    var rot = document.documentElement, timer = 0;
+    function vila() { rot.classList.add("markor-vilar"); }
+    function vaka() {
+      rot.classList.remove("markor-vilar");
+      clearTimeout(timer);
+      timer = setTimeout(vila, 15000);
+    }
+    // "true" = vi lyssnar först av alla (capture), eftersom terminalfältet stoppar tangenterna längre ner
+    document.addEventListener("keydown", vaka, true);
+    timer = setTimeout(vila, 15000);
+  })();
+
   /* ---------- 1. Uppstarten ----------
      Kort låtsas-BIOS (ca 1 sekund). Visas bara första gången i den här webbläsaren,
      och aldrig om man kommer tillbaka från ett spel (då finns ett #-ankare i adressen).
@@ -322,9 +339,14 @@
       if (nu < slut && matrixPa) requestAnimationFrame(ram);
       else stopp();
     }
+    function esc(e) { if (e.key === "Escape") stopp(); }   // Esc stänger regnet, som klick
+    // "true" = vi lyssnar först av alla (capture). Terminalfältet stoppar nämligen tangenterna med stopPropagation,
+    // och Esc skulle annars aldrig nå hit när man skrev matrix i terminalen.
+    document.addEventListener("keydown", esc, true);
     function stopp() {
       if (!matrixPa) return;
       matrixPa = false;
+      document.removeEventListener("keydown", esc, true);
       var a = duk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "forwards" });
       a.onfinish = function () { duk.hidden = true; a.cancel(); ctx.clearRect(0, 0, b, h); };
     }

@@ -310,7 +310,16 @@
       new IntersectionObserver(function (poster) { if (!poster[0].isIntersecting) fast = null; }).observe(omslag);
     }
 
+    // Valt filter hamnar i adressen (?filter=it), så att man kan dela eller ladda om med samma filter
+    function urlFilter(f) {
+      try {
+        var u = new URL(location.href);
+        if (f === "alla") u.searchParams.delete("filter"); else u.searchParams.set("filter", f);
+        history.replaceState(null, "", u);
+      } catch (e) { /* t.ex. när sidan öppnas som fil: hoppa över */ }
+    }
     var filterEl = filterRad("hall-filter", function (f) {
+      urlFilter(f);
       if (f !== "alla") mer.oppna();
       skap.forEach(function (s) { s.g.classList.toggle("slackt", !matchar(s.p, f)); });
     });
@@ -330,6 +339,10 @@
     vy.appendChild(mer.el);
     valj(skap.filter(function (s) { return s.utvald && s.p.utvald === 1; })[0]);
     tips.hidden = true;
+    // Kom man hit med ?filter=it i adressen? Välj då det filtret direkt.
+    var onskat = (new URLSearchParams(location.search).get("filter") || "").replace(/[^a-z]/g, "");
+    var onskadKnapp = onskat && onskat !== "alla" && filterEl.querySelector('button[data-f="' + onskat + '"]');
+    if (onskadKnapp) onskadKnapp.click();
   }
 
   /* ---------- Starta ---------- */

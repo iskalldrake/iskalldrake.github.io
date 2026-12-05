@@ -161,11 +161,11 @@
     }
     skala = scen.clientWidth / U.B;                        // pixlar per scen-enhet
     // Krymp minisärmen så att den fyller rutan (den är ritad i 300 x 190)
-    lador.forEach(function (l) {
-      var b = l.skarmRuta.clientWidth, h = l.skarmRuta.clientHeight;
-      var s = Math.max(b / 300, h / 190);
-      l.kopia.style.transform = "scale(" + s.toFixed(3) + ")";
+    // Först läser vi alla mått, sedan skriver vi alla ändringar. Blandas de räknar webbläsaren om sidan för varje låda.
+    var skalor = lador.map(function (l) {
+      return Math.max(l.skarmRuta.clientWidth / 300, l.skarmRuta.clientHeight / 190);
     });
+    lador.forEach(function (l, i) { l.kopia.style.transform = "scale(" + skalor[i].toFixed(3) + ")"; });
     rita(performance.now());
   }
 

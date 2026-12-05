@@ -160,9 +160,9 @@
     return b + "";
   }
   function uppdateraPrompt() {
-    var p = skal === "ps" ? "PS " + visaVag(cwd) + ">" : "gast@driftcentralen:" + visaVag(cwd) + "$";
+    var p = skal === "ps" ? "PS " + visaVag(cwd) + ">" : "gast@iskalldrake:" + visaVag(cwd) + "$";
     if (promptEl) promptEl.textContent = p;
-    if (titelEl) titelEl.textContent = (skal === "ps" ? "PowerShell" : "bash") + " · gast@driftcentralen";
+    if (titelEl) titelEl.textContent = (skal === "ps" ? "PowerShell" : "bash") + " · gast@iskalldrake";
     return p;
   }
 
@@ -699,11 +699,11 @@
 
   /* ---------- 4e. System ---------- */
   def("whoami", "Vem är inloggad? whoami /groups visar grupperna.", function (arg) {
-    if (/groups|all/i.test(arg[0] || "")) return { rader: [{ Grupp: "DRIFTCENTRALEN\\Gäster", Typ: "Lokal grupp" }, { Grupp: "BUILTIN\\Users", Typ: "Inbyggd" }, { Grupp: "Helpdesk-elever", Typ: "Låtsas" }] };
-    return { html: [tvatta(skal === "ps" ? "driftcentralen\\gast" : "gast"), farg("dov", "Du är gäst på Hannes dator. Hannes själv: blivande IT-supporttekniker, studerar till CompTIA A+.")] };
+    if (/groups|all/i.test(arg[0] || "")) return { rader: [{ Grupp: "iskalldrake\\Gäster", Typ: "Lokal grupp" }, { Grupp: "BUILTIN\\Users", Typ: "Inbyggd" }, { Grupp: "Helpdesk-elever", Typ: "Låtsas" }] };
+    return { html: [tvatta(skal === "ps" ? "iskalldrake\\gast" : "gast"), farg("dov", "Du är gäst på Hannes dator. Hannes själv: blivande IT-supporttekniker, studerar till CompTIA A+.")] };
   });
-  def("hostname", "Datorns namn.", function () { return text(skal === "ps" ? D.namn : "driftcentralen"); });
-  def("uname", "Info om Linux-kärnan: uname -a", function (arg) { return text(/a/.test(arg[0] || "") ? "Linux driftcentralen 6.8.0-49-generic #49-Ubuntu SMP x86_64 GNU/Linux" : "Linux"); });
+  def("hostname", "Datorns namn.", function () { return text(skal === "ps" ? D.namn : "iskalldrake"); });
+  def("uname", "Info om Linux-kärnan: uname -a", function (arg) { return text(/a/.test(arg[0] || "") ? "Linux iskalldrake 6.8.0-49-generic #49-Ubuntu SMP x86_64 GNU/Linux" : "Linux"); });
   def("systeminfo get-computerinfo", "Information om datorn.", function () {
     return { rader: [{ "Värdnamn": D.namn, "OS": "Windows 11 Pro 24H2 + Ubuntu 24.04 (WSL)", "Processor": "Nyfiken Core i9 (låtsas)", "Minne": "16 384 MB", "Domän": "oresund.local", "Upptid": upptid(), "Ägare": "Hannes" }], lista: true };
   });
@@ -713,7 +713,7 @@
   def("neofetch fastfetch", "Systeminfo med logga.", function () {
     var c = function (t) { return farg("cyan", t); };
     return { html: [
-      c("   _   _ ") + "  " + farg("p", "gast") + "@" + farg("p", "driftcentralen"),
+      c("   _   _ ") + "  " + farg("p", "gast") + "@" + farg("p", "iskalldrake"),
       c("  | | | |") + "  ----------------------",
       c("  | |_| |") + "  OS: Windows 11 + Ubuntu 24.04",
       c("  |  _  |") + "  Skal: " + (skal === "ps" ? "PowerShell 7.4" : "bash 5.2"),
@@ -1321,8 +1321,24 @@
     e.preventDefault();                                // ladda inte om sidan
     if (upptagen) return;
     var v = falt.value; falt.value = "";
+    uppdateraMarkor();
     kor(v);
   });
+
+  /* Blinkande block-markören. Själva fältet har en osynlig markör, och "spegeln" ritar blocket.
+     Spegeln innehåller osynlig text = det du skrivit före markören, så blocket hamnar precis efter den.
+     Vi räknar om den när du skriver, flyttar markören med piltangenterna eller musen, eller fältet scrollar i sidled. */
+  var spegelText = form.querySelector(".spegel-text");
+  // Blinkningen sköts bara av CSS (samma som markören i sidhuvudet), så de två är alltid i takt.
+  function uppdateraMarkor() {
+    if (!spegelText) return;
+    spegelText.textContent = falt.value.slice(0, falt.selectionEnd);
+    spegelText.style.marginLeft = (-falt.scrollLeft) + "px";     // lång rad: fältet scrollar, blocket följer med
+  }
+  ["input", "keyup", "mouseup", "click", "focus", "blur", "select", "scroll"].forEach(function (t) { falt.addEventListener(t, uppdateraMarkor); });
+  // Pilar, Tab och historik (↑ ↓) ändrar texten i själva tangenttrycket, så vi väntar tills det är gjort
+  falt.addEventListener("keydown", function () { requestAnimationFrame(uppdateraMarkor); });
+  uppdateraMarkor();
 
   // get-process -> Get-Process (PowerShell skriver kommandon med stora bokstäver)
   var STORA = { netfirewallrule: "NetFirewallRule", psdrive: "PSDrive", aduser: "ADUser", adaccount: "ADAccount", printjob: "PrintJob",

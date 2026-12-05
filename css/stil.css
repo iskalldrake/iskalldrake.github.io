@@ -50,7 +50,10 @@ body {
   overflow-x: hidden;                  /* inget sidledes-scroll på mobilen */
 }
 a { color: var(--accent); }
-h1, h2, h3 { font-family: var(--rubrik); line-height: 1.15; margin: 0; }
+h1, h2, h3 { font-family: var(--rubrik); line-height: 1.15; margin: 0; text-wrap: balance; }   /* balance = jämna rader, inget ensamt ord sist */
+/* Tryck på mobil: ingen väntan på dubbeltryck, och en mild cyan markering i stället för webbläsarens blå ruta */
+body { -webkit-tap-highlight-color: rgba(63, 230, 255, .18); }
+a, button, input, [role="button"] { touch-action: manipulation; }
 p { margin: 0; }
 kbd { font-family: var(--mono); font-size: .85em; padding: 1px 6px; border: 1px solid var(--kant); border-radius: 4px; color: var(--accent); }
 main, .fot { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
@@ -134,7 +137,12 @@ html.pausad *, html.pausad *::before, html.pausad *::after { animation: none !im
   border-bottom: 1px solid var(--kant);
 }
 .logga { font: 700 .9rem var(--mono); color: var(--gron); text-decoration: none; white-space: nowrap; }
-.logga-markor { display: inline-block; width: .55em; height: 1em; margin-left: 4px; vertical-align: text-bottom; background: var(--gron); animation: blink 1s steps(2) infinite; }
+/* Den gröna blinkande rutan: samma utseende i sidhuvudet och i terminalen (prefers-reduced-motion stänger av blinkningen längre upp) */
+/* Båda blinkar lika snabbt (1,2 s per varv, som Ubuntus standard) och startar samtidigt, så de är i takt. Lägre tal = snabbare. */
+.logga-markor, .terminal-markor { display: inline-block; width: .55em; height: 1em; background: var(--gron); animation: blink 1.2s steps(2) infinite; }
+.logga-markor { margin-left: 4px; vertical-align: text-bottom; }
+/* 15 sekunder utan tangenttryck: blocken lyser fast tills man trycker en tangent igen (js/portfolj.js, som Kitty) */
+html.markor-vilar .logga-markor, html.markor-vilar .terminal-markor { animation: none; }
 @keyframes blink { 50% { opacity: 0; } }
 .meny { display: flex; gap: 2px; margin-left: auto; flex-wrap: wrap; }
 .meny a { font: .75rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--dov); text-decoration: none; padding: 6px 10px; border-radius: 4px; }
@@ -207,7 +215,7 @@ h1 .punkt { color: var(--gron); }                 /* stilla punkt: markören i l
 .terminal-topp span:nth-child(2) { background: #28c840; }
 .terminal-topp b { font-weight: 400; margin-left: 8px; }
 .terminal-topp em { margin-left: auto; font-style: normal; }
-.terminal-kropp { height: 340px; overflow-y: auto; padding: 16px 18px; cursor: text; scrollbar-width: thin; scrollbar-color: var(--kant) transparent; }
+.terminal-kropp { height: 340px; overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px; cursor: text; scrollbar-width: thin; scrollbar-color: var(--kant) transparent; }
 .terminal-ut { margin: 0; white-space: pre-wrap; word-break: break-word; font: .86rem/1.6 var(--mono); color: #bff6ff; }
 .terminal-ut .p { color: var(--gron); }      /* prompten */
 .terminal-ut .fel { color: var(--rod); }
@@ -216,12 +224,18 @@ h1 .punkt { color: var(--gron); }                 /* stilla punkt: markören i l
 .terminal-ut a { color: var(--accent); }
 .terminal-rad { display: flex; gap: 8px; align-items: center; font: .86rem var(--mono); }
 .terminal-rad .prompt { color: var(--gron); }
-/* Synlig fokusring runt hela skrivraden (fältet självt har ingen egen ring) */
-.terminal-rad:focus-within { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+/* Fokus syns som en blinkande blockmarkör (caret-shape, se fältet nedan) och en lysande prompt, inte som en ruta */
+.terminal-rad:focus-within .prompt { text-shadow: 0 0 8px var(--gron); }
+/* Fältet ligger i en ruta (.terminal-falt). Webbläsarens egen markör göms (transparent), och spegeln ovanpå ritar blocket. */
+.terminal-falt { position: relative; flex: 1; min-width: 0; display: block; }
 .terminal-rad input {
-  flex: 1; min-width: 0; background: transparent; border: 0; outline: 0;
-  color: var(--text); font: inherit; caret-color: var(--accent);
+  display: block; width: 100%; min-width: 0; margin: 0; padding: 0; background: transparent; border: 0; outline: 0;
+  color: var(--text); font: inherit; caret-color: transparent;
 }
+/* Spegeln: osynlig text (så blocket hamnar rätt) + blocket. Tar inga klick (pointer-events) och klipps vid fältets kant. */
+.terminal-spegel { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; pointer-events: none; white-space: pre; font: inherit; }
+.spegel-text { visibility: hidden; flex: none; }
+.terminal-markor { flex: none; }
 .terminal-rad input:disabled { opacity: .4; }       /* låst medan ping/htop körs */
 .terminal-ut .dov { color: var(--dov); }             /* grå hjälptext */
 .terminal-ut .htop { color: #bff6ff; }                /* htop ritar om sig själv */
@@ -615,7 +629,7 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
   .meny-knapp { display: inline-flex; }
   .status-topp { display: none; }                  /* klockan får inte plats bredvid knappen */
   .meny {
-    display: none; position: absolute; left: 0; right: 0; top: 100%;
+    display: none; position: absolute; left: 0; right: 0; top: 100%; overscroll-behavior: contain;
     flex-direction: column; gap: 0; padding: 8px max(16px, calc((100vw - 1180px) / 2 + 16px)) 14px;
     background: rgba(5, 11, 16, .97); border-bottom: 1px solid var(--kant);
     box-shadow: 0 24px 40px rgba(0,0,0,.6);
