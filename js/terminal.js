@@ -1388,7 +1388,7 @@
   falt.addEventListener("focus", function () { terminalAktiv = true; });
 
   /* Fullskärm: gula pricken uppe till vänster eller kommandot fullscreen */
-  var gron = terminal.querySelector(".terminal-topp span");   // första pricken (den gula)
+  var gron = terminal.querySelector(".t-fullskarm");   // den gula pricken (en riktig knapp)
   var zoom = null;                                   // animationen som pågår, om någon
   // Mörk bakgrundsruta bakom fullskärmen. Den tonas med opacity (billigt)
   // i stället för en jättestor skugga som måste målas om varje bildruta.
@@ -1433,12 +1433,8 @@
     };
   }
   if (gron) {
-    gron.setAttribute("role", "button");
-    gron.setAttribute("tabindex", "0");
-    gron.setAttribute("aria-label", "Fullskärm");
     gron.title = "Fullskärm (Esc för att gå tillbaka)";
-    gron.addEventListener("click", function () { fullskarm(!terminal.classList.contains("max")); });
-    gron.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fullskarm(!terminal.classList.contains("max")); } });
+    gron.addEventListener("click", function () { fullskarm(!terminal.classList.contains("max")); });   // Enter och mellanslag fungerar av sig själva på en knapp
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && terminal.classList.contains("max")) fullskarm(false); });
 

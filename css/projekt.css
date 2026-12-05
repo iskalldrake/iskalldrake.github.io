@@ -82,6 +82,7 @@
 @media (prefers-reduced-motion: reduce) {
   .fyr.pagar .fyr-kupa, .fyr.pagar .fyr-sken, .fk-lampa.pagar { animation: none; }
 }
+html.pausad .fyr.pagar .fyr-kupa, html.pausad .fyr.pagar .fyr-sken, html.pausad .fk-lampa.pagar { animation: none; }
 
 .skap-nr { fill: #e6fbff; font: 700 12px var(--mono); pointer-events: none; }
 .utvald .skap .front { fill: #11232b; }

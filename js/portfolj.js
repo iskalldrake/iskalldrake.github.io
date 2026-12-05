@@ -19,8 +19,22 @@
   "use strict";   // strikt läge: JavaScript säger till om vissa slarvfel
 
   // Har användaren bett datorn om mindre rörelse? Då hoppar vi över animationer.
-  var lugn = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // ...eller tryckt på "Pausa animationer" i foten (klassen "pausad" läggs på <html> i index.html)
+  var lugn = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) || document.documentElement.classList.contains("pausad");
   var P = window.PORTFOLJ = { lugn: lugn };
+
+  // Pausknappen i foten: sparar valet och laddar om sidan, så att alla animationer startar om i rätt läge
+  (function pausaKnapp() {
+    var knapp = document.getElementById("pausa-knapp");
+    if (!knapp) return;
+    var pausad = document.documentElement.classList.contains("pausad");
+    knapp.textContent = pausad ? "Starta animationer" : "Pausa animationer";
+    knapp.setAttribute("aria-pressed", String(pausad));
+    knapp.addEventListener("click", function () {
+      try { localStorage.setItem("portfolj-pausa", pausad ? "nej" : "ja"); } catch (e) { }
+      location.reload();
+    });
+  })();
 
   /* ---------- 1. Uppstarten ----------
      Kort låtsas-BIOS (ca 1 sekund). Visas bara första gången i den här webbläsaren,

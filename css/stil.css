@@ -39,7 +39,7 @@
 
 /* ---------- 2. Grunden ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; color-scheme: dark; }   /* dark = mörk scrollbar och mörka fält i Windows */
+html { scroll-behavior: smooth; color-scheme: dark; scroll-padding-top: 72px; }   /* scroll-padding: fokuserade element hamnar inte under toppraden */   /* dark = mörk scrollbar och mörka fält i Windows */
 /* Hoppa-länken: gömd utanför skärmen tills den får fokus */
 .hoppa { position: fixed; left: 12px; top: -60px; z-index: 2000; padding: 10px 16px; font: 700 .8rem var(--mono); color: var(--pa-accent); background: var(--accent); border-radius: 4px; text-decoration: none; }
 .hoppa:focus-visible { top: 12px; }
@@ -60,6 +60,9 @@ main, .fot { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-property: opacity, color, background-color, border-color !important; }
 }
+/* Samma sak när besökaren själv tryckt på "Pausa animationer" i foten */
+html.pausad { scroll-behavior: auto; }
+html.pausad *, html.pausad *::before, html.pausad *::after { animation: none !important; transition-property: opacity, color, background-color, border-color !important; }
 
 /* Knappar */
 .knappar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
@@ -97,7 +100,7 @@ main, .fot { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
 .uppstart pre { margin: 0; white-space: pre-wrap; font: inherit; }
 .uppstart .ok { color: var(--gron); }
 .uppstart .rubrik-bios { color: #fff; }
-.uppstart-hoppa { position: absolute; bottom: 4vh; left: 6vw; color: #556; font-size: .8rem; }
+.uppstart-hoppa { position: absolute; bottom: 4vh; left: 6vw; color: var(--dov); font-size: .8rem; }
 
 /* ---------- 4. Bakgrund och Matrix ---------- */
 .dekor { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
@@ -199,7 +202,8 @@ h1 .punkt { color: var(--gron); }                 /* stilla punkt: markören i l
   overflow: hidden;
 }
 .terminal-topp { display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: rgba(63,230,255,.06); border-bottom: 1px solid var(--kant); font: .74rem var(--mono); color: var(--dov); }
-.terminal-topp span { width: 10px; height: 10px; border-radius: 50%; background: #febc2e; }   /* gul = fullskärm */
+.terminal-topp span, .terminal-topp .t-fullskarm { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #febc2e; }   /* gul = fullskärm */
+.terminal-topp .t-fullskarm { padding: 0; border: 0; }
 .terminal-topp span:nth-child(2) { background: #28c840; }
 .terminal-topp b { font-weight: 400; margin-left: 8px; }
 .terminal-topp em { margin-left: auto; font-style: normal; }
@@ -227,10 +231,10 @@ h1 .punkt { color: var(--gron); }                 /* stilla punkt: markören i l
 .terminal-kropp:has(pre.tag) { overflow-x: hidden; }
 
 /* Gula pricken är en knapp: fullskärm */
-.terminal-topp span[role="button"] { cursor: pointer; position: relative; }
+.terminal-topp .t-fullskarm { cursor: pointer; position: relative; }
 /* Osynlig ram runt pricken: 44 x 44 px att trycka på, fast pricken bara är 10 px */
-.terminal-topp span[role="button"]::before { content: ""; position: absolute; inset: -17px; }
-.terminal-topp span[role="button"]:hover, .terminal-topp span[role="button"]:focus-visible { box-shadow: 0 0 0 3px rgba(254,188,46,.4); outline: 0; }
+.terminal-topp .t-fullskarm::before { content: ""; position: absolute; inset: -17px; }
+.terminal-topp .t-fullskarm:hover, .terminal-topp .t-fullskarm:focus-visible { box-shadow: 0 0 0 3px rgba(254,188,46,.4); outline: 0; }
 
 /* Fullskärm: terminalen läggs över hela sidan (klassen .max sätts av terminal.js) */
 .terminal.max {
@@ -598,6 +602,7 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 .fot { padding-top: 32px; padding-bottom: 48px; text-align: center; font: .75rem var(--mono); color: var(--dov); border-top: 1px solid var(--kant); }
 .fot b { color: var(--gron); }
 .fot-tips { margin-top: 8px !important; opacity: .7; }
+.fot-pausa { margin-top: 16px; }
 
 /* ---------- 14. Intoning och mobil ---------- */
 /* Bara om JavaScript fungerar (klassen "js"), annars syns allt direkt.

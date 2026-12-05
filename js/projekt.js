@@ -213,7 +213,10 @@
       var yttre = svgEl("g", { "class": "skap-plats" + (s.utvald ? " utvald" : " bak") }, svg);
       // Fotavtrycket syns även när skåpet är släckt
       svgEl("polygon", { points: pkt([iso(x0, y0, 0), iso(x0 + 1, y0, 0), iso(x0 + 1, y0 + 1, 0), iso(x0, y0 + 1, 0)]), "class": "fotavtryck" }, yttre);
-      var g = svgEl("g", { "class": "skap", tabindex: "0", role: "button", "aria-label": s.p.nr + " " + s.p.titel }, yttre);
+      // Har projektet en spelbar sida är skåpet en riktig länk (Ctrl+klick och Enter fungerar). Annars en vald-bar grupp.
+      var g = s.p.lank
+        ? svgEl("a", { "class": "skap", href: s.p.lank, "aria-label": s.p.nr + " " + s.p.titel + " (öppnar spelet)" }, yttre)
+        : svgEl("g", { "class": "skap", tabindex: "0", role: "group", "aria-label": s.p.nr + " " + s.p.titel }, yttre);
       g.style.setProperty("--f", s.p.farg);
       // Tre synliga sidor: toppen, framsidan (mot dig, vänster) och kortsidan (höger)
       svgEl("polygon", { points: pkt([iso(x0, y0, h), iso(x0 + 1, y0, h), iso(x0 + 1, y0 + 1, h), iso(x0, y0 + 1, h)]), "class": "topp" }, g);
@@ -244,10 +247,16 @@
       s.g = g; s.yttre = yttre;
       s.topp = iso(x0 + 0.5, y0 + 0.5, h);
       if (!s.utvald) yttre.style.setProperty("--d", (0.03 * (i % 12)).toFixed(2) + "s");
-      g.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") valj(s); });
-      g.addEventListener("focus", function () { valj(s); });
-      g.addEventListener("click", function () { valj(s); });
-      g.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && s.p.lank) { e.preventDefault(); location.href = s.p.lank; } });
+      // Hovring väljer skåpet direkt, men bara om inget skåp är fäst (se "fast" nedan)
+      g.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse" && !fast) valj(s); });
+      g.addEventListener("focus", function () { fast = null; valj(s); });   // tangentbordet följer med fokus
+      g.addEventListener("click", function (e) {
+        fast = fast === s ? null : s;                      // klick = fäst. Klick igen på samma skåp = släpp. Annars tills man klickar på ett annat eller scrollar bort
+        valj(s);
+        // Ett vanligt musklick/tryck markerar bara skåpet (spelknappen i rutan öppnar spelet, så som förut).
+        // Enter (e.detail === 0) och Ctrl/Cmd/Shift-klick får följa länken.
+        if (s.p.lank && e.detail !== 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) e.preventDefault();
+      });
       return s;
     });
 
@@ -261,6 +270,7 @@
     scenEl.style.aspectRatio = (maxX - minX).toFixed(0) + " / " + (maxY - minY).toFixed(0);
 
     var vald = null;
+    var fast = null;                                       // det skåp man klickat på (fäst): hovring byter inte bort det
     function valj(s) {
       vald = s;
       skap.forEach(function (x) { x.g.classList.toggle("vald", x === s); });
@@ -291,8 +301,14 @@
       var lista = bladderLista();
       var nu = lista.indexOf(vald);
       var nasta = (nu + parseInt(knapp.dataset.steg, 10) + lista.length) % lista.length;   // runt, som en karusell
+      fast = lista[nasta];                                 // Förra/Nästa fäster också, så hovring inte rubbar valet
       valj(lista[nasta]);
     });
+
+    // Scrollar man bort från hallen släpps det fästa skåpet, så hovring fungerar som vanligt när man kommer tillbaka
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (poster) { if (!poster[0].isIntersecting) fast = null; }).observe(omslag);
+    }
 
     var filterEl = filterRad("hall-filter", function (f) {
       if (f !== "alla") mer.oppna();
