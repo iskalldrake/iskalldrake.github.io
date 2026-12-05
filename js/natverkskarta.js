@@ -99,7 +99,10 @@
   var valdNr = -1, anvandarenHarKlickat = false;
 
   function valj(i, avAnvandaren) {
-    if (avAnvandaren) anvandarenHarKlickat = true;    // då slutar den automatiska rundturen
+    if (avAnvandaren) {
+      anvandarenHarKlickat = true;                    // då slutar den automatiska rundturen
+      info.setAttribute("aria-live", "polite");       // skärmläsaren läser upp först när besökaren själv klickat
+    }
     valdNr = i;
     var n = noder[i];
     nodEl.forEach(function (g, j) { g.classList.toggle("vald", j === i); });

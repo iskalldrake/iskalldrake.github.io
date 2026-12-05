@@ -147,7 +147,6 @@
       '<div class="pd-fot"><p class="pd-status status"></p><a class="knapp knapp-fylld knapp-liten pd-spela" href="#">Spela →</a></div>' +
       // Förra/Nästa syns bara på mobil och surfplatta (CSS), där skåpen är små att trycka på
       '<div class="pd-bladdra"><button type="button" data-steg="-1">← Förra</button><button type="button" data-steg="1">Nästa →</button></div>';
-    r.setAttribute("aria-live", "polite");
     return r;
   }
 

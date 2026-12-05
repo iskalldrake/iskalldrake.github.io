@@ -1403,6 +1403,9 @@
     terminal.classList.toggle("max", pa);
     document.documentElement.classList.toggle("terminal-max", pa);
     if (gron) gron.setAttribute("aria-pressed", String(pa));
+    // Fullskärm = en dialog ovanpå sidan. Skärmläsaren ska veta det, och Tab ska stanna kvar (se fokusfällan nedan).
+    if (pa) { terminal.setAttribute("role", "dialog"); terminal.setAttribute("aria-modal", "true"); terminal.setAttribute("aria-label", "Terminal i fullskärm"); }
+    else { terminal.removeAttribute("role"); terminal.removeAttribute("aria-modal"); terminal.removeAttribute("aria-label"); }
     kropp.scrollTop = kropp.scrollHeight;
     falt.focus({ preventScroll: true });
     if (P.lugn || forut === pa) return;              // ingen rörelse, eller inget byte
@@ -1439,6 +1442,19 @@
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && terminal.classList.contains("max")) fullskarm(false); });
 
+  // Fokusfälla: i fullskärm går Tab runt bland terminalens egna knappar och fält, aldrig ut till sidan bakom.
+  // "true" i slutet = vi lyssnar i förväg (capture), eftersom skrivfältet stoppar tangenterna längre ner.
+  terminal.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab" || !terminal.classList.contains("max")) return;
+    if (e.target === falt && falt.value && !e.shiftKey) return;   // Tab fyller i kommandot, som vanligt
+    var lista = Array.prototype.filter.call(terminal.querySelectorAll('[tabindex="0"], input, button, a[href]'), function (x) { return !x.disabled; });
+    if (!lista.length) return;
+    var forsta = lista[0], sista = lista[lista.length - 1];
+    if (e.shiftKey && document.activeElement === forsta) { e.preventDefault(); sista.focus(); }
+    else if (!e.shiftKey && document.activeElement === sista) { e.preventDefault(); forsta.focus(); }
+    else if (!terminal.contains(document.activeElement)) { e.preventDefault(); forsta.focus(); }
+  }, true);
+
   // Gör kommandona tillgängliga för andra filer (om man vill bygga vidare)
   P.terminal = { kor: function (r) { kor(r); }, kommandon: K, dator: function () { return D; } };
 
@@ -1446,7 +1462,8 @@
      7. HÄLSNINGEN SOM SKRIVS AV SIG SJÄLV
      ============================================================ */
   uppdateraPrompt();
-  if (P.lugn) return;                                  // utan animation står texten från HTML kvar
+  // Skärmläsaren ska läsa upp svar på kommandon, men inte hälsningen som skrivs bokstav för bokstav
+  if (P.lugn) { ut.setAttribute("aria-live", "polite"); return; }   // utan animation står texten från HTML kvar
   ut.innerHTML = "";
   function skrivKommando(t, sedan) {
     var rad = document.createElement("div");
@@ -1464,6 +1481,7 @@
       skrivKommando("Get-Status", function () {
         visa(statusText());
         skriv('Skriv <span class="cyan">help</span> för alla kommandon, eller <span class="cyan">ticket</span> för att lösa ett riktigt supportärende.', true);
+        ut.setAttribute("aria-live", "polite");        // hälsningen är klar, nu läses svaren upp
       });
     });
   }, document.getElementById("uppstart") && !document.getElementById("uppstart").hidden ? 1100 : 500);

@@ -39,7 +39,11 @@
 
 /* ---------- 2. Grunden ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; color-scheme: dark; }   /* dark = mörk scrollbar och mörka fält i Windows */
+/* Hoppa-länken: gömd utanför skärmen tills den får fokus */
+.hoppa { position: fixed; left: 12px; top: -60px; z-index: 2000; padding: 10px 16px; font: 700 .8rem var(--mono); color: var(--pa-accent); background: var(--accent); border-radius: 4px; text-decoration: none; }
+.hoppa:focus-visible { top: 12px; }
+main:focus { outline: none; }
 body {
   margin: 0; background: var(--bakgrund); color: var(--text);
   font-family: var(--brod); line-height: 1.6;
@@ -208,6 +212,8 @@ h1 .punkt { color: var(--gron); }                 /* stilla punkt: markören i l
 .terminal-ut a { color: var(--accent); }
 .terminal-rad { display: flex; gap: 8px; align-items: center; font: .86rem var(--mono); }
 .terminal-rad .prompt { color: var(--gron); }
+/* Synlig fokusring runt hela skrivraden (fältet självt har ingen egen ring) */
+.terminal-rad:focus-within { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 .terminal-rad input {
   flex: 1; min-width: 0; background: transparent; border: 0; outline: 0;
   color: var(--text); font: inherit; caret-color: var(--accent);

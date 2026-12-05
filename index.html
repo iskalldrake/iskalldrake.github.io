@@ -38,10 +38,13 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap"></noscript>
 
   <!-- ?v=6: byt siffran när du ändrar CSS, så hämtar webbläsaren den nya filen -->
-  <link rel="stylesheet" href="css/stil.css?v=12">
+  <link rel="stylesheet" href="css/stil.css?v=13">
   <link rel="stylesheet" href="css/projekt.css?v=14">
 </head>
 <body>
+
+  <!-- Hoppa-länk: syns bara när man tabbar in med tangentbordet, och går förbi menyn till innehållet -->
+  <a class="hoppa" href="#innehall">Hoppa till innehållet</a>
 
   <!-- ===== UPPSTARTEN: en låtsas-BIOS som visas en gång per flik. Klick eller tangent hoppar över. ===== -->
   <div class="uppstart" id="uppstart" aria-hidden="true" hidden>
@@ -78,7 +81,7 @@
     <p class="status-topp"><span class="lampa"></span><span id="klocka">--:--:--</span></p>
   </header>
 
-  <main>
+  <main id="innehall" tabindex="-1">
 
     <!-- ===== START ===== -->
     <section class="hero" id="start">
@@ -99,7 +102,7 @@
       <div class="terminal" id="terminal">
         <div class="terminal-topp"><span></span><span></span><b>PowerShell · gast@driftcentralen</b><em>skriv <kbd>help</kbd> eller <kbd>ticket</kbd></em></div>
         <div class="terminal-kropp" id="terminal-kropp">
-          <pre class="terminal-ut" id="terminal-ut" aria-live="polite">PS&gt; whoami
+          <pre class="terminal-ut" id="terminal-ut">PS&gt; whoami
 hannes · blivande it-supporttekniker
 Skriv help för att se vad du kan göra.</pre>
           <form class="terminal-rad" id="terminal-form" autocomplete="off">
@@ -133,7 +136,7 @@ Skriv help för att se vad du kan göra.</pre>
         <div class="nod-knappar" id="nod-knappar" role="group" aria-label="Mina färdigheter"></div>
 
         <!-- Rutan som visar den valda färdigheten -->
-        <aside class="nod-info" id="nod-info" aria-live="polite">
+        <aside class="nod-info" id="nod-info">
           <p class="nod-ip" id="nod-ip">10.0.0.11</p>
           <h3 id="nod-namn">Felsökning</h3>
           <p id="nod-text">CompTIA:s sex steg: identifiera, teori, testa, plan, verifiera, dokumentera.</p>
@@ -163,7 +166,7 @@ Skriv help för att se vad du kan göra.</pre>
         <p class="scen-etikett">1-punktsperspektiv · alla djuplinjer går mot flyktpunkten FP</p>
       </div>
       <!-- Rutan under scenen som visar spelet man pekar på -->
-      <div class="scen-info" id="scen-info" hidden aria-live="polite">
+      <div class="scen-info" id="scen-info" hidden>
         <div>
           <p class="nummer" id="si-nummer">SPELHALLEN</p>
           <h3 id="si-titel">Välj ett spel</h3>
@@ -476,9 +479,9 @@ Skriv help för att se vad du kan göra.</pre>
   <!-- Skripten. De är vanliga script-taggar (inga moduler), så sidan fungerar även om du dubbelklickar på index.html. -->
   <script src="js/portfolj.js?v=12"></script>
   <script src="js/terminal-dator.js?v=10"></script>   <!-- låtsasdatorn som terminalen styr -->
-  <script src="js/terminal.js?v=13"></script>
-  <script src="js/natverkskarta.js?v=12"></script>
+  <script src="js/terminal.js?v=14"></script>
+  <script src="js/natverkskarta.js?v=13"></script>
   <script src="js/perspektiv.js?v=10"></script>
-  <script src="js/projekt.js?v=13"></script>
+  <script src="js/projekt.js?v=14"></script>
 </body>
 </html>
