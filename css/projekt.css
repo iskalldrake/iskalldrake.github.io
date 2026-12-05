@@ -87,6 +87,7 @@ html.pausad .fyr.pagar .fyr-kupa, html.pausad .fyr.pagar .fyr-sken, html.pausad 
 .skap-nr { fill: #e6fbff; font: 700 12px var(--mono); pointer-events: none; }
 .utvald .skap .front { fill: #11232b; }
 .skap.vald, .skap:focus-visible { transform: translateY(-10px); }
+.skap:focus-visible { transition-duration: 0s; }   /* Tab mellan skåpen: lyftet sker direkt, tangentbord ska inte animeras */
 @media (hover: hover) and (pointer: fine) { .skap:hover { transform: translateY(-10px); } }
 .skap.vald .topp { fill: color-mix(in srgb, var(--f) 45%, #1d2d35); stroke: var(--f); }
 .skap.vald .front, .skap.vald .sidan { stroke: var(--f); }

@@ -76,7 +76,7 @@ html.pausad *, html.pausad *::before, html.pausad *::after { animation: none !im
   color: var(--text); background: transparent; border: 1px solid var(--kant); border-radius: 4px;
   transition: transform var(--snabb) var(--ut), box-shadow var(--mellan) var(--ut), background var(--snabb) var(--ut);
 }
-.knapp:focus-visible { transform: translateY(-2px); background: rgba(63,230,255,.08); }
+.knapp:focus-visible { background: rgba(63,230,255,.08); }   /* ingen rörelse vid Tab (tangentbord ska inte animeras) */
 .knapp:hover { background: rgba(63,230,255,.08); }
 /* Lyftet bara med mus: på mobil fastnar hover efter ett tryck */
 @media (hover: hover) and (pointer: fine) {
@@ -143,7 +143,8 @@ html.pausad *, html.pausad *::before, html.pausad *::after { animation: none !im
 .logga-markor, .terminal-markor { display: inline-block; width: .55em; height: 1em; background: var(--gron); animation: blink 1.2s steps(2) infinite; }
 .logga-markor { margin-left: 4px; vertical-align: text-bottom; }
 /* 15 sekunder utan tangenttryck: blocken lyser fast tills man trycker en tangent igen (js/portfolj.js, som Kitty) */
-html.markor-vilar .logga-markor, html.markor-vilar .terminal-markor { animation: none; }
+html.markor-vilar .logga-markor, html.markor-vilar .terminal-markor,
+html.skriver .logga-markor, html.skriver .terminal-markor { animation: none; }   /* fast block medan man skriver, som i en riktig terminal */
 /* Terminalblocket syns bara när fältet är valt: ett blinkande block som inte tar emot tangenter vore vilseledande */
 .terminal-falt:not(:focus-within) .terminal-markor { visibility: hidden; }
 @keyframes blink { 50% { opacity: 0; } }
@@ -193,8 +194,10 @@ h1 .punkt { color: var(--gron); }                 /* stilla punkt: markören i l
 .glitch::before, .glitch::after { animation: .7s .5s 1 both; }   /* EN gång, en halv sekund efter att sidan laddats */
 .glitch::before { color: #ff3df0; animation-name: glitch1; }
 .glitch::after  { color: var(--gron); animation-name: glitch2; }
-.glitch:hover::before { animation-name: glitch1b; animation-delay: 0s; }   /* håll musen över namnet = en glitch till */
-.glitch:hover::after  { animation-name: glitch2b; animation-delay: 0s; }
+@media (hover: hover) and (pointer: fine) {
+  .glitch:hover::before { animation-name: glitch1b; animation-delay: 0s; }   /* håll musen över namnet = en glitch till */
+  .glitch:hover::after  { animation-name: glitch2b; animation-delay: 0s; }
+}
 /* Samma hack som förut, men utspritt över en kort animation i stället för de sista procenten av 6 sekunder.
    "b"-kopiorna är likadana: en animation startar bara om om den byter namn. */
 @keyframes glitch1  { 0%, 100% { opacity: 0; transform: none; } 15% { opacity: .8; transform: translate(-4px, 2px); clip-path: inset(10% 0 60% 0); } 45% { opacity: .8; transform: translate(3px, -1px); clip-path: inset(55% 0 20% 0); } 60% { opacity: 0; } }
@@ -428,14 +431,22 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 .s-klot { position: absolute; inset: 0; display: grid; place-items: center; }
 .s-klot span {
   width: 110px; height: 110px; border-radius: 50%;
-  background:
-    radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), transparent 40%),
-    repeating-linear-gradient(90deg, #1d6b52 0 22px, #0e3d5c 22px 40px, #2a7f5e 40px 55px, #0e3d5c 55px 80px);
-  background-size: 100% 100%, 160px 100%;
-  box-shadow: inset -18px -10px 30px rgba(0,0,0,.7), 0 0 30px rgba(63,230,255,.35);
+  position: relative; overflow: hidden;
+  box-shadow: 0 0 30px rgba(63,230,255,.35);
+}
+/* Ränderna (kontinenterna) ligger i ett bredare lager som glider med transform (går på grafikkortet) */
+.s-klot span::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% + 160px);
+  background: repeating-linear-gradient(90deg, #1d6b52 0 22px, #0e3d5c 22px 40px, #2a7f5e 40px 55px, #0e3d5c 55px 80px);
   animation: klot 8s linear infinite;
 }
-@keyframes klot { to { background-position: 0 0, 160px 0; } }
+/* Ljuspricken och skuggan ligger ovanpå och står still */
+.s-klot span::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), transparent 40%);
+  box-shadow: inset -18px -10px 30px rgba(0,0,0,.7);
+}
+@keyframes klot { to { transform: translateX(-160px); } }
 
 /* Skärm: flashcard som vänder sig */
 .s-danska { position: absolute; inset: 0; display: grid; place-items: center; perspective: 600px; }
@@ -468,7 +479,7 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 }
 .scen:focus-within .hjalp, .scen:focus-within .horisont, .scen:focus-within .horisont-text,
 .scen:focus-within .fp-prick, .scen:focus-within .fp-text, .scen:focus-within .scen-etikett { opacity: 1; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .scen:hover .hjalp, .scen:hover .horisont, .scen:hover .horisont-text,
   .scen:hover .fp-prick, .scen:hover .fp-text, .scen:hover .scen-etikett { opacity: 1; }
 }
@@ -548,7 +559,7 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
 .rontgen {
   max-height: 0; opacity: 0; overflow: hidden; transform: translateY(4px);
   font: .78rem/1.45 var(--mono); color: var(--gron);
-  transition: opacity .2s var(--ut), transform .2s var(--ut);
+  transition: opacity .2s var(--ut), transform .2s var(--ut), max-height .2s var(--ut), margin-top .2s var(--ut);   /* höjden glider i stället för att hoppa */
 }
 .kort:hover, .kort:focus-within { border-color: rgba(63,230,255,.6); box-shadow: 0 0 26px rgba(63,230,255,.14); }
 .kort:hover .rontgen, .kort:focus-within .rontgen { max-height: 5em; opacity: 1; margin-top: 10px; transform: none; }
@@ -558,14 +569,14 @@ h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-transform: uppercase; letter-spac
   border-bottom: 1px solid rgba(63,230,255,.8);
   opacity: 0;
 }
-@media (hover: hover) and (pointer: fine) { .kort:hover::after { animation: skanna .6s var(--ut); } }
+@media (hover: hover) and (pointer: fine) { .kort:hover::after { animation: skanna .3s var(--ut); } }
 @keyframes skanna { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(480%); opacity: 0; } }
 
 /* ---------- 11. A+-kretsen och dagens fråga ---------- */
 .krets { position: relative; height: 200px; margin-bottom: 26px; }
 .krets-svg { position: absolute; left: 0; top: 10px; width: 100%; height: 150px; }
 .krets-bana { fill: none; stroke: rgba(63,230,255,.25); stroke-width: 3; }
-.krets-puls { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 60 1200; filter: drop-shadow(0 0 6px var(--accent)); animation: puls-bana 4s linear infinite; }
+.krets-puls { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 60 1200; animation: puls-bana 4s linear infinite; }
 @keyframes puls-bana { from { stroke-dashoffset: 60; } to { stroke-dashoffset: -1200; } }
 .krets-nod { position: absolute; top: 50px; transform: translateX(-50%); width: 200px; text-align: center; }
 .krets-nod b { display: inline-grid; place-items: center; min-width: 74px; height: 44px; padding: 0 12px; font: 700 1rem var(--mono); color: var(--accent); background: #071820; border: 1px solid var(--accent); border-radius: 6px; box-shadow: 0 0 18px rgba(63,230,255,.25); }
@@ -635,7 +646,7 @@ html:not(.js) .filter { display: none; }
 /* ---------- 14. Intoning och mobil ---------- */
 /* Bara om JavaScript fungerar (klassen "js"), annars syns allt direkt.
    translate (inte transform) så att 3D-lutningen på korten fungerar samtidigt. */
-.js .tona { opacity: 0; translate: 0 12px; transition: opacity .3s var(--ut), translate .3s var(--ut); }   /* var 0,7 s, nu 0,3 s */
+.js .tona { opacity: 0; translate: 0 12px; transition: opacity .3s var(--ut), translate .3s var(--ut), border-color var(--mellan) var(--ut), box-shadow var(--mellan) var(--ut); }   /* kant och glöd med, annars hoppar de vid hovring */   /* var 0,7 s, nu 0,3 s */
 .js .tona.synlig { opacity: 1; translate: 0 0; }
 
 @media (max-width: 980px) {
@@ -688,3 +699,6 @@ html:not(.js) .filter { display: none; }
 .sektion > *, .hero > *, .natet > *, .aplus-rad > *, .verktyg > *, .gitlogg li > * { min-width: 0; }
 h1, h2, h3 { overflow-wrap: anywhere; }   /* ett långt ord i en rubrik bryts i stället för att sticka ut */
 .siffror li, .verktyg li { overflow-wrap: anywhere; }   /* långa ord i sifferrutorna bryts vid stor text */
+
+/* Sektioner utanför skärmen pausar sina oändliga loopar (klassen läggs på av portfolj.js) */
+.utanfor, .utanfor *, .utanfor::before, .utanfor::after, .utanfor *::before, .utanfor *::after { animation-play-state: paused !important; }

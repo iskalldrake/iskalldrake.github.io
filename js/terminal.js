@@ -1291,7 +1291,7 @@
       farg("p", "╰──────────────────────────────────────────╯"),
       farg("dov", losta().length + " av " + TD.arenden.length + " lösta. Skriv ticket för nästa.")
     ].join("\n"), true);
-    if (!P.lugn) terminal.animate([{ boxShadow: "0 0 0 2px #4dffa6, 0 0 60px rgba(77,255,166,.6)" }, { boxShadow: "0 0 0 0 transparent" }], { duration: 1200, easing: "ease-out" });
+    if (!P.lugn) terminal.animate([{ boxShadow: "0 0 0 2px #4dffa6, 0 0 60px rgba(77,255,166,.6)" }, { boxShadow: "0 0 0 0 transparent" }], { duration: 1200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
   }
 
   /* ============================================================
@@ -1415,9 +1415,9 @@
   document.body.appendChild(fond);
   function fullskarm(pa) {
     var forut = terminal.classList.contains("max");
+    var fore = terminal.getBoundingClientRect();     // var rutan syns NU (läs först, så att en pågående animation inte hoppar till slutläget)
     if (zoom) zoom.cancel();
     terminal.classList.remove("krymper");
-    var fore = terminal.getBoundingClientRect();     // var rutan är NU
     terminal.classList.toggle("max", pa);
     document.documentElement.classList.toggle("terminal-max", pa);
     if (gron) gron.setAttribute("aria-pressed", String(pa));
@@ -1479,17 +1479,23 @@
   // Skärmläsaren ska läsa upp svar på kommandon, men inte hälsningen som skrivs bokstav för bokstav
   if (P.lugn) { ut.setAttribute("aria-live", "polite"); return; }   // utan animation står texten från HTML kvar
   ut.innerHTML = "";
+  // Börjar man skriva själv avbryts hälsningen: resten visas direkt, så att den inte blandas med dina kommandon
+  var snabb = false, halsTimer = 0, fortsatt = null, startTimer = 0;
   function skrivKommando(t, sedan) {
     var rad = document.createElement("div");
     rad.innerHTML = '<span class="p">' + tvatta(uppdateraPrompt()) + "</span> ";
     ut.appendChild(rad);
+    if (snabb) { rad.appendChild(document.createTextNode(t)); sedan(); return; }
     var i = 0;
+    function klart() { fortsatt = null; sedan(); }
+    fortsatt = function () { clearTimeout(halsTimer); rad.appendChild(document.createTextNode(t.slice(i))); i = t.length; klart(); };
     (function bokstav() {
-      if (i < t.length) { rad.appendChild(document.createTextNode(t[i++])); setTimeout(bokstav, 45 + Math.random() * 50); }
-      else setTimeout(sedan, 260);
+      if (i < t.length) { rad.appendChild(document.createTextNode(t[i++])); halsTimer = setTimeout(bokstav, 45 + Math.random() * 50); }
+      else halsTimer = setTimeout(klart, 260);
     })();
   }
-  setTimeout(function () {
+  function halsning() {
+    startTimer = 0;
     skrivKommando("whoami", function () {
       visa(K.whoami([]));
       skrivKommando("Get-Status", function () {
@@ -1498,5 +1504,12 @@
         ut.setAttribute("aria-live", "polite");        // hälsningen är klar, nu läses svaren upp
       });
     });
-  }, document.getElementById("uppstart") && !document.getElementById("uppstart").hidden ? 1100 : 500);
+  }
+  startTimer = setTimeout(halsning, document.getElementById("uppstart") && !document.getElementById("uppstart").hidden ? 1100 : 500);
+  falt.addEventListener("keydown", function () {
+    if (snabb) return;
+    snabb = true;
+    if (startTimer) { clearTimeout(startTimer); halsning(); }
+    else if (fortsatt) fortsatt();
+  }, true);
 })();

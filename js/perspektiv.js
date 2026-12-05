@@ -280,7 +280,7 @@
   scen.addEventListener("pointerleave", function () { musInne = false; });
 
   /* --- 8. Animationen: körs bara när scenen syns --- */
-  var syns = false;
+  var syns = false, senastRam = 0;
   function ram(nu) {
     if (!syns) return;
     if (startTid === null) startTid = nu;
@@ -289,8 +289,11 @@
       fpMal.x = U.fp.x + Math.sin(nu / 2600) * U.B * 0.035;
       fpMal.y = U.fp.y + Math.cos(nu / 3400) * U.H * 0.02;
     }
-    fp.x += (fpMal.x - fp.x) * 0.08;                       // glid mjukt mot målet
-    fp.y += (fpMal.y - fp.y) * 0.08;
+    // Glid mjukt mot målet. Beror på tiden, inte på antalet bildrutor, så det känns likadant på 60 och 120 Hz.
+    var dt = Math.min(64, nu - (senastRam || nu)); senastRam = nu;
+    var k = 1 - Math.pow(0.92, dt / 16.7);
+    fp.x += (fpMal.x - fp.x) * k;
+    fp.y += (fpMal.y - fp.y) * k;
     rita(nu);
     requestAnimationFrame(ram);
   }
@@ -304,7 +307,7 @@
     new IntersectionObserver(function (poster) {
       var forut = syns;
       syns = poster[0].isIntersecting;
-      if (syns && !forut) requestAnimationFrame(ram);
+      if (syns && !forut) { senastRam = 0; requestAnimationFrame(ram); }
     }).observe(scen);
   } else { syns = true; requestAnimationFrame(ram); }
 })();

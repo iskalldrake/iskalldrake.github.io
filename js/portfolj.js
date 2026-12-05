@@ -22,6 +22,12 @@
   // ...eller tryckt på "Pausa animationer" i foten (klassen "pausad" läggs på <html> i index.html)
   var lugn = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) || document.documentElement.classList.contains("pausad");
   var P = window.PORTFOLJ = { lugn: lugn };
+  // Ändrar man "minska rörelse" i datorn medan sidan är öppen laddas den om, så att allt startar i rätt läge
+  if (window.matchMedia) {
+    var rorelseVal = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var vid = function () { if (rorelseVal.matches !== lugn && !document.documentElement.classList.contains("pausad")) location.reload(); };
+    if (rorelseVal.addEventListener) rorelseVal.addEventListener("change", vid);
+  }
 
   // Pausknappen i foten: sparar valet och laddar om sidan, så att alla animationer startar om i rätt läge
   (function pausaKnapp() {
@@ -41,9 +47,13 @@
      Trycker man en tangent börjar de blinka igen, båda samtidigt (så de är fortfarande i takt).
      CSS-klassen "markor-vilar" på <html> stänger av blinkningen. */
   (function markorVila() {
-    var rot = document.documentElement, timer = 0;
+    var rot = document.documentElement, timer = 0, skrivTimer = 0;
     function vila() { rot.classList.add("markor-vilar"); }
     function vaka() {
+      // Medan man skriver lyser blocket fast (som i Kitty). Blinkningen startar om 0,5 s efter sista tangenten.
+      rot.classList.add("skriver");
+      clearTimeout(skrivTimer);
+      skrivTimer = setTimeout(function () { rot.classList.remove("skriver"); }, 500);
       rot.classList.remove("markor-vilar");
       clearTimeout(timer);
       timer = setTimeout(vila, 15000);
@@ -128,16 +138,23 @@
      Vi flyttar den högst en gång per bildruta. */
   var glod = document.getElementById("glod");
   if (!lugn && glod) {
-    var glodX = 0, glodY = 0, glodVantar = false;
+    // Glöden glider mjukt mot musen (lite eftersläpning), oberoende av skärmens bildhastighet
+    var glodX = 0, glodY = 0, nuX = 0, nuY = 0, glodKor = false, glodSenast = 0;
+    function glodRam(nu) {
+      var dt = Math.min(64, nu - (glodSenast || nu)); glodSenast = nu;
+      var k = 1 - Math.pow(0.82, dt / 16.7);
+      nuX += (glodX - nuX) * k; nuY += (glodY - nuY) * k;
+      glod.style.transform = "translate3d(" + (nuX - 260) + "px," + (nuY - 260) + "px,0)";
+      if (Math.abs(glodX - nuX) + Math.abs(glodY - nuY) > 0.5) requestAnimationFrame(glodRam);
+      else { glodKor = false; glodSenast = 0; }
+    }
     window.addEventListener("pointermove", function (e) {
       if (e.pointerType !== "mouse") return;
+      if (!glodKor && !glodX && !glodY) { nuX = e.clientX; nuY = e.clientY; }   // första gången: hoppa dit direkt
       glodX = e.clientX; glodY = e.clientY;
-      if (glodVantar) return;
-      glodVantar = true;
-      requestAnimationFrame(function () {
-        glodVantar = false;
-        glod.style.transform = "translate3d(" + (glodX - 260) + "px," + (glodY - 260) + "px,0)";
-      });
+      if (glodKor) return;
+      glodKor = true;
+      requestAnimationFrame(glodRam);
     }, { passive: true });
   }
 
@@ -374,8 +391,8 @@
       var gitNr = 0;                                   // git-loggens rader i det här anropet
       poster.forEach(function (p) {
         if (!p.isIntersecting) return;
-        // Git-loggen: raderna kommer in en i taget, 40 ms isär (högst 320 ms)
-        if (p.target.matches(".gitlogg li") && !lugn) {
+        // Git-loggen, korten, skärmarna och sifferrutorna: de kommer in en i taget, 40 ms isär (högst 320 ms)
+        if (p.target.matches(".gitlogg li, .kort, .skarm-kort, .siffror, .verktyg") && !lugn) {
           var li = p.target;
           li.style.transitionDelay = (Math.min(gitNr, 8) * 40) + "ms";
           gitNr++;
@@ -392,6 +409,12 @@
       if (!lugn) el.classList.add("tona");
       vakt.observe(el);
     });
+
+    // Sektioner utanför skärmen pausar sina oändliga CSS-loopar (sparar ström). CSS-regeln heter .utanfor.
+    var loopVakt = new IntersectionObserver(function (poster) {
+      poster.forEach(function (p) { p.target.classList.toggle("utanfor", !p.isIntersecting); });
+    }, { rootMargin: "120px 0px" });
+    document.querySelectorAll("main section, .hero, footer").forEach(function (s) { loopVakt.observe(s); });
 
     // Menyn lyser på den sektion man är i
     var menyLankar = document.querySelectorAll(".meny a");
